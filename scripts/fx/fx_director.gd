@@ -5,6 +5,8 @@ extends Node3D
 ## Every pool is built once at level start (JuiceData amount × pool), so a burst never instantiates
 ## a node; a full pool reuses its oldest burst. Prewarm fires every burst, and one of each older
 ## particle scene, under the hero's spawn for a few frames so the first real one compiles nothing.
+## Kills, boss hits and hero hurt also shake the camera (CameraRig trauma); PostFx (a child) owns the
+## glow, colour adjustments, tonemap and vignette.
 ## Sword hits flash the enemy white through its ModelFlash (shared overlay shader); the prewarm also
 ## attaches that overlay, invisible, to every enemy for a few frames.
 ## Follows SaveGame.effects_enabled at once: OFF hides every running burst and hit flash and plays
@@ -51,6 +53,7 @@ var _prewarm_legacy: Array[Node] = []
 var _prewarm_enemies: Array[Enemy] = []
 # enemies flashed since the last OFF (dead ones leave group "enemy" but may still be flashing)
 var _flashed: Array[Enemy] = []
+var _post: PostFx
 
 func _ready() -> void:
 	_data = JuiceData.get_data()
@@ -67,6 +70,10 @@ func _ready() -> void:
 	events.pickup_collected.connect(_on_pickup_collected)
 	events.level_won.connect(_on_level_won)
 	SaveGame.effects_enabled_changed.connect(_on_effects_enabled_changed)
+	_post = PostFx.new()
+	_post.name = "PostFx"
+	_post.search_root = get_parent()
+	add_child(_post)
 	# deferred: the level places the hero (and spawns its content) in its own _ready
 	_on_effects_enabled_changed.call_deferred(SaveGame.effects_enabled)
 
@@ -109,18 +116,21 @@ func _on_enemy_hit(_position: Vector3, enemy: Enemy, killed: bool) -> void:
 	# the kill itself is handled by enemy_died; an ordinary sword hit never stops time
 	if not killed and enemy is Boss:
 		HitStop.request(_data.hit_stop_boss_hit_sec)
+		_shake(_data.shake_trauma_boss_hit)
 
 func _on_enemy_died(position: Vector3, _enemy: Enemy) -> void:
 	if not is_enabled():
 		return
 	_fire(_death, position)
 	HitStop.request(_data.hit_stop_enemy_kill_sec)
+	_shake(_data.shake_trauma_enemy_kill)
 
 func _on_hero_hurt(position: Vector3, _amount: int) -> void:
 	if not is_enabled():
 		return
 	_fire(_hurt, position)
 	HitStop.request(_data.hit_stop_hero_hurt_sec)
+	_shake(_data.shake_trauma_hero_hurt)
 
 func _on_hero_landed(position: Vector3, impact_speed: float) -> void:
 	if is_enabled() and impact_speed >= _data.landing_min_impact_speed:
@@ -152,6 +162,16 @@ func _on_effects_enabled_changed(enabled: bool) -> void:
 		if is_instance_valid(enemy):
 			enemy.clear_hit_flash()
 	_flashed.clear()
+
+## The level's PostFx (tests).
+func get_post_fx() -> PostFx:
+	return _post
+
+func _shake(trauma: float) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var rig: CameraRig = camera.get_parent() as CameraRig if camera != null else null
+	if rig != null:
+		rig.add_trauma(trauma)
 
 # --- pools -----------------------------------------------------------------------------------
 

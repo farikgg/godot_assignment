@@ -234,8 +234,13 @@ func is_on_screen() -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or camera.is_position_behind(eye_position()):
 		return false
-	var screen: Rect2 = get_viewport().get_visible_rect().grow(-screen_margin)
-	return screen.has_point(camera.unproject_position(eye_position()))
+	var visible_rect: Rect2 = get_viewport().get_visible_rect()
+	var point: Vector2 = camera.unproject_position(eye_position())
+	# the camera shake shifts the picture by h_offset / v_offset; measure from the unshaken view so
+	# a shake never lets an attack start off-screen (orthographic: size = visible height in metres)
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL and camera.size > 0.0:
+		point += Vector2(camera.h_offset, -camera.v_offset) * (visible_rect.size.y / camera.size)
+	return visible_rect.grow(-screen_margin).has_point(point)
 
 ## Probes the floor a little ahead along `direction`; false over a pit or a deep drop.
 func has_floor_ahead(direction: Vector3) -> bool:

@@ -1,4 +1,9 @@
+class_name CameraRig
 extends Node3D
+## Follows the hero, turns in 90° steps, and shakes: a trauma value (0..1) added by FxDirector
+## decays in real time; the Camera3D's h_offset / v_offset (never its rotation, which the hero's
+## input and the listener read) follow noise scaled by trauma^power. Cleared at once on pause and
+## when Effects go OFF; Enemy.is_on_screen() measures from the unshaken view.
 
 const STEP_DEGREES: float = 90.0
 
@@ -16,7 +21,25 @@ var _tween: Tween
 var _turning: bool = false
 var _target: Node3D
 
+## Clamp for the real-time step after a hitch, so trauma never drops in one jump.
+const MAX_SHAKE_STEP_SEC: float = 0.1
+const USEC_PER_SEC: float = 1000000.0
+## Noise rows for the two axes: far apart, so the axes do not move together.
+const NOISE_ROW_H: float = 0.0
+const NOISE_ROW_V: float = 100.0
+
+@onready var _camera: Camera3D = $Camera3D
+var _juice: JuiceData
+var _trauma: float = 0.0
+var _shake_time: float = 0.0
+var _last_usec: int = 0
+var _noise: FastNoiseLite
+
 func _ready() -> void:
+	_juice = JuiceData.get_data()
+	_noise = FastNoiseLite.new()
+	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	SaveGame.effects_enabled_changed.connect(_on_effects_enabled_changed)
 	_target_yaw = rotation_degrees.y
 	_target = get_tree().get_first_node_in_group("player") as Node3D
 	if _target == null:
@@ -35,6 +58,48 @@ func _physics_process(delta: float) -> void:
 	var desired: Vector3 = global_position + offset * ((distance - dead_zone) / distance)
 	# frame-rate independent exponential smoothing
 	global_position = global_position.lerp(desired, 1.0 - exp(-follow_speed * delta))
+
+## Adds shake trauma (clamped to 1); ignored while Effects are OFF or the numbers are unusable.
+func add_trauma(amount: float) -> void:
+	if amount <= 0.0 or not SaveGame.effects_enabled or not _juice.shake_ok() or _camera == null:
+		return
+	_trauma = minf(_trauma + amount, 1.0)
+
+## Stops the shake and puts the camera back exactly.
+func clear_shake() -> void:
+	_trauma = 0.0
+	if _camera != null:
+		_camera.h_offset = 0.0
+		_camera.v_offset = 0.0
+
+func get_trauma() -> float:
+	return _trauma
+
+func _process(_delta: float) -> void:
+	# real time: a hit stop slows `delta`, the shake must keep moving and decaying
+	var now: int = Time.get_ticks_usec()
+	var step: float = minf(float(now - _last_usec) / USEC_PER_SEC, MAX_SHAKE_STEP_SEC) if _last_usec != 0 else 0.0
+	_last_usec = now
+	if _trauma <= 0.0:
+		return
+	_trauma = maxf(_trauma - _juice.shake_decay_per_sec * step, 0.0)
+	if _trauma == 0.0:
+		clear_shake()
+		return
+	_shake_time += step
+	var amplitude: float = pow(_trauma, _juice.shake_trauma_power) * _juice.shake_max_offset_m
+	var t: float = _shake_time * _juice.shake_frequency_hz
+	_camera.h_offset = amplitude * _noise.get_noise_2d(t, NOISE_ROW_H)
+	_camera.v_offset = amplitude * _noise.get_noise_2d(t, NOISE_ROW_V)
+
+func _notification(what: int) -> void:
+	# the pause stops _process: do not leave the picture shifted under the pause menu
+	if what == NOTIFICATION_PAUSED:
+		clear_shake()
+
+func _on_effects_enabled_changed(enabled: bool) -> void:
+	if not enabled:
+		clear_shake()
 
 # player position on the pivot's own height, so jumps don't bob the camera
 func _ground_point() -> Vector3:

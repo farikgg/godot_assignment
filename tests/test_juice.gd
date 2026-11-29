@@ -7,6 +7,8 @@ extends SceneTree
 ## Stage 2: particle budgets, the Effects switch in SaveGame (version-safe), FxDirector pools,
 ## prewarm, which events stop time, and that switching OFF mid-play restores everything at once.
 ## Stage 3: the shared overlay material, no resource per hit, telegraph and hit flash side by side.
+## Stage 4: post-processing ON/OFF (original Environment back), vignette layer and input, camera
+## shake in real time, cleared on pause and OFF, is_on_screen() unchanged by the shake.
 ## Autoloads are reached through root.get_node (a -s script compiles before they exist).
 ## Uses user://test_juice_save.json; quit_game writes it once more at the very end.
 
@@ -34,6 +36,11 @@ const OVERFLOW_BURSTS: int = 10
 const OVERLAY_MATERIAL: String = "res://resources/materials/enemy_overlay.tres"
 const HITS_FOR_ALLOC_CHECK: int = 20
 const TELEGRAPH_PEAK: float = 0.7
+const LIGHTING_SCENE: String = "res://scenes/systems/lighting.tscn"
+## Sweep across the screen edge for the is_on_screen check (m, along the camera's right vector).
+const EDGE_SWEEP_HALF_M: float = 20.0
+const EDGE_SWEEP_STEP_M: float = 0.25
+const SHAKE_WAIT_SEC: float = 0.2
 const SLOW_LANDING: float = 1.0
 const FAST_LANDING: float = 8.0
 
@@ -73,6 +80,8 @@ func _run() -> void:
 	await _test_boss_hit_stop()
 	await _test_menu_toggle()
 	await _test_hit_flash()
+	await _test_post_fx()
+	await _test_shake()
 	await _test_quit()
 
 func _test_data() -> void:
@@ -426,6 +435,88 @@ func _test_hit_flash() -> void:
 	_events.enemy_hit.emit(b.global_position, b, false)
 	await _real_wait(_juice.hit_flash_sec + MARGIN_SEC)
 	_check(flash_b.call("flash_amount") == 0.0 and not flash_b.call("is_overlay_attached"), "the flash fades and detaches")
+	_flow.go_to_menu()
+	await _settle()
+
+func _test_post_fx() -> void:
+	print("post-processing and vignette")
+	await _load_level_1()
+	var post: Node = current_scene.get_node(FX_NODE).call("get_post_fx")
+	var world: WorldEnvironment = current_scene.find_children("*", "WorldEnvironment", true, false)[0]
+	var lighting: Node = (load(LIGHTING_SCENE) as PackedScene).instantiate()
+	var pristine: Environment = (lighting.get_node("WorldEnvironment") as WorldEnvironment).environment
+	lighting.free()
+	_check(post != null and post.call("is_applied"), "Effects ON: the juiced Environment is in use")
+	_check(is_equal_approx(world.environment.glow_hdr_threshold, _juice.glow_hdr_threshold)
+		and world.environment.adjustment_enabled
+		and is_equal_approx(world.environment.adjustment_saturation, _juice.adjustment_saturation)
+		and world.environment.tonemap_mode == _juice.tonemap_mode, "glow, adjustments and tonemap from juice.tres")
+	_check(not pristine.adjustment_enabled, "the shared lighting.tscn Environment itself is untouched")
+	var vignette: CanvasLayer = post.call("get_vignette")
+	var hud: CanvasLayer = current_scene.get_node("HUD") as CanvasLayer
+	_check(vignette != null and vignette.visible and vignette.layer < hud.layer, "vignette shown, under the HUD layer")
+	var shade: ColorRect = vignette.get_node("Shade") as ColorRect
+	_check(shade.mouse_filter == Control.MOUSE_FILTER_IGNORE, "vignette ignores touches")
+	_save.set_effects_enabled(false)
+	_check(world.environment == pristine or (not world.environment.adjustment_enabled
+		and world.environment.glow_hdr_threshold == pristine.glow_hdr_threshold
+		and world.environment.glow_intensity == pristine.glow_intensity
+		and world.environment.tonemap_mode == pristine.tonemap_mode), "OFF: the pre-assignment Environment is back")
+	_check(not post.call("is_applied") and not vignette.visible, "OFF: no juiced look, no vignette")
+	_save.set_effects_enabled(true)
+	_check(post.call("is_applied") and vignette.visible, "ON again: look and vignette back")
+
+func _test_shake() -> void:
+	print("camera shake")
+	var camera: Camera3D = root.get_viewport().get_camera_3d()
+	var rig: Node3D = camera.get_parent() as Node3D
+	var hero: Node3D = get_first_node_in_group("player") as Node3D
+	_check(rig.has_method("add_trauma"), "the camera's parent is the CameraRig")
+	rig.call("clear_shake")
+	var rotation_before: Vector3 = camera.global_rotation
+	_events.hero_hurt.emit(hero.global_position, 1)
+	_check(is_equal_approx(rig.call("get_trauma"), _juice.shake_trauma_hero_hurt), "hero hurt adds its trauma")
+	await process_frame
+	await process_frame
+	_check(camera.h_offset != 0.0 or camera.v_offset != 0.0, "the camera offset moves")
+	_check(camera.global_rotation.is_equal_approx(rotation_before), "rotation untouched (input reads it)")
+	_hit_stop.restore()
+	rig.call("clear_shake")
+	rig.call("add_trauma", 1.0)
+	_hit_stop.request(_juice.hit_stop_max_sec)
+	await _real_wait(SHAKE_WAIT_SEC)
+	_check(rig.call("get_trauma") < 1.0 - _juice.shake_decay_per_sec * SHAKE_WAIT_SEC * 0.5,
+		"trauma decays in real time during a hit stop")
+	_hit_stop.restore()
+	paused = true
+	await process_frame
+	_check(camera.h_offset == 0.0 and camera.v_offset == 0.0 and rig.call("get_trauma") == 0.0, "pause clears the shake")
+	paused = false
+	rig.call("add_trauma", 1.0)
+	await process_frame
+	_save.set_effects_enabled(false)
+	_check(camera.h_offset == 0.0 and camera.v_offset == 0.0 and rig.call("get_trauma") == 0.0, "OFF clears the shake at once")
+	rig.call("add_trauma", 1.0)
+	_check(rig.call("get_trauma") == 0.0, "OFF: no new shake")
+	_save.set_effects_enabled(true)
+
+	var enemy: Node3D = _first_live_enemy()
+	enemy.set_physics_process(false)
+	var right: Vector3 = camera.global_basis.x
+	var flips: int = 0
+	var steps: int = int(EDGE_SWEEP_HALF_M * 2.0 / EDGE_SWEEP_STEP_M)
+	for i in steps + 1:
+		enemy.global_position = hero.global_position + right * (-EDGE_SWEEP_HALF_M + EDGE_SWEEP_STEP_M * i)
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+		var calm: bool = enemy.call("is_on_screen")
+		camera.h_offset = _juice.shake_max_offset_m
+		camera.v_offset = -_juice.shake_max_offset_m
+		if enemy.call("is_on_screen") != calm:
+			flips += 1
+	camera.h_offset = 0.0
+	camera.v_offset = 0.0
+	_check(flips == 0, "is_on_screen() is the same with the largest shake (%d positions across both edges)" % (steps + 1))
 	_flow.go_to_menu()
 	await _settle()
 

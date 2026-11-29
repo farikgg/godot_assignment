@@ -92,6 +92,25 @@ Editor Settings указать Android SDK, подключить телефон 
 godot --path . --rendering-method mobile --resolution 1920x1080 -s res://tools/measure_fps.gd -- --level=0 [--stress] [--effects=off]
 ```
 
+### Эффекты: до и после
+
+Один и тот же замороженный кадр уровня 1 (`tools/capture_juice.gd`, мобильный рендерер): Шутер целится
+лазером, метка огненного дождя со взрывом, искры подбора, дым смерти, удар по герою. «Выкл» —
+вид до этого задания. Тонмаппинг оставлен Linear: Filmic высветлял светлый пол и гасил лазер
+(сравнение: `docs/screenshots/juice/desktop_tm2_*.jpg`).
+
+| | Эффекты выкл | Эффекты вкл |
+|---|---|---|
+| 16:9 | ![](docs/screenshots/juice/phone_16_9_tm0_off.jpg) | ![](docs/screenshots/juice/phone_16_9_tm0_on.jpg) |
+| 19.5:9 с вырезом | ![](docs/screenshots/juice/notch_19_5_9_tm0_off.jpg) | ![](docs/screenshots/juice/notch_19_5_9_tm0_on.jpg) |
+| 4:3 | ![](docs/screenshots/juice/tablet_4_3_tm0_off.jpg) | ![](docs/screenshots/juice/tablet_4_3_tm0_on.jpg) |
+
+Оверлей врага (нет / замах / замах + удар / удар): ![](docs/screenshots/juice/overlay_states.png)
+
+```bash
+godot --path . --rendering-method mobile -s res://tools/capture_juice.gd -- --out=<папка> [--device=notch_19_5_9] [--tonemap=2]
+```
+
 ### Скриншоты
 
 Нужен обычный запуск с окном (не `--headless`):

@@ -54,6 +54,37 @@ const PATH: String = "res://resources/juice.tres"
 ## Most flash allowed while a wind-up telegraph runs, so the red warning stays the main colour.
 @export var hit_flash_limit_in_telegraph: float = 0.0
 
+@export_group("Camera shake")
+## Trauma (0..1) added per event; the offset grows with trauma^shake_trauma_power.
+@export var shake_trauma_enemy_kill: float = 0.0
+@export var shake_trauma_boss_hit: float = 0.0
+@export var shake_trauma_hero_hurt: float = 0.0
+## Trauma lost per real second (hit stop does not slow it).
+@export var shake_decay_per_sec: float = 0.0
+@export var shake_trauma_power: float = 0.0
+## Largest h_offset / v_offset (m in the camera plane) at trauma 1.
+@export var shake_max_offset_m: float = 0.0
+## Noise speed: how many times a second the offset changes direction, roughly.
+@export var shake_frequency_hz: float = 0.0
+
+@export_group("Post-processing")
+## Applied to a copy of the level's Environment while Effects are ON; OFF puts the original back.
+@export var glow_intensity: float = 0.0
+@export var glow_strength: float = 0.0
+@export var glow_bloom: float = 0.0
+## Only pixels brighter than this glow: unshaded laser / markers (<= 1) stay crisp.
+@export var glow_hdr_threshold: float = 0.0
+@export var adjustment_brightness: float = 0.0
+@export var adjustment_contrast: float = 0.0
+@export var adjustment_saturation: float = 0.0
+## Environment.ToneMapper value (0 Linear, 2 Filmic) and its exposure.
+@export var tonemap_mode: int = 0
+@export var tonemap_exposure: float = 0.0
+## Darkest the screen corners get (vignette alpha at the corners, 0..1).
+@export var vignette_strength: float = 0.0
+## Distance from the centre (0 centre .. 1 corner) where the darkening starts.
+@export var vignette_inner_radius: float = 0.0
+
 @export_group("FPS overlay")
 ## Seconds between two refreshes of the overlay text (also the averaging window).
 @export var overlay_refresh_sec: float = 0.0
@@ -91,6 +122,17 @@ func particle_reserved() -> int:
 	return pickup_amount * pickup_pool + death_amount * death_pool + landing_amount * landing_pool \
 		+ hurt_amount * hurt_pool + win_amount * win_pool
 
+func shake_ok() -> bool:
+	return shake_decay_per_sec > 0.0 and shake_trauma_power > 0.0 and shake_max_offset_m > 0.0 \
+		and shake_frequency_hz > 0.0
+
+func post_ok() -> bool:
+	return glow_intensity >= 0.0 and glow_strength > 0.0 and glow_bloom >= 0.0 and glow_hdr_threshold > 0.0 \
+		and adjustment_brightness > 0.0 and adjustment_contrast > 0.0 and adjustment_saturation >= 0.0 \
+		and tonemap_mode >= Environment.TONE_MAPPER_LINEAR and tonemap_mode <= Environment.TONE_MAPPER_AGX \
+		and tonemap_exposure > 0.0 and vignette_strength >= 0.0 and vignette_strength <= 1.0 \
+		and vignette_inner_radius >= 0.0 and vignette_inner_radius < 1.0
+
 ## True when the overlay numbers can be used; otherwise the overlay stays hidden.
 func overlay_ok() -> bool:
 	return overlay_refresh_sec > 0.0 and overlay_long_press_sec > 0.0 and overlay_corner_px > 0.0 \
@@ -117,6 +159,13 @@ func validate() -> Array[String]:
 		problems.append("hit_flash_peak must be in (0, 1] and hit_flash_sec > 0")
 	if hit_flash_limit_in_telegraph < 0.0 or hit_flash_limit_in_telegraph >= hit_flash_peak:
 		problems.append("hit_flash_limit_in_telegraph must be in [0, hit_flash_peak)")
+	for field in [&"shake_trauma_enemy_kill", &"shake_trauma_boss_hit", &"shake_trauma_hero_hurt"]:
+		if float(get(field)) < 0.0 or float(get(field)) > 1.0:
+			problems.append("%s must be in [0, 1]" % field)
+	if not shake_ok():
+		problems.append("shake_decay_per_sec, shake_trauma_power, shake_max_offset_m and shake_frequency_hz must be > 0")
+	if not post_ok():
+		problems.append("glow / adjustment / tonemap / vignette values out of range")
 	if not overlay_ok():
 		problems.append("overlay_* values must be > 0 (slop >= 0)")
 	return problems
