@@ -4,8 +4,9 @@ extends Node
 ## (Time.get_ticks_usec, which time_scale does not touch); overlapping requests keep the later end.
 ## Time goes back to exactly 1.0 when the stop ends and at once on pause, scene change (restart,
 ## menu, next level), quit, hero death, the app going to the background or losing focus, and when
-## this node leaves the tree. A missed explicit call is still caught on the next frame (paused tree
-## or a new current scene), but the explicit calls are what the tests check.
+## this node leaves the tree, and when the Effects switch (SaveGame.effects_enabled) goes OFF;
+## while it is OFF every request is ignored. A missed explicit call is still caught on the next
+## frame (paused tree or a new current scene), but the explicit calls are what the tests check.
 
 const NORMAL_SCALE: float = 1.0
 const USEC_PER_SEC: float = 1000000.0
@@ -23,13 +24,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_data = JuiceData.get_data()
 	GameEventBus.get_bus().hero_died.connect(_on_hero_died)
+	SaveGame.effects_enabled_changed.connect(_on_effects_enabled_changed)
 	# nobody else owns time_scale: start from a known value
 	restore()
 
 ## Slows time for `duration_sec` real seconds (clamped to hit_stop_max_sec). A stop already running
-## ends at the later of the two ends. False when ignored (bad numbers, paused, hero dead here).
+## ends at the later of the two ends. False when ignored (bad numbers, effects OFF, paused, hero
+## dead in this scene).
 func request(duration_sec: float) -> bool:
-	if duration_sec <= 0.0 or not _data.hit_stop_ok():
+	if duration_sec <= 0.0 or not _data.hit_stop_ok() or not SaveGame.effects_enabled:
 		return false
 	var tree: SceneTree = get_tree()
 	if tree == null or tree.paused:
@@ -73,6 +76,10 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	restore()
+
+func _on_effects_enabled_changed(enabled: bool) -> void:
+	if not enabled:
+		restore()
 
 func _on_hero_died(_position: Vector3) -> void:
 	restore()

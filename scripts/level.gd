@@ -22,6 +22,7 @@ const NEED_GOLD_TEXT: String = "Нужно больше золота: %d / %d"
 const SPAWNER_SCENE: PackedScene = preload("res://scenes/systems/spawner.tscn")
 ## Spawned enemies go under this node when the scene has it (level 1 bakes navigation from it).
 const ENEMIES_NODE: NodePath = ^"Enemies"
+const FX_DIRECTOR_NODE: NodePath = ^"FxDirector"
 
 ## Played when the exit is reached and when the boss falls.
 @export var win_sound: AudioStream
@@ -48,6 +49,7 @@ func _ready() -> void:
 		push_warning("Level: %s is not in the level catalog, no enemies are spawned" % scene_file_path)
 	else:
 		_spawn_content()
+	_add_fx_director()
 	MusicPlayer.play_level(data != null and data.goal == LevelData.Goal.BOSS)
 	hud.set_player_name(Profile.player_name)
 
@@ -110,6 +112,14 @@ func _spawn_content() -> void:
 		LevelData.Goal.EXIT:
 			if get_tree().get_nodes_in_group("exit").is_empty():
 				push_error("Level %s: goal EXIT, but the scene has no exit" % data.id)
+
+# particles and hit stops of this level; a scene may also place its own FxDirector node
+func _add_fx_director() -> void:
+	if get_node_or_null(FX_DIRECTOR_NODE) != null:
+		return
+	var director := FxDirector.new()
+	director.name = String(FX_DIRECTOR_NODE)
+	add_child(director)
 
 func _spawn_enemy(spawn: EnemySpawn, parent: Node3D) -> void:
 	var problems: PackedStringArray = spawn.validate()

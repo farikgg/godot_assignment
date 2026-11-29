@@ -4,6 +4,8 @@ extends SceneTree
 ## HitStop: every restore path, overlapping requests, clamping, refusals, the hero-death block, a
 ## mutation of GameFlow._change_scene without its restore (the scene-change check must catch it),
 ## the quit path last (it ends the run). GameEvents: every gameplay emit on level_1.
+## Stage 2: particle budgets, the Effects switch in SaveGame (version-safe), FxDirector pools,
+## prewarm, which events stop time, and that switching OFF mid-play restores everything at once.
 ## Autoloads are reached through root.get_node (a -s script compiles before they exist).
 ## Uses user://test_juice_save.json; quit_game writes it once more at the very end.
 
@@ -24,6 +26,12 @@ const DROP_HEIGHT: float = 2.0
 const LANDING_FRAMES: int = 120
 ## Level.EXIT_DELAY / RESTART_DELAY plus a margin.
 const RESULT_WAIT_SEC: float = 2.5
+const LEVEL_3_INDEX: int = 2
+const FX_NODE: NodePath = ^"FxDirector"
+## More bursts than any pool holds, to see the pool is reused instead of grown.
+const OVERFLOW_BURSTS: int = 10
+const SLOW_LANDING: float = 1.0
+const FAST_LANDING: float = 8.0
 
 var _failures: int = 0
 var _flow: Node
@@ -54,6 +62,12 @@ func _run() -> void:
 	await _test_restore_paths()
 	await _test_mutation()
 	await _test_emits()
+	_test_budgets()
+	_test_effects_save()
+	await _test_fx_director()
+	await _test_effects_switch()
+	await _test_boss_hit_stop()
+	await _test_menu_toggle()
 	await _test_quit()
 
 func _test_data() -> void:
@@ -228,6 +242,142 @@ func _test_emits() -> void:
 	await _real_wait(RESULT_WAIT_SEC)
 	_flow.go_to_menu()
 	await _settle()
+
+func _test_budgets() -> void:
+	print("particle budgets")
+	_check(_juice.particle_reserved() <= _juice.particle_total_budget,
+		"pools reserve %d of %d particles" % [_juice.particle_reserved(), _juice.particle_total_budget])
+	_check(_juice.landing_min_impact_speed > 0.0 and _juice.prewarm_frames > 0, "landing threshold and prewarm set")
+
+func _test_effects_save() -> void:
+	print("Effects switch in SaveGame")
+	_check(_save.VERSION == 2 and _save.to_dict().get("effects_enabled") == true, "version 2, saved, ON by default")
+	_write_save({"version": 1, "player_name": "Old"})
+	_save.load_game()
+	_check(_save.effects_enabled == true and _save.player_name == "Old", "version-1 save without the field -> ON")
+	_write_save({"version": 2, "effects_enabled": false})
+	_save.load_game()
+	_check(_save.effects_enabled == false, "saved OFF loads OFF")
+	_write_save({"version": 2, "effects_enabled": "no"})
+	_save.load_game()
+	_check(_save.effects_enabled == true, "wrong type -> default ON")
+	var seen: Array[bool] = []
+	var listener: Callable = func(enabled: bool) -> void: seen.append(enabled)
+	_save.effects_enabled_changed.connect(listener)
+	_save.set_effects_enabled(false)
+	_save.set_effects_enabled(false)
+	_save.save_game()
+	_check(seen == [false], "set_effects_enabled emits once per change")
+	var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	_check(on_disk is Dictionary and (on_disk as Dictionary).get("effects_enabled") == false, "OFF written to disk")
+	_save.reset()
+	_check(_save.effects_enabled == false, "reset progress keeps the switch")
+	_save.effects_enabled_changed.disconnect(listener)
+	_save.set_effects_enabled(true)
+
+func _test_fx_director() -> void:
+	print("FxDirector pools and prewarm")
+	await _load_level_1()
+	var fx: Node = current_scene.get_node_or_null(FX_NODE)
+	_check(fx != null, "level_1 has an FxDirector")
+	if fx == null:
+		return
+	var bursts: Array = fx.call("all_bursts")
+	var expected: int = _juice.pickup_pool + _juice.death_pool + _juice.landing_pool + _juice.hurt_pool + _juice.win_pool
+	_check(bursts.size() == expected, "%d pooled bursts" % expected)
+	var reserved: int = 0
+	for burst in bursts:
+		reserved += (burst as GPUParticles3D).amount
+	_check(reserved == _juice.particle_reserved(), "amounts come from juice.tres")
+	_check(fx.call("is_prewarmed"), "prewarm done within the settle frames")
+	_check(fx.call("visible_bursts") == 0, "nothing showing after prewarm")
+	_check(fx.find_children("*", "Light3D", true, false).is_empty(), "no light left from the prewarm")
+
+	var hero: Node3D = get_first_node_in_group("player") as Node3D
+	var enemy: Node3D = _first_live_enemy()
+	var children: int = fx.get_child_count()
+	for i in OVERFLOW_BURSTS:
+		_events.pickup_collected.emit(hero.global_position, &"coin")
+	_check(fx.get_child_count() == children, "%d pickups instantiate nothing" % OVERFLOW_BURSTS)
+	_check(fx.call("visible_bursts") == _juice.pickup_pool, "a full pool reuses its bursts")
+
+	_hit_stop.restore()
+	_events.enemy_hit.emit(enemy.global_position, enemy, false)
+	_check(not _hit_stop.is_active(), "an ordinary sword hit does not stop time")
+	_events.enemy_died.emit(enemy.global_position, enemy)
+	_check(_hit_stop.is_active(), "an enemy kill stops time")
+	_hit_stop.restore()
+	_events.hero_hurt.emit(hero.global_position, 1)
+	_check(_hit_stop.is_active(), "hero hurt stops time")
+	_hit_stop.restore()
+	var before: int = fx.call("visible_bursts")
+	_events.hero_landed.emit(hero.global_position, SLOW_LANDING)
+	_check(fx.call("visible_bursts") == before, "a soft landing raises no dust")
+	_events.hero_landed.emit(hero.global_position, FAST_LANDING)
+	_events.level_won.emit(hero.global_position)
+	_check(fx.call("visible_bursts") == before + 2, "hard landing and win burst show")
+
+func _test_effects_switch() -> void:
+	print("Effects OFF mid-play")
+	var fx: Node = current_scene.get_node(FX_NODE)
+	var hero: Node3D = get_first_node_in_group("player") as Node3D
+	_events.hero_hurt.emit(hero.global_position, 1)
+	_check(_hit_stop.is_active() and fx.call("visible_bursts") > 0, "a stop and bursts are running")
+	_save.set_effects_enabled(false)
+	_check(Engine.time_scale == 1.0 and not _hit_stop.is_active(), "OFF -> time_scale 1.0 at once")
+	_check(fx.call("visible_bursts") == 0, "OFF -> every burst hidden at once")
+	_events.hero_hurt.emit(hero.global_position, 1)
+	_events.pickup_collected.emit(hero.global_position, &"coin")
+	_check(not _hit_stop.request(SHORT_SEC) and not _hit_stop.is_active(), "OFF: no hit stop")
+	_check(fx.call("visible_bursts") == 0, "OFF: no bursts")
+
+	_check(_flow.restart_level() == OK, "restart with effects OFF")
+	await _settle()
+	fx = current_scene.get_node(FX_NODE)
+	_check(not fx.call("is_prewarmed"), "OFF at level start: no prewarm")
+	hero = get_first_node_in_group("player") as Node3D
+	_save.set_effects_enabled(true)
+	await _settle()
+	_check(fx.call("is_prewarmed") and fx.call("visible_bursts") == 0, "ON mid-level: prewarm runs, then hides")
+	_events.pickup_collected.emit(hero.global_position, &"coin")
+	_check(fx.call("visible_bursts") == 1, "ON again: bursts play")
+
+func _test_boss_hit_stop() -> void:
+	print("boss hit stops time")
+	_save.record_level_result(&"level_2", 0, 1.0)
+	_check(_flow.start_level(LEVEL_3_INDEX) == OK, "start the boss arena")
+	await _settle()
+	var boss: Node3D = get_first_node_in_group("boss") as Node3D
+	_check(boss != null, "boss present")
+	if boss != null:
+		_hit_stop.restore()
+		_events.enemy_hit.emit(boss.global_position, boss, false)
+		_check(_hit_stop.is_active(), "boss hit (not a kill) stops time")
+	_hit_stop.restore()
+	_flow.go_to_menu()
+	await _settle()
+
+func _test_menu_toggle() -> void:
+	print("settings toggle")
+	change_scene_to_file(MENU_SCENE)
+	await _settle()
+	var toggle: CheckButton = current_scene.find_child("EffectsToggle", true, false) as CheckButton
+	_check(toggle != null, "settings panel has the Effects toggle")
+	if toggle == null:
+		return
+	_check(toggle.button_pressed and toggle.text.ends_with("вкл"), "shows ON")
+	toggle.button_pressed = false
+	_check(_save.effects_enabled == false and toggle.text.ends_with("выкл"), "unticking turns effects OFF")
+	_save.set_effects_enabled(true)
+	_check(toggle.button_pressed and toggle.text.ends_with("вкл"), "a change elsewhere (F4) updates the box")
+
+func _write_save(data: Dictionary) -> void:
+	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	if file == null:
+		_check(false, "cannot write %s" % TEST_SAVE)
+		return
+	file.store_string(JSON.stringify(data))
+	file.close()
 
 func _test_quit() -> void:
 	print("quit_game (last: it ends the run)")

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[sub_resource type="Gradient" id="Gradient_hurt"]
+colors = PackedColorArray(1, 0.93, 0.9, 1, 1, 0.78, 0.75, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_hurt"]
+gradient = SubResource("Gradient_hurt")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_hurt"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 180.0
+flatness = 0.0
+initial_velocity_min = 2.0
+initial_velocity_max = 3.5
+gravity = Vector3(0, -6.0, 0)
+damping_min = 1.0
+damping_max = 1.0
+scale_min = 0.6
+scale_max = 1.2
+color_ramp = SubResource("GradientTexture1D_hurt")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hurt"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_hurt"]
+material = SubResource("StandardMaterial3D_hurt")
+size = Vector2(0.1, 0.1)
+
+[node name="HurtFlecks" type="GPUParticles3D"]
+visible = false
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_hurt")
+draw_pass_1 = SubResource("QuadMesh_hurt")

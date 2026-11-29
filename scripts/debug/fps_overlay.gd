@@ -4,11 +4,13 @@ extends CanvasLayer
 ## preset lists the custom feature `fps_overlay` (tester APKs). Hidden until toggled: F3
 ## (action debug_fps_overlay), a long press in the top-left corner on a touch screen, or
 ## `-- --fps-overlay` on the command line. It never takes input: the gesture is only watched.
+## F4 (action debug_toggle_effects) flips the Effects switch, in the same builds.
 ## Also registers custom monitors (juice/*) for the editor's Debugger > Monitors on a device.
 
 const TESTER_FEATURE: String = "fps_overlay"
 const CMDLINE_FLAG: String = "--fps-overlay"
 const TOGGLE_ACTION: StringName = &"debug_fps_overlay"
+const EFFECTS_ACTION: StringName = &"debug_toggle_effects"
 ## Under DevicePreview's frame (128), above every game layer (pause menu is 10).
 const LAYER: int = 127
 const FONT_SIZE: int = 22
@@ -89,6 +91,12 @@ func _input(event: InputEvent) -> void:
 		toggle()
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_pressed(EFFECTS_ACTION, false):
+		SaveGame.set_effects_enabled(not SaveGame.effects_enabled)
+		if visible:
+			_refresh()
+		get_viewport().set_input_as_handled()
+		return
 	# watched, never handled: the touch still reaches the game and the HUD
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
@@ -147,6 +155,7 @@ func _refresh() -> void:
 		# static memory is only tracked in debug builds; a release build shows 0
 		"mem %s   video %.0f MB   time_scale %.2f" % [
 			"%.0f MB" % static_mb if static_mb > 0.0 else "n/a", video_mb, Engine.time_scale],
+		"effects %s (F4)" % ("ON" if SaveGame.effects_enabled else "OFF"),
 	])
 
 func _build() -> void:

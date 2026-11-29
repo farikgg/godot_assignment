@@ -4,7 +4,8 @@ extends SceneTree
 ##   Godot --path . --rendering-method mobile --resolution 1920x1080 -s res://tools/measure_fps.gd -- --level=0 --stress
 ## V-sync off and no FPS cap; the hero stands at its spawn. --stress emits a burst of GameEvents
 ## (hit, kill, hurt, pickup, landing, win) every STRESS_INTERVAL_SEC at the hero, so effect stages
-## are measured with their effects playing. Uses user://measure_fps_save.json (removed at the end).
+## are measured with their effects playing; --effects=off measures the same with the Effects
+## switch OFF (the pre-juice look). Uses user://measure_fps_save.json (removed at the end).
 
 const SAVE_PATH: String = "user://measure_fps_save.json"
 const WARMUP_SEC: float = 3.0
@@ -16,6 +17,7 @@ const PERCENTILE_95: float = 0.95
 const PERCENTILE_99: float = 0.99
 const LEVEL_ARG: String = "--level="
 const STRESS_ARG: String = "--stress"
+const EFFECTS_OFF_ARG: String = "--effects=off"
 
 var _save: Node
 
@@ -29,11 +31,15 @@ func _run() -> void:
 	_cleanup()
 	var level_index: int = 0
 	var stress: bool = false
+	var effects: bool = true
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with(LEVEL_ARG):
 			level_index = arg.trim_prefix(LEVEL_ARG).to_int()
 		elif arg == STRESS_ARG:
 			stress = true
+		elif arg == EFFECTS_OFF_ARG:
+			effects = false
+	_save.set_effects_enabled(effects)
 	# every level open, so any index can be measured
 	for id in root.get_node("GameFlow").level_ids():
 		_save.record_level_result(id, 0, 0.0)
@@ -66,7 +72,7 @@ func _run() -> void:
 	var total_sec: float = float(last - start) / USEC_PER_SEC
 	var sorted: Array = Array(frame_usec)
 	sorted.sort()
-	print("measure_fps level=%d stress=%s renderer=%s frames=%d" % [level_index, stress,
+	print("measure_fps level=%d stress=%s effects=%s renderer=%s frames=%d" % [level_index, stress, effects,
 		RenderingServer.get_current_rendering_method(), count])
 	print("  avg FPS %.1f   mean %.2f ms   p95 %.2f ms   p99 %.2f ms   max %.2f ms" % [
 		float(count) / total_sec, total_sec * USEC_PER_MSEC / float(count),

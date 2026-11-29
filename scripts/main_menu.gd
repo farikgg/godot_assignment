@@ -7,13 +7,17 @@ const QUIT_TEXT: String = "Выйти"
 const NAME_PLACEHOLDER: String = "Имя героя"
 const MUSIC_TEXT: String = "Громкость музыки"
 const SFX_TEXT: String = "Громкость звуков"
+## The state is in the words: the switch icon alone is too small to read on a phone.
+const EFFECTS_ON_TEXT: String = "Эффекты: вкл"
+const EFFECTS_OFF_TEXT: String = "Эффекты: выкл"
 const RESET_TEXT: String = "Сбросить прогресс"
-const RESET_QUESTION: String = "Сбросить прогресс? Открытые уровни, рекорды и золото пропадут. Имя и громкость останутся."
+const RESET_QUESTION: String = "Сбросить прогресс? Открытые уровни, рекорды и золото пропадут. Имя, громкость и эффекты останутся."
 
 @onready var settings_panel: Control = $SafeArea/Content/SettingsPanel
 @onready var main_menu: Control = $SafeArea/Content/MainPanel
 @onready var volume_slider: HSlider = $"SafeArea/Content/SettingsPanel/Content/Music volume"
 @onready var sfx_slider: HSlider = $SafeArea/Content/SettingsPanel/Content/SfxVolume
+@onready var effects_toggle: CheckButton = $SafeArea/Content/SettingsPanel/Content/EffectsToggle
 @onready var reset_button: Button = $SafeArea/Content/SettingsPanel/Content/ButtonReset
 @onready var name_field: LineEdit = $SafeArea/Content/MainPanel/Buttons/NameField
 @onready var sign_board: Control = $SafeArea/Content/Sign
@@ -29,6 +33,9 @@ func _ready() -> void:
 	($SafeArea/Content/SettingsPanel/Content/Label as Label).text = MUSIC_TEXT
 	($SafeArea/Content/SettingsPanel/Content/SfxLabel as Label).text = SFX_TEXT
 	reset_button.text = RESET_TEXT
+	effects_toggle.toggled.connect(SaveGame.set_effects_enabled)
+	# also F4 in a debug build: the box follows every change
+	SaveGame.effects_enabled_changed.connect(_show_effects_state)
 	name_field.placeholder_text = NAME_PLACEHOLDER
 	name_field.max_length = SaveGame.MAX_NAME_LENGTH
 	name_field.text = Profile.player_name
@@ -42,6 +49,11 @@ func _ready() -> void:
 func _show_settings_values() -> void:
 	volume_slider.set_value_no_signal(SaveGame.music_volume)
 	sfx_slider.set_value_no_signal(SaveGame.sfx_volume)
+	_show_effects_state(SaveGame.effects_enabled)
+
+func _show_effects_state(enabled: bool) -> void:
+	effects_toggle.set_pressed_no_signal(enabled)
+	effects_toggle.text = EFFECTS_ON_TEXT if enabled else EFFECTS_OFF_TEXT
 
 # the level select doubles as "continue": it opens on the last unlocked level
 func _on_button_start_pressed() -> void:

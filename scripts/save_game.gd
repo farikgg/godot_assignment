@@ -6,10 +6,15 @@ extends Node
 ## previous save intact.
 
 signal changed
+## The Effects switch changed (set_effects_enabled or a load); effects follow it at once.
+signal effects_enabled_changed(enabled: bool)
 
 const SAVE_PATH: String = "user://save.json"
 const TMP_SUFFIX: String = ".tmp"
-const VERSION: int = 1
+## 2 added effects_enabled; a version-1 save has no such field and reads it as the default.
+const VERSION: int = 2
+const EFFECTS_SINCE_VERSION: int = 2
+const DEFAULT_EFFECTS_ENABLED: bool = true
 const DEFAULT_NAME: String = "Player"
 ## Same limit as the name field in the main menu.
 const MAX_NAME_LENGTH: int = 15
@@ -38,9 +43,11 @@ const KEY_BEST_TOTAL: String = "best_total"
 const KEY_TOTAL_COINS: String = "total_coins"
 const KEY_MUSIC_VOLUME: String = "music_volume"
 const KEY_SFX_VOLUME: String = "sfx_volume"
+const KEY_EFFECTS_ENABLED: String = "effects_enabled"
 const KNOWN_KEYS: Array[String] = [
 	KEY_VERSION, KEY_PLAYER_NAME, KEY_SELECTED_HERO, KEY_UNLOCKED_HEROES, KEY_UNLOCKED_LEVELS,
 	KEY_BEST_SCORE, KEY_BEST_TIME, KEY_BEST_TOTAL, KEY_TOTAL_COINS, KEY_MUSIC_VOLUME, KEY_SFX_VOLUME,
+	KEY_EFFECTS_ENABLED,
 ]
 
 ## Tests point this at a scratch file so the real save is untouched.
@@ -60,6 +67,8 @@ var best_total: int = 0
 var total_coins: int = 0
 var music_volume: float = DEFAULT_VOLUME
 var sfx_volume: float = DEFAULT_VOLUME
+## Juice effects (particles, hit stop, shake, flash, post-processing); also the accessibility switch.
+var effects_enabled: bool = DEFAULT_EFFECTS_ENABLED
 
 var _save_timer: Timer
 ## Bus levels from default_bus_layout.tres: the sliders scale on top of this mix.
@@ -106,6 +115,7 @@ func load_game() -> Error:
 		result = ERR_FILE_UNRECOGNIZED if FileAccess.file_exists(save_path) else ERR_FILE_NOT_FOUND
 	_apply_audio()
 	changed.emit()
+	effects_enabled_changed.emit(effects_enabled)
 	return result
 
 # null when the file is missing, unreadable or not JSON (with a warning except for a missing file)
@@ -138,6 +148,7 @@ func _set_defaults() -> void:
 	player_name = DEFAULT_NAME
 	music_volume = DEFAULT_VOLUME
 	sfx_volume = DEFAULT_VOLUME
+	effects_enabled = DEFAULT_EFFECTS_ENABLED
 
 func _set_progress_defaults() -> void:
 	unlocked_heroes = _default_heroes()
@@ -203,6 +214,15 @@ func _apply_data(data: Dictionary) -> void:
 	total_coins = _read_int(data, KEY_TOTAL_COINS, 0, 0, MAX_COINS)
 	music_volume = _read_float(data, KEY_MUSIC_VOLUME, DEFAULT_VOLUME, 0.0, 1.0)
 	sfx_volume = _read_float(data, KEY_SFX_VOLUME, DEFAULT_VOLUME, 0.0, 1.0)
+	effects_enabled = _read_bool(data, KEY_EFFECTS_ENABLED, DEFAULT_EFFECTS_ENABLED,
+		version < EFFECTS_SINCE_VERSION)
+
+# a field added in a later version: an older save without it takes the default quietly
+func _read_bool(data: Dictionary, key: String, default: bool, older_save: bool) -> bool:
+	if not data.has(key) and older_save:
+		return default
+	var value: Variant = _read_typed(data, key, TYPE_BOOL)
+	return value as bool if value != null else default
 
 # the value when the key exists with the right JSON type, else null (with a warning)
 func _read_typed(data: Dictionary, key: String, type: Variant.Type) -> Variant:
@@ -354,6 +374,7 @@ func to_dict() -> Dictionary:
 		KEY_TOTAL_COINS: total_coins,
 		KEY_MUSIC_VOLUME: music_volume,
 		KEY_SFX_VOLUME: sfx_volume,
+		KEY_EFFECTS_ENABLED: effects_enabled,
 	}
 
 ## Writes the save now (a pending queued save is folded into this one).
@@ -391,7 +412,7 @@ func queue_save() -> void:
 func has_pending_save() -> bool:
 	return _save_timer != null and not _save_timer.is_stopped()
 
-## Clears progress (levels, records, coins, heroes) and saves; name and volumes stay.
+## Clears progress (levels, records, coins, heroes) and saves; name, volumes and effects stay.
 func reset() -> void:
 	_set_progress_defaults()
 	save_game()
@@ -456,6 +477,15 @@ func set_sfx_volume(value: float) -> void:
 	_apply_bus(SFX_BUS, sfx_volume)
 	queue_save()
 	changed.emit()
+
+## Turns the juice effects on or off; every effect follows effects_enabled_changed at once.
+func set_effects_enabled(value: bool) -> void:
+	if value == effects_enabled:
+		return
+	effects_enabled = value
+	queue_save()
+	changed.emit()
+	effects_enabled_changed.emit(effects_enabled)
 
 func _apply_audio() -> void:
 	_apply_bus(MUSIC_BUS, music_volume)
