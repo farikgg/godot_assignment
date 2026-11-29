@@ -292,15 +292,28 @@ func anim_length(clip: StringName) -> float:
 
 ## Wind-up warning: the model fades to telegraph_color over `time` seconds.
 func start_telegraph(time: float) -> void:
-	if _flash == null:
-		_flash = ModelFlash.new()
-		add_child(_flash)
-		_flash.setup(visual)
-	_flash.play(telegraph_color, telegraph_peak_alpha, time)
+	get_model_flash().play(telegraph_color, telegraph_peak_alpha, time)
 
 func stop_telegraph() -> void:
 	if _flash != null:
 		_flash.stop()
+
+## Short white flash on a sword hit (FxDirector, Effects ON); a running telegraph stays readable.
+func play_hit_flash() -> void:
+	get_model_flash().flash_hit()
+
+func clear_hit_flash() -> void:
+	if _flash != null:
+		_flash.clear_flash()
+
+## The model's telegraph / flash overlay, created on first use.
+func get_model_flash() -> ModelFlash:
+	if _flash == null:
+		_flash = ModelFlash.new()
+		_flash.name = "ModelFlash"
+		add_child(_flash)
+		_flash.setup(visual)
+	return _flash
 
 ## One-shot Timer child for the timed states of a subclass FSM; it pauses with the game.
 func make_state_timer(on_timeout: Callable) -> Timer:

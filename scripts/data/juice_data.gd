@@ -46,6 +46,14 @@ const PATH: String = "res://resources/juice.tres"
 @export var prewarm_depth: float = 0.0
 @export var prewarm_frames: int = 0
 
+@export_group("Hit flash")
+## Flash strength right after a sword hit (overlay alpha, 0..1); it fades to 0 over hit_flash_sec.
+@export var hit_flash_peak: float = 0.0
+@export var hit_flash_sec: float = 0.0
+@export var hit_flash_color: Color = Color(0, 0, 0, 0)
+## Most flash allowed while a wind-up telegraph runs, so the red warning stays the main colour.
+@export var hit_flash_limit_in_telegraph: float = 0.0
+
 @export_group("FPS overlay")
 ## Seconds between two refreshes of the overlay text (also the averaging window).
 @export var overlay_refresh_sec: float = 0.0
@@ -105,6 +113,10 @@ func validate() -> Array[String]:
 		problems.append("pools reserve %d particles, particle_total_budget is %d" % [particle_reserved(), particle_total_budget])
 	if landing_min_impact_speed < 0.0 or prewarm_depth <= 0.0:
 		problems.append("landing_min_impact_speed must be >= 0 and prewarm_depth > 0")
+	if hit_flash_peak <= 0.0 or hit_flash_peak > 1.0 or hit_flash_sec <= 0.0:
+		problems.append("hit_flash_peak must be in (0, 1] and hit_flash_sec > 0")
+	if hit_flash_limit_in_telegraph < 0.0 or hit_flash_limit_in_telegraph >= hit_flash_peak:
+		problems.append("hit_flash_limit_in_telegraph must be in [0, hit_flash_peak)")
 	if not overlay_ok():
 		problems.append("overlay_* values must be > 0 (slop >= 0)")
 	return problems

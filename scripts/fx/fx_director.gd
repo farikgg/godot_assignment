@@ -5,7 +5,10 @@ extends Node3D
 ## Every pool is built once at level start (JuiceData amount × pool), so a burst never instantiates
 ## a node; a full pool reuses its oldest burst. Prewarm fires every burst, and one of each older
 ## particle scene, under the hero's spawn for a few frames so the first real one compiles nothing.
-## Follows SaveGame.effects_enabled at once: OFF hides every running burst and plays nothing.
+## Sword hits flash the enemy white through its ModelFlash (shared overlay shader); the prewarm also
+## attaches that overlay, invisible, to every enemy for a few frames.
+## Follows SaveGame.effects_enabled at once: OFF hides every running burst and hit flash and plays
+## nothing; the wind-up telegraph is gameplay and stays in both modes.
 ## Bursts use mix blending with colours <= 1 (no bloom) and no red, which stays for telegraphs.
 
 # loaded when the pools are built: a missing scene turns that burst off with an error instead of
@@ -45,6 +48,9 @@ var _prewarm_frames_left: int = 0
 # bursts still showing the prewarm (a real burst fired meanwhile is taken out)
 var _prewarm_items: Array[GPUParticles3D] = []
 var _prewarm_legacy: Array[Node] = []
+var _prewarm_enemies: Array[Enemy] = []
+# enemies flashed since the last OFF (dead ones leave group "enemy" but may still be flashing)
+var _flashed: Array[Enemy] = []
 
 func _ready() -> void:
 	_data = JuiceData.get_data()
@@ -95,8 +101,13 @@ func _process(_delta: float) -> void:
 # --- events ----------------------------------------------------------------------------------
 
 func _on_enemy_hit(_position: Vector3, enemy: Enemy, killed: bool) -> void:
+	if not is_enabled() or not is_instance_valid(enemy):
+		return
+	enemy.play_hit_flash()
+	if not _flashed.has(enemy):
+		_flashed.append(enemy)
 	# the kill itself is handled by enemy_died; an ordinary sword hit never stops time
-	if is_enabled() and not killed and enemy is Boss:
+	if not killed and enemy is Boss:
 		HitStop.request(_data.hit_stop_boss_hit_sec)
 
 func _on_enemy_died(position: Vector3, _enemy: Enemy) -> void:
@@ -136,6 +147,11 @@ func _on_effects_enabled_changed(enabled: bool) -> void:
 		item.visible = false
 	_prewarm_items.clear()
 	_free_legacy()
+	_end_enemy_prewarm()
+	for enemy in _flashed:
+		if is_instance_valid(enemy):
+			enemy.clear_hit_flash()
+	_flashed.clear()
 
 # --- pools -----------------------------------------------------------------------------------
 
@@ -200,6 +216,12 @@ func _start_prewarm() -> void:
 		add_child(legacy)
 		legacy.global_position = anchor
 		_prewarm_legacy.append(legacy)
+	# the overlay at alpha 0 on the real (skinned) enemy meshes: invisible, but drawn
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy: Enemy = node as Enemy
+		if enemy != null:
+			enemy.get_model_flash().set_prewarming(true)
+			_prewarm_enemies.append(enemy)
 	_prewarm_frames_left = _data.prewarm_frames
 
 func _end_prewarm() -> void:
@@ -208,6 +230,13 @@ func _end_prewarm() -> void:
 		item.visible = false
 	_prewarm_items.clear()
 	_free_legacy()
+	_end_enemy_prewarm()
+
+func _end_enemy_prewarm() -> void:
+	for enemy in _prewarm_enemies:
+		if is_instance_valid(enemy):
+			enemy.get_model_flash().set_prewarming(false)
+	_prewarm_enemies.clear()
 
 func _free_legacy() -> void:
 	for legacy in _prewarm_legacy:

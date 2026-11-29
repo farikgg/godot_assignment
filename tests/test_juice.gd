@@ -6,6 +6,7 @@ extends SceneTree
 ## the quit path last (it ends the run). GameEvents: every gameplay emit on level_1.
 ## Stage 2: particle budgets, the Effects switch in SaveGame (version-safe), FxDirector pools,
 ## prewarm, which events stop time, and that switching OFF mid-play restores everything at once.
+## Stage 3: the shared overlay material, no resource per hit, telegraph and hit flash side by side.
 ## Autoloads are reached through root.get_node (a -s script compiles before they exist).
 ## Uses user://test_juice_save.json; quit_game writes it once more at the very end.
 
@@ -30,6 +31,9 @@ const LEVEL_3_INDEX: int = 2
 const FX_NODE: NodePath = ^"FxDirector"
 ## More bursts than any pool holds, to see the pool is reused instead of grown.
 const OVERFLOW_BURSTS: int = 10
+const OVERLAY_MATERIAL: String = "res://resources/materials/enemy_overlay.tres"
+const HITS_FOR_ALLOC_CHECK: int = 20
+const TELEGRAPH_PEAK: float = 0.7
 const SLOW_LANDING: float = 1.0
 const FAST_LANDING: float = 8.0
 
@@ -68,6 +72,7 @@ func _run() -> void:
 	await _test_effects_switch()
 	await _test_boss_hit_stop()
 	await _test_menu_toggle()
+	await _test_hit_flash()
 	await _test_quit()
 
 func _test_data() -> void:
@@ -370,6 +375,59 @@ func _test_menu_toggle() -> void:
 	_check(_save.effects_enabled == false and toggle.text.ends_with("выкл"), "unticking turns effects OFF")
 	_save.set_effects_enabled(true)
 	_check(toggle.button_pressed and toggle.text.ends_with("вкл"), "a change elsewhere (F4) updates the box")
+
+func _test_hit_flash() -> void:
+	print("hit flash and telegraph (shared overlay)")
+	await _load_level_1()
+	var enemies: Array[Node3D] = []
+	for node in get_nodes_in_group("enemy"):
+		if node.has_method("get_model_flash"):
+			enemies.append(node as Node3D)
+	_check(enemies.size() >= 2, "level_1 has at least two real enemies")
+	if enemies.size() < 2:
+		return
+	var a: Node3D = enemies[0]
+	var b: Node3D = enemies[1]
+	var flash_a: Node = a.call("get_model_flash")
+	var flash_b: Node = b.call("get_model_flash")
+	_check(not flash_a.call("is_overlay_attached"), "idle after prewarm: no overlay attached")
+
+	_events.enemy_hit.emit(a.global_position, a, false)
+	_events.enemy_hit.emit(b.global_position, b, false)
+	var shared: Material = load(OVERLAY_MATERIAL) as Material
+	var mesh_a: GeometryInstance3D = a.get_node("Visual").find_children("*", "MeshInstance3D", true, false)[0]
+	var mesh_b: GeometryInstance3D = b.get_node("Visual").find_children("*", "MeshInstance3D", true, false)[0]
+	_check(shared != null and mesh_a.material_overlay == shared and mesh_b.material_overlay == shared,
+		"both enemies draw the one shared overlay material")
+	_check(is_equal_approx(flash_a.call("flash_amount"), _juice.hit_flash_peak), "a hit flashes at hit_flash_peak")
+
+	var resources_before: float = Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
+	for i in HITS_FOR_ALLOC_CHECK:
+		_events.enemy_hit.emit(a.global_position, a, false)
+	_check(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT) == resources_before,
+		"%d hits create no material or mesh" % HITS_FOR_ALLOC_CHECK)
+
+	flash_a.call("play", Color.RED, TELEGRAPH_PEAK, 0.0)
+	await process_frame
+	await process_frame
+	_check(is_equal_approx(flash_a.call("telegraph_amount"), TELEGRAPH_PEAK), "telegraph at its peak")
+	_events.enemy_hit.emit(a.global_position, a, false)
+	_check(is_equal_approx(flash_a.call("telegraph_amount"), TELEGRAPH_PEAK) and flash_a.call("flash_amount") > 0.0,
+		"a hit during the wind-up keeps the telegraph")
+	_save.set_effects_enabled(false)
+	_check(flash_a.call("flash_amount") == 0.0 and flash_b.call("flash_amount") == 0.0, "OFF clears every hit flash at once")
+	_check(is_equal_approx(flash_a.call("telegraph_amount"), TELEGRAPH_PEAK) and flash_a.call("is_overlay_attached"),
+		"OFF keeps the telegraph (gameplay)")
+	_events.enemy_hit.emit(b.global_position, b, false)
+	_check(flash_b.call("flash_amount") == 0.0, "OFF: hits do not flash")
+	_save.set_effects_enabled(true)
+	flash_a.call("stop")
+	_check(not flash_a.call("is_overlay_attached"), "telegraph over, no flash: overlay detached")
+	_events.enemy_hit.emit(b.global_position, b, false)
+	await _real_wait(_juice.hit_flash_sec + MARGIN_SEC)
+	_check(flash_b.call("flash_amount") == 0.0 and not flash_b.call("is_overlay_attached"), "the flash fades and detaches")
+	_flow.go_to_menu()
+	await _settle()
 
 func _write_save(data: Dictionary) -> void:
 	var file: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
