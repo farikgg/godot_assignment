@@ -7,8 +7,6 @@
 - **Платформы:** ПК (Windows) и Android (сенсорное управление, экраны с вырезом)
 - **Рендерер:** Forward+ на ПК, Mobile на телефоне
 
-![HUD на телефоне с вырезом](docs/screenshots/notch_19_5_9_3_hud.png)
-
 ## Как запустить
 
 1. Установить Godot 4.7.2.
@@ -121,13 +119,7 @@ godot --path . -s dev/capture_screens.gd
 
 Скрипт проходит по всем пресетам и сохраняет в `screenshots/` (папка в `.gitignore`)
 главное меню, выбор героя, HUD, паузу, арену и экран победы. Параметры: `-- --out=<папка> --presets=notch_19_5_9,tablet_4_3`.
-Итоговые скриншоты — в [`docs/screenshots/`](docs/screenshots/).
-
-| | 16:9 | 19.5:9 с вырезом | 4:3 |
-|---|---|---|---|
-| Меню | ![](docs/screenshots/phone_16_9_1_menu.png) | ![](docs/screenshots/notch_19_5_9_1_menu.png) | ![](docs/screenshots/tablet_4_3_1_menu.png) |
-| HUD | ![](docs/screenshots/phone_16_9_3_hud.png) | ![](docs/screenshots/notch_19_5_9_3_hud.png) | ![](docs/screenshots/tablet_4_3_3_hud.png) |
-| Пауза | ![](docs/screenshots/phone_16_9_4_pause.png) | ![](docs/screenshots/notch_19_5_9_4_pause.png) | ![](docs/screenshots/tablet_4_3_4_pause.png) |
+В репозиторий закоммичены только скриншоты эффектов (`docs/screenshots/juice/`, см. выше).
 
 ## Audio sources
 

@@ -12,6 +12,7 @@ extends Node3D
 ## Follows SaveGame.effects_enabled at once: OFF hides every running burst and hit flash and plays
 ## nothing; the wind-up telegraph is gameplay and stays in both modes.
 ## Bursts use mix blending with colours <= 1 (no bloom) and no red, which stays for telegraphs.
+## The pickup sparkle takes its colour per kind from JuiceData (coin, key, sword, potion).
 
 # loaded when the pools are built: a missing scene turns that burst off with an error instead of
 # stopping the script from compiling
@@ -32,6 +33,9 @@ class Pool:
 	var items: Array[GPUParticles3D] = []
 	var height: float = 0.0
 	var _next: int = 0
+
+	func peek() -> GPUParticles3D:
+		return items[_next]
 
 	func take() -> GPUParticles3D:
 		var item: GPUParticles3D = items[_next]
@@ -54,10 +58,15 @@ var _prewarm_enemies: Array[Enemy] = []
 # enemies flashed since the last OFF (dead ones leave group "enemy" but may still be flashing)
 var _flashed: Array[Enemy] = []
 var _post: PostFx
+var _last_fired: GPUParticles3D
 
 func _ready() -> void:
 	_data = JuiceData.get_data()
 	_pickup = _build_pool(PICKUP_SCENE, _data.pickup_amount, _data.pickup_pool, _data.pickup_height)
+	# one process material per sparkle, made here once: the colour changes per pickup kind
+	for item in _pickup.items:
+		if item.process_material != null:
+			item.process_material = item.process_material.duplicate()
 	_death = _build_pool(DEATH_SCENE, _data.death_amount, _data.death_pool, _data.death_height)
 	_landing = _build_pool(LANDING_SCENE, _data.landing_amount, _data.landing_pool, 0.0)
 	_hurt = _build_pool(HURT_SCENE, _data.hurt_amount, _data.hurt_pool, _data.hurt_height)
@@ -89,6 +98,10 @@ func all_bursts() -> Array[GPUParticles3D]:
 	for pool in _pools:
 		result.append_array(pool.items)
 	return result
+
+## The burst fired most recently (tests).
+func last_fired() -> GPUParticles3D:
+	return _last_fired
 
 ## Bursts that are showing right now.
 func visible_bursts() -> int:
@@ -136,9 +149,14 @@ func _on_hero_landed(position: Vector3, impact_speed: float) -> void:
 	if is_enabled() and impact_speed >= _data.landing_min_impact_speed:
 		_fire(_landing, position)
 
-func _on_pickup_collected(position: Vector3, _kind: StringName) -> void:
-	if is_enabled():
-		_fire(_pickup, position)
+func _on_pickup_collected(position: Vector3, kind: StringName) -> void:
+	if not is_enabled() or _pickup.items.is_empty():
+		return
+	# the item that fires next gets the colour; its own material copy, so live sparkles keep theirs
+	var material: ParticleProcessMaterial = _pickup.peek().process_material as ParticleProcessMaterial
+	if material != null:
+		material.color = _data.pickup_color(kind)
+	_fire(_pickup, position)
 
 func _on_level_won(position: Vector3) -> void:
 	if is_enabled():
@@ -204,6 +222,7 @@ func _fire(pool: Pool, position: Vector3) -> void:
 	if pool.items.is_empty():
 		return
 	var item: GPUParticles3D = pool.take()
+	_last_fired = item
 	_prewarm_items.erase(item)
 	item.global_position = position + Vector3.UP * pool.height
 	item.visible = true

@@ -10,6 +10,7 @@ extends SceneTree
 ## Stage 4: post-processing ON/OFF (original Environment back), vignette layer and input, camera
 ## shake in real time, cleared on pause and OFF, is_on_screen() unchanged by the shake.
 ## Autoloads are reached through root.get_node (a -s script compiles before they exist).
+## Follow-up: the toned-down explosion (caps, gameplay data unchanged), pickup sparkle colours.
 ## Uses user://test_juice_save.json; quit_game writes it once more at the very end.
 
 const TEST_SAVE: String = "user://test_juice_save.json"
@@ -43,6 +44,20 @@ const EDGE_SWEEP_STEP_M: float = 0.25
 const SHAKE_WAIT_SEC: float = 0.2
 const SLOW_LANDING: float = 1.0
 const FAST_LANDING: float = 8.0
+const EXPLOSION_SCENE: String = "res://scenes/fx/explosion_burst.tscn"
+## Toned-down explosion (follow-up): caps so it cannot grow back over the fire-rain marker.
+const EXPLOSION_MAX_AMOUNT: int = 24
+const EXPLOSION_MAX_LIFETIME: float = 0.4
+const EXPLOSION_MAX_SPEED: float = 3.0
+const EXPLOSION_MIN_FALL: float = 8.0
+const EXPLOSION_MAX_SPREAD: float = 90.0
+const EXPLOSION_MAX_ENERGY: float = 2.0
+const EXPLOSION_MAX_RANGE: float = 3.0
+const EXPLOSION_MAX_FLASH_SEC: float = 0.2
+## Gameplay values the explosion change must not touch (resources/hazards/*.tres).
+const FIRE_RAIN_DATA: String = "res://resources/hazards/fire_rain_drop.tres"
+const BOMB_DATA: String = "res://resources/hazards/bomb.tres"
+const PICKUP_KINDS: Array[StringName] = [&"coin", &"key", &"sword", &"potion"]
 
 var _failures: int = 0
 var _flow: Node
@@ -74,6 +89,7 @@ func _run() -> void:
 	await _test_mutation()
 	await _test_emits()
 	_test_budgets()
+	_test_explosion()
 	_test_effects_save()
 	await _test_fx_director()
 	await _test_effects_switch()
@@ -263,6 +279,30 @@ func _test_budgets() -> void:
 		"pools reserve %d of %d particles" % [_juice.particle_reserved(), _juice.particle_total_budget])
 	_check(_juice.landing_min_impact_speed > 0.0 and _juice.prewarm_frames > 0, "landing threshold and prewarm set")
 
+func _test_explosion() -> void:
+	print("explosion burst (both modes)")
+	var burst: GPUParticles3D = (load(EXPLOSION_SCENE) as PackedScene).instantiate() as GPUParticles3D
+	_check(burst != null, "explosion scene loads")
+	if burst == null:
+		return
+	var material: ParticleProcessMaterial = burst.process_material as ParticleProcessMaterial
+	_check(burst.amount <= EXPLOSION_MAX_AMOUNT and burst.lifetime <= EXPLOSION_MAX_LIFETIME,
+		"fewer and shorter: %d particles, %.2f s" % [burst.amount, burst.lifetime])
+	_check(material != null and material.initial_velocity_max <= EXPLOSION_MAX_SPEED \
+		and material.gravity.y <= -EXPLOSION_MIN_FALL and material.spread <= EXPLOSION_MAX_SPREAD,
+		"lower: slow, upward cone, falls back fast")
+	var light: OmniLight3D = burst.get_node_or_null(^"Flash") as OmniLight3D
+	_check(light != null and light.light_energy <= EXPLOSION_MAX_ENERGY and light.omni_range <= EXPLOSION_MAX_RANGE \
+		and float(burst.get(&"flash_time")) <= EXPLOSION_MAX_FLASH_SEC, "weaker, shorter flash light")
+	burst.free()
+	var rain: Resource = load(FIRE_RAIN_DATA)
+	_check(rain.get(&"damage") == 1 and is_equal_approx(rain.get(&"speed"), 16.0) \
+		and is_equal_approx(rain.get(&"warning_time"), 1.0) and is_equal_approx(rain.get(&"impact_radius"), 1.2),
+		"fire-rain damage and timings unchanged")
+	var bomb: Resource = load(BOMB_DATA)
+	_check(bomb.get(&"damage") == 2 and is_equal_approx(bomb.get(&"fuse_time"), 2.0) \
+		and is_equal_approx(bomb.get(&"blast_radius"), 2.5), "bomb damage and timings unchanged")
+
 func _test_effects_save() -> void:
 	print("Effects switch in SaveGame")
 	_check(_save.VERSION == 2 and _save.to_dict().get("effects_enabled") == true, "version 2, saved, ON by default")
@@ -314,6 +354,18 @@ func _test_fx_director() -> void:
 		_events.pickup_collected.emit(hero.global_position, &"coin")
 	_check(fx.get_child_count() == children, "%d pickups instantiate nothing" % OVERFLOW_BURSTS)
 	_check(fx.call("visible_bursts") == _juice.pickup_pool, "a full pool reuses its bursts")
+	var sparkles: Array[Material] = []
+	for kind in PICKUP_KINDS:
+		_events.pickup_collected.emit(hero.global_position, kind)
+		var shown: GPUParticles3D = fx.call("last_fired") as GPUParticles3D
+		var color: Color = (shown.process_material as ParticleProcessMaterial).color if shown != null else Color.BLACK
+		_check(color.is_equal_approx(_juice.pickup_color(kind)), "%s sparkle has its juice.tres colour" % kind)
+		if shown != null and not sparkles.has(shown.process_material):
+			sparkles.append(shown.process_material)
+	_check(sparkles.size() == mini(PICKUP_KINDS.size(), _juice.pickup_pool), "each sparkle owns its material (no shared tint)")
+	_check(not JuiceData.pickup_color_ok(Color(1, 0.1, 0.1)) and JuiceData.pickup_color_ok(_juice.pickup_color_coin),
+		"a red sparkle colour is refused")
+	_check(fx.get_child_count() == children, "coloured pickups instantiate nothing")
 
 	_hit_stop.restore()
 	_events.enemy_hit.emit(enemy.global_position, enemy, false)

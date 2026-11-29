@@ -6,6 +6,9 @@ extends Resource
 
 const PATH: String = "res://resources/juice.tres"
 
+## A sparkle whose red exceeds both green and blue by this much reads as a telegraph.
+const RED_MARGIN: float = 0.4
+
 @export_group("Hit stop")
 ## Engine.time_scale while a hit stop runs (0 < scale < 1; near 0 = almost frozen).
 @export var hit_stop_time_scale: float = 0.0
@@ -25,6 +28,11 @@ const PATH: String = "res://resources/juice.tres"
 @export var pickup_amount: int = 0
 @export var pickup_pool: int = 0
 @export var pickup_height: float = 0.0
+## Sparkle colour per pickup kind (GameEventBus.PICKUP_*); colours <= 1 and never red (telegraphs).
+@export var pickup_color_coin: Color = Color(0, 0, 0, 0)
+@export var pickup_color_key: Color = Color(0, 0, 0, 0)
+@export var pickup_color_sword: Color = Color(0, 0, 0, 0)
+@export var pickup_color_potion: Color = Color(0, 0, 0, 0)
 ## Enemy death puff: particles, pool, height above the enemy's origin.
 @export var death_amount: int = 0
 @export var death_pool: int = 0
@@ -139,6 +147,22 @@ func overlay_ok() -> bool:
 		and overlay_press_slop_px >= 0.0
 
 ## Human-readable problems; empty when everything is usable.
+## Sparkle colour of a pickup kind; an unknown kind gets the coin colour.
+func pickup_color(kind: StringName) -> Color:
+	match kind:
+		GameEventBus.PICKUP_KEY:
+			return pickup_color_key
+		GameEventBus.PICKUP_SWORD:
+			return pickup_color_sword
+		GameEventBus.PICKUP_POTION:
+			return pickup_color_potion
+	return pickup_color_coin
+
+## A sparkle colour that is visible, has no channel above 1 and does not read as telegraph red.
+static func pickup_color_ok(color: Color) -> bool:
+	var top: float = maxf(color.r, maxf(color.g, color.b))
+	return color.a > 0.0 and top <= 1.0 and top > 0.0 and color.r - maxf(color.g, color.b) < RED_MARGIN
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if not hit_stop_ok():
@@ -153,6 +177,9 @@ func validate() -> Array[String]:
 			problems.append("%s must be > 0" % field)
 	if particle_total_budget <= 0 or particle_reserved() > particle_total_budget:
 		problems.append("pools reserve %d particles, particle_total_budget is %d" % [particle_reserved(), particle_total_budget])
+	for field in [&"pickup_color_coin", &"pickup_color_key", &"pickup_color_sword", &"pickup_color_potion"]:
+		if not pickup_color_ok(get(field)):
+			problems.append("%s must be visible, <= 1 and not red" % field)
 	if landing_min_impact_speed < 0.0 or prewarm_depth <= 0.0:
 		problems.append("landing_min_impact_speed must be >= 0 and prewarm_depth > 0")
 	if hit_flash_peak <= 0.0 or hit_flash_peak > 1.0 or hit_flash_sec <= 0.0:
