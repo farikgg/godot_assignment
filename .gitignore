@@ -3,7 +3,6 @@
 /android/
 .claude/
 .DS_Store
-export_presets.cfg
 *.translation
 .idea/
 # builds
@@ -11,6 +10,11 @@ export_presets.cfg
 *.aab
 *.idsig
 *.keystore
+*.jks
+# Godot keeps keystore paths/passwords here (already covered by .godot/, listed for clarity)
+.godot/export_credentials.cfg
+# release builds (AAB/APK) are exported here
+/release/
 build/
 export/
 
