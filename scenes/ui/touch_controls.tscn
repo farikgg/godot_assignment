@@ -110,7 +110,7 @@ script = ExtResource("3_button")
 action = &"attack"
 background = ExtResource("t_circle")
 highlight = ExtResource("t_circle_hl")
-caption = "Удар"
+caption = "HUD_ATTACK"
 
 [node name="Background" type="TextureRect" parent="SafeArea/Root/AttackButton"]
 layout_mode = 1

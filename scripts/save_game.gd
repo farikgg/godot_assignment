@@ -8,12 +8,16 @@ extends Node
 signal changed
 ## The Effects switch changed (set_effects_enabled or a load); effects follow it at once.
 signal effects_enabled_changed(enabled: bool)
+## The language changed (set_language or a load); the locale is already switched.
+signal language_changed(code: String)
 
 const SAVE_PATH: String = "user://save.json"
 const TMP_SUFFIX: String = ".tmp"
 ## 2 added effects_enabled; a version-1 save has no such field and reads it as the default.
-const VERSION: int = 2
+## 3 added language; an older save has none and gets the system language (v2 -> v3 migration).
+const VERSION: int = 3
 const EFFECTS_SINCE_VERSION: int = 2
+const LANGUAGE_SINCE_VERSION: int = 3
 const DEFAULT_EFFECTS_ENABLED: bool = true
 const DEFAULT_NAME: String = "Player"
 ## Same limit as the name field in the main menu.
@@ -44,10 +48,11 @@ const KEY_TOTAL_COINS: String = "total_coins"
 const KEY_MUSIC_VOLUME: String = "music_volume"
 const KEY_SFX_VOLUME: String = "sfx_volume"
 const KEY_EFFECTS_ENABLED: String = "effects_enabled"
+const KEY_LANGUAGE: String = "language"
 const KNOWN_KEYS: Array[String] = [
 	KEY_VERSION, KEY_PLAYER_NAME, KEY_SELECTED_HERO, KEY_UNLOCKED_HEROES, KEY_UNLOCKED_LEVELS,
 	KEY_BEST_SCORE, KEY_BEST_TIME, KEY_BEST_TOTAL, KEY_TOTAL_COINS, KEY_MUSIC_VOLUME, KEY_SFX_VOLUME,
-	KEY_EFFECTS_ENABLED,
+	KEY_EFFECTS_ENABLED, KEY_LANGUAGE,
 ]
 
 ## Tests point this at a scratch file so the real save is untouched.
@@ -69,6 +74,8 @@ var music_volume: float = DEFAULT_VOLUME
 var sfx_volume: float = DEFAULT_VOLUME
 ## Juice effects (particles, hit stop, shake, flash, post-processing); also the accessibility switch.
 var effects_enabled: bool = DEFAULT_EFFECTS_ENABLED
+## One of Localization.LANGUAGES; a new player (or an old save) starts with the system language.
+var language: String = Localization.FALLBACK
 
 var _save_timer: Timer
 ## Bus levels from default_bus_layout.tres: the sliders scale on top of this mix.
@@ -114,8 +121,10 @@ func load_game() -> Error:
 		_set_defaults()
 		result = ERR_FILE_UNRECOGNIZED if FileAccess.file_exists(save_path) else ERR_FILE_NOT_FOUND
 	_apply_audio()
+	Localization.apply(language)
 	changed.emit()
 	effects_enabled_changed.emit(effects_enabled)
+	language_changed.emit(language)
 	return result
 
 # null when the file is missing, unreadable or not JSON (with a warning except for a missing file)
@@ -149,6 +158,7 @@ func _set_defaults() -> void:
 	music_volume = DEFAULT_VOLUME
 	sfx_volume = DEFAULT_VOLUME
 	effects_enabled = DEFAULT_EFFECTS_ENABLED
+	language = Localization.system_language()
 
 func _set_progress_defaults() -> void:
 	unlocked_heroes = _default_heroes()
@@ -216,6 +226,20 @@ func _apply_data(data: Dictionary) -> void:
 	sfx_volume = _read_float(data, KEY_SFX_VOLUME, DEFAULT_VOLUME, 0.0, 1.0)
 	effects_enabled = _read_bool(data, KEY_EFFECTS_ENABLED, DEFAULT_EFFECTS_ENABLED,
 		version < EFFECTS_SINCE_VERSION)
+	language = _read_language(data, version < LANGUAGE_SINCE_VERSION)
+
+# a saved language the game no longer has falls back to the system language
+func _read_language(data: Dictionary, older_save: bool) -> String:
+	if not data.has(KEY_LANGUAGE) and older_save:
+		return Localization.system_language()
+	var value: Variant = _read_typed(data, KEY_LANGUAGE, TYPE_STRING)
+	if value == null:
+		return Localization.system_language()
+	if not Localization.is_supported(value as String):
+		push_warning("SaveGame: language '%s' is not one of %s, using the system language"
+			% [value, Localization.LANGUAGES])
+		return Localization.system_language()
+	return value as String
 
 # a field added in a later version: an older save without it takes the default quietly
 func _read_bool(data: Dictionary, key: String, default: bool, older_save: bool) -> bool:
@@ -375,6 +399,7 @@ func to_dict() -> Dictionary:
 		KEY_MUSIC_VOLUME: music_volume,
 		KEY_SFX_VOLUME: sfx_volume,
 		KEY_EFFECTS_ENABLED: effects_enabled,
+		KEY_LANGUAGE: language,
 	}
 
 ## Writes the save now (a pending queued save is folded into this one).
@@ -412,7 +437,7 @@ func queue_save() -> void:
 func has_pending_save() -> bool:
 	return _save_timer != null and not _save_timer.is_stopped()
 
-## Clears progress (levels, records, coins, heroes) and saves; name, volumes and effects stay.
+## Clears progress (levels, records, coins, heroes) and saves; name, volumes, effects and language stay.
 func reset() -> void:
 	_set_progress_defaults()
 	save_game()
@@ -486,6 +511,20 @@ func set_effects_enabled(value: bool) -> void:
 	queue_save()
 	changed.emit()
 	effects_enabled_changed.emit(effects_enabled)
+
+## Switches the game language at once and saves; false (and nothing changes) for an unknown code.
+func set_language(code: String) -> bool:
+	if not Localization.is_supported(code):
+		push_warning("SaveGame: language '%s' is not one of %s" % [code, Localization.LANGUAGES])
+		return false
+	if code == language:
+		return true
+	language = code
+	Localization.apply(language)
+	save_game()
+	changed.emit()
+	language_changed.emit(language)
+	return true
 
 func _apply_audio() -> void:
 	_apply_bus(MUSIC_BUS, music_volume)

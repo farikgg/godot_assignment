@@ -24,6 +24,8 @@ func _run() -> void:
 	_test_tmp_recovery()
 	_test_locked_hero()
 	_test_results_and_reset()
+	_test_v2_migration()
+	_test_language()
 	_cleanup()
 	print("SaveGame tests: %s (%d failures)" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(1 if _failures > 0 else 0)
@@ -171,3 +173,65 @@ func _test_results_and_reset() -> void:
 	_check(_save.player_name == "Keep" and _save.music_volume == 0.5, "name and volume kept")
 	_save.load_game()
 	_check(_save.best_score.is_empty() and _save.player_name == "Keep", "reset was saved")
+
+# a save written by the previous release (version 2, before the language field)
+const V2_SAVE: String = """{
+	"version": 2,
+	"player_name": "Old",
+	"selected_hero": "male_a",
+	"unlocked_heroes": ["male_a", "female_a"],
+	"unlocked_levels": ["level_1", "level_2"],
+	"best_score": {"level_1": 9},
+	"best_time_sec": {"level_1": 61.5},
+	"best_total": 9,
+	"total_coins": 21,
+	"music_volume": 0.4,
+	"sfx_volume": 0.6,
+	"effects_enabled": false
+}"""
+
+func _test_v2_migration() -> void:
+	print("v2 -> v3 migration")
+	_cleanup()
+	_write(V2_SAVE)
+	_check(_save.load_game() == OK, "v2 file read")
+	var system: String = Localization.system_language()
+	_check(_save.language == system, "no language in v2: system language '%s'" % system)
+	_check(TranslationServer.get_locale() == system, "locale switched to it")
+	_check(_save.player_name == "Old" and _save.total_coins == 21 and _save.best_score[&"level_1"] == 9
+		and _save.is_level_unlocked(&"level_2"), "progress kept")
+	_check(is_equal_approx(_save.music_volume, 0.4) and not _save.effects_enabled, "settings kept")
+	var saved: Dictionary = _save.to_dict()
+	_check(saved["version"] == 3 and saved["language"] == system, "writes version 3 with the language")
+	_save.save_game()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEST_PATH))
+	_check(parsed is Dictionary and (parsed as Dictionary).get("version") == 3.0
+		and (parsed as Dictionary).get("language") == system, "file on disk is version 3")
+	_check(Localization.resolve("ru_RU") == "ru" and Localization.resolve("kk_KZ") == "kk"
+		and Localization.resolve("en-GB") == "en", "supported system locales kept")
+	_check(Localization.resolve("de_DE") == "en" and Localization.resolve("") == "en"
+		and Localization.resolve("kz") == "en", "other locales -> en (kz is not a language code)")
+
+func _test_language() -> void:
+	print("language setting")
+	_cleanup()
+	_save.load_game()
+	for code: String in Localization.LANGUAGES:
+		_check(_save.set_language(code) and _save.language == code and TranslationServer.get_locale() == code,
+			"set_language('%s') switches the locale" % code)
+	_check(not _save.set_language("de") and _save.language == "kk", "unknown code refused")
+	_save.load_game()
+	_check(_save.language == "kk", "saved at once and read back")
+	_check(tr("MENU_QUIT") == "Шығу", "kk text is used")
+	_save.reset()
+	_check(_save.language == "kk", "reset keeps the language")
+	var data: Dictionary = _save.to_dict()
+	data["language"] = "de"
+	_write(JSON.stringify(data))
+	_save.load_game()
+	_check(_save.language == Localization.system_language(), "unknown saved code -> system language")
+	data["language"] = 7
+	_write(JSON.stringify(data))
+	_save.load_game()
+	_check(_save.language == Localization.system_language(), "wrong type -> system language")
+	_save.set_language("en")

@@ -305,7 +305,8 @@ func _test_explosion() -> void:
 
 func _test_effects_save() -> void:
 	print("Effects switch in SaveGame")
-	_check(_save.VERSION == 2 and _save.to_dict().get("effects_enabled") == true, "version 2, saved, ON by default")
+	_check(_save.VERSION >= _save.EFFECTS_SINCE_VERSION and _save.to_dict().get("effects_enabled") == true,
+		"saved since version 2, ON by default")
 	_write_save({"version": 1, "player_name": "Old"})
 	_save.load_game()
 	_check(_save.effects_enabled == true and _save.player_name == "Old", "version-1 save without the field -> ON")
@@ -431,11 +432,11 @@ func _test_menu_toggle() -> void:
 	_check(toggle != null, "settings panel has the Effects toggle")
 	if toggle == null:
 		return
-	_check(toggle.button_pressed and toggle.text.ends_with("вкл"), "shows ON")
+	_check(toggle.button_pressed and toggle.text == tr(&"SETTINGS_EFFECTS_ON"), "shows ON")
 	toggle.button_pressed = false
-	_check(_save.effects_enabled == false and toggle.text.ends_with("выкл"), "unticking turns effects OFF")
+	_check(_save.effects_enabled == false and toggle.text == tr(&"SETTINGS_EFFECTS_OFF"), "unticking turns effects OFF")
 	_save.set_effects_enabled(true)
-	_check(toggle.button_pressed and toggle.text.ends_with("вкл"), "a change elsewhere (F4) updates the box")
+	_check(toggle.button_pressed and toggle.text == tr(&"SETTINGS_EFFECTS_ON"), "a change elsewhere (F4) updates the box")
 
 func _test_hit_flash() -> void:
 	print("hit flash and telegraph (shared overlay)")

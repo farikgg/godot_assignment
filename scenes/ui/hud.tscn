@@ -55,9 +55,10 @@ theme_override_constants/separation = 10
 [node name="NameCaption" type="Label" parent="SafeArea/Content/HudPanel/HudBox/NameRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Игрок:"
+text = "HUD_PLAYER"
 
 [node name="NameLabel" type="Label" parent="SafeArea/Content/HudPanel/HudBox/NameRow"]
+auto_translate_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -70,12 +71,12 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
-text = "Золото: 0 / 0"
+text = "HUD_GOLD"
 
 [node name="KeyLabel" type="Label" parent="SafeArea/Content/HudPanel/HudBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ключ: нет"
+text = "HUD_KEY_NO"
 
 [node name="BossBar" type="PanelContainer" parent="SafeArea/Content"]
 unique_name_in_owner = true
@@ -99,7 +100,7 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
-text = "Страж подземелья"
+text = "BOSS_NAME"
 horizontal_alignment = 1
 
 [node name="BossHp" type="ProgressBar" parent="SafeArea/Content/BossBar/BossBox"]

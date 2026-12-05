@@ -58,6 +58,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="TitleLabel" type="Label" parent="SafeArea/Content/Sign" unique_id=1591662370]
+auto_translate_mode = 2
 layout_mode = 0
 offset_left = 74.0
 offset_top = 141.0
@@ -92,7 +93,7 @@ theme_override_constants/separation = 18
 [node name="NameField" type="LineEdit" parent="SafeArea/Content/MainPanel/Buttons" unique_id=839725896]
 custom_minimum_size = Vector2(360, 96)
 layout_mode = 2
-placeholder_text = "Имя героя"
+placeholder_text = "MENU_NAME_PLACEHOLDER"
 max_length = 15
 
 [node name="Grid" type="GridContainer" parent="SafeArea/Content/MainPanel/Buttons"]
@@ -104,35 +105,35 @@ columns = 2
 [node name="ButtonStart" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=1718474551]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
-text = "Спуститься"
+text = "MENU_START"
 
 [node name="ButtonHeroes" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=1771300080]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
-text = "Герои"
+text = "MENU_HEROES"
 
 [node name="ButtonSetting" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=223931339]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
-text = "Настройки"
+text = "MENU_SETTINGS"
 
 [node name="ButtonQuit" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=540039282]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
-text = "Выйти"
+text = "MENU_QUIT"
 
 [node name="SettingsPanel" type="PanelContainer" parent="SafeArea/Content" unique_id=1845780512]
 visible = false
-custom_minimum_size = Vector2(640, 900)
+custom_minimum_size = Vector2(1040, 900)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -320.0
+offset_left = -520.0
 offset_top = -450.0
-offset_right = 320.0
+offset_right = 520.0
 offset_bottom = 450.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -144,12 +145,12 @@ theme_override_constants/separation = 18
 [node name="SettingsTitle" type="Label" parent="SafeArea/Content/SettingsPanel/Content" unique_id=1288310774]
 layout_mode = 2
 theme_override_font_sizes/font_size = 44
-text = "Настройки"
+text = "MENU_SETTINGS"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="SafeArea/Content/SettingsPanel/Content" unique_id=863042915]
 layout_mode = 2
-text = "Громкость музыки"
+text = "SETTINGS_MUSIC"
 
 [node name="Music volume" type="HSlider" parent="SafeArea/Content/SettingsPanel/Content" unique_id=298705229]
 custom_minimum_size = Vector2(0, 64)
@@ -160,7 +161,7 @@ value = 1.0
 
 [node name="SfxLabel" type="Label" parent="SafeArea/Content/SettingsPanel/Content"]
 layout_mode = 2
-text = "Громкость звуков"
+text = "SETTINGS_SFX"
 
 [node name="SfxVolume" type="HSlider" parent="SafeArea/Content/SettingsPanel/Content"]
 custom_minimum_size = Vector2(0, 64)
@@ -169,23 +170,67 @@ max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="EffectsToggle" type="CheckButton" parent="SafeArea/Content/SettingsPanel/Content"]
-custom_minimum_size = Vector2(480, 120)
+[node name="LanguageLabel" type="Label" parent="SafeArea/Content/SettingsPanel/Content"]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Эффекты"
+text = "SETTINGS_LANGUAGE"
 
-[node name="ButtonReset" type="Button" parent="SafeArea/Content/SettingsPanel/Content"]
+[node name="LanguageRow" type="HBoxContainer" parent="SafeArea/Content/SettingsPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="LangEn" type="Button" parent="SafeArea/Content/SettingsPanel/Content/LanguageRow"]
+custom_minimum_size = Vector2(300, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
+toggle_mode = true
+text = "LANG_EN"
+
+[node name="LangRu" type="Button" parent="SafeArea/Content/SettingsPanel/Content/LanguageRow"]
+custom_minimum_size = Vector2(300, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
+toggle_mode = true
+text = "LANG_RU"
+
+[node name="LangKk" type="Button" parent="SafeArea/Content/SettingsPanel/Content/LanguageRow"]
+custom_minimum_size = Vector2(300, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
+toggle_mode = true
+text = "LANG_KK"
+
+[node name="OptionsRow" type="HBoxContainer" parent="SafeArea/Content/SettingsPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="EffectsToggle" type="CheckButton" parent="SafeArea/Content/SettingsPanel/Content/OptionsRow"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(480, 120)
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Сбросить прогресс"
+size_flags_horizontal = 3
+text = "SETTINGS_EFFECTS_ON"
+
+[node name="ButtonReset" type="Button" parent="SafeArea/Content/SettingsPanel/Content/OptionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_RESET"
 
 [node name="ButtonBack" type="Button" parent="SafeArea/Content/SettingsPanel/Content" unique_id=1392890709]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Назад"
+text = "COMMON_BACK"
 
 [node name="CharacterSelect" parent="SafeArea/Content" unique_id=1771300081 instance=ExtResource("7_select")]
 layout_mode = 1
@@ -204,4 +249,4 @@ layout_mode = 1
 [connection signal="value_changed" from="SafeArea/Content/SettingsPanel/Content/Music volume" to="." method="_on_volume_slider_value_changed"]
 [connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/ButtonBack" to="." method="_on_button_back_pressed"]
 [connection signal="value_changed" from="SafeArea/Content/SettingsPanel/Content/SfxVolume" to="." method="_on_sfx_slider_value_changed"]
-[connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/ButtonReset" to="." method="_on_button_reset_pressed"]
+[connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/OptionsRow/ButtonReset" to="." method="_on_button_reset_pressed"]

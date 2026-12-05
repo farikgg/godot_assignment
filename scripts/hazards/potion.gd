@@ -5,7 +5,7 @@ extends Hazard
 ## reporting them, so walking into it did nothing. At full health it stays where it is.
 ## Lying on the floor it is frozen (the level's potion from the start, a dropped one once it lands).
 
-const FULL_HEALTH_TEXT: String = "Здоровье полное"
+const FULL_HEALTH_KEY: StringName = &"MSG_FULL_HEALTH"
 
 ## Heal amount (resources/pickups/potion.tres).
 @export var data: PickupData
@@ -42,7 +42,7 @@ func _on_pickup_zone_body_entered(body: Node3D) -> void:
 		# duck-typed: a prop must not pull level.gd (and its autoloads) into its own compilation
 		var level: Node = get_tree().current_scene
 		if level != null and level.has_method("show_hint"):
-			level.call("show_hint", FULL_HEALTH_TEXT)
+			level.call("show_hint", tr(FULL_HEALTH_KEY))
 		return
 	_taken = true
 	health.heal(data.heal_amount)

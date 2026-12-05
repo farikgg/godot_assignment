@@ -139,6 +139,11 @@ pause={
 
 pointing/emulate_touch_from_mouse=true
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/strings.en.translation", "res://localization/strings.ru.translation", "res://localization/strings.kk.translation")
+locale/fallback="en"
+
 [layer_names]
 
 3d_physics/layer_1="world"

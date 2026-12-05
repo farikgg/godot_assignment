@@ -5,20 +5,23 @@ extends Node3D
 
 const MESSAGE_DURATION: float = 2.0
 const TITLE_DURATION: float = 2.5
-const LEVEL_DONE_TEXT: String = "Уровень пройден!"
-const WIN_TEXT: String = "Ты выбрался на свет!"
-const GATE_OPEN_TEXT: String = "Решётка поднялась. Путь свободен"
-const GATE_CLOSED_TEXT: String = "Решётка опущена. Найди ключ"
-const GAME_OVER_TEXT: String = "Тьма поглотила тебя…"
-const SWORD_FOUND_TEXT: String = "Меч найден. J, X или ЛКМ — удар"
+## Toast texts are translation keys, translated with tr() when shown.
+const LEVEL_DONE_KEY: StringName = &"MSG_LEVEL_DONE"
+const WIN_KEY: StringName = &"WIN_TITLE"
+const GATE_OPEN_KEY: StringName = &"MSG_GATE_OPEN"
+const GATE_CLOSED_KEY: StringName = &"MSG_GATE_CLOSED"
+const GAME_OVER_KEY: StringName = &"MSG_GAME_OVER"
+## The sword hint names the controls the player actually has (see uses_touch_controls()).
+const SWORD_TOUCH_KEY: StringName = &"MSG_SWORD_TOUCH"
+const SWORD_KEYS_KEY: StringName = &"MSG_SWORD_KEYS"
 const SWORD_HINT_DURATION: float = 3.0
 const RESTART_DELAY: float = 1.5
 ## Pause between reaching the exit and loading the next level, so the toast can be read.
 const EXIT_DELAY: float = 1.5
-const BOSS_AWAKE_TEXT: String = "Страж подземелья пробудился"
-const BOSS_ENRAGED_TEXT: String = "Страж в ярости!"
-const BOSS_DEFEATED_TEXT: String = "Страж повержен!"
-const NEED_GOLD_TEXT: String = "Нужно больше золота: %d / %d"
+const BOSS_AWAKE_KEY: StringName = &"MSG_BOSS_AWAKE"
+const BOSS_ENRAGED_KEY: StringName = &"MSG_BOSS_ENRAGED"
+const BOSS_DEFEATED_KEY: StringName = &"MSG_BOSS_DEFEATED"
+const NEED_GOLD_KEY: StringName = &"MSG_NEED_GOLD"
 const SPAWNER_SCENE: PackedScene = preload("res://scenes/systems/spawner.tscn")
 ## Spawned enemies go under this node when the scene has it (level 1 bakes navigation from it).
 const ENEMIES_NODE: NodePath = ^"Enemies"
@@ -91,7 +94,7 @@ func _ready() -> void:
 	hud.set_key(has_key)
 	# the title lives in the level's LevelData (resources/levels/)
 	if data != null and not data.title.is_empty():
-		hud.show_message(data.title, TITLE_DURATION)
+		hud.show_message(tr(data.title), TITLE_DURATION)
 
 # --- spawning from LevelData ----------------------------------------------------------------
 
@@ -171,15 +174,24 @@ func _on_key_collected() -> void:
 	has_key = true
 	hud.set_key(true)
 	get_tree().call_group("locked_gate", "open")
-	_show_timed(GATE_OPEN_TEXT)
+	_show_timed(tr(GATE_OPEN_KEY))
 
 func _on_gate_hint_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player") and not has_key and not _has_won:
-		_show_timed(GATE_CLOSED_TEXT)
+		_show_timed(tr(GATE_CLOSED_KEY))
 
 func _on_weapon_picked_up() -> void:
 	if not _has_won and not _game_over:
-		hud.show_message(SWORD_FOUND_TEXT, SWORD_HINT_DURATION)
+		hud.show_message(tr(sword_hint_key()), SWORD_HINT_DURATION)
+
+## Touch text on phones and real touch screens, keyboard / mouse text elsewhere.
+static func sword_hint_key() -> StringName:
+	return SWORD_TOUCH_KEY if uses_touch_controls() else SWORD_KEYS_KEY
+
+# the project emulates touch from the mouse, and then a desktop reports a touch screen too
+static func uses_touch_controls() -> bool:
+	return OS.has_feature("mobile") or (DisplayServer.is_touchscreen_available()
+		and not Input.is_emulating_touch_from_mouse())
 
 func _find_player_health() -> Health:
 	var player: Node = get_tree().get_first_node_in_group("player")
@@ -197,8 +209,8 @@ func _connect_boss(boss: Boss) -> void:
 		return
 	hud.show_boss_bar(Boss.DISPLAY_NAME, boss.health.current, boss.health.max_hp)
 	boss.health.changed.connect(hud.set_boss_hp)
-	boss.awakened.connect(_show_timed.bind(BOSS_AWAKE_TEXT))
-	boss.enraged.connect(_show_timed.bind(BOSS_ENRAGED_TEXT))
+	boss.awakened.connect(_show_timed_key.bind(BOSS_AWAKE_KEY))
+	boss.enraged.connect(_show_timed_key.bind(BOSS_ENRAGED_KEY))
 	boss.died.connect(_on_boss_died)
 	boss.defeated.connect(_on_boss_defeated)
 
@@ -209,7 +221,7 @@ func _on_boss_died() -> void:
 	_has_won = true
 	GameEventBus.get_bus().level_won.emit(_hero_position())
 	Sfx.play(win_sound, self)
-	hud.show_message(BOSS_DEFEATED_TEXT)
+	hud.show_message(tr(BOSS_DEFEATED_KEY))
 
 func _on_boss_defeated() -> void:
 	if _game_over:
@@ -223,7 +235,7 @@ func _on_player_died() -> void:
 	_game_over = true
 	GameEventBus.get_bus().level_lost.emit(_hero_position())
 	Sfx.play(lose_sound, self)
-	hud.show_message(GAME_OVER_TEXT)
+	hud.show_message(tr(GAME_OVER_KEY))
 	# process_always = false: the countdown waits while the game is paused
 	await get_tree().create_timer(RESTART_DELAY, false).timeout
 	GameFlow.restart_level()
@@ -234,12 +246,12 @@ func _on_exit_reached() -> void:
 		return
 	var required: int = data.coins_required if data != null else 0
 	if coins_collected < required:
-		_show_timed(NEED_GOLD_TEXT % [coins_collected, required])
+		_show_timed(tr(NEED_GOLD_KEY) % [coins_collected, required])
 		return
 	_has_won = true
 	GameEventBus.get_bus().level_won.emit(_hero_position())
 	Sfx.play(win_sound, self)
-	hud.show_message(WIN_TEXT if GameFlow.is_last_level() else LEVEL_DONE_TEXT)
+	hud.show_message(tr(WIN_KEY if GameFlow.is_last_level() else LEVEL_DONE_KEY))
 	await get_tree().create_timer(EXIT_DELAY, false).timeout
 	_record_result()
 	GameFlow.next_level(coins_collected)
@@ -255,9 +267,13 @@ func _record_result() -> void:
 	if level_id != &"":
 		SaveGame.record_level_result(level_id, coins_collected, elapsed_sec)
 
-## Short hint toast for props (e.g. «Здоровье полное» from a potion).
+## Short hint toast for props (e.g. MSG_FULL_HEALTH from a potion); `text` is already translated.
 func show_hint(text: String) -> void:
 	_show_timed(text)
+
+# translated when the signal fires, not when it was connected
+func _show_timed_key(key: StringName) -> void:
+	_show_timed(tr(key))
 
 # short-lived hint; never covers the exit / game-over text
 func _show_timed(text: String) -> void:

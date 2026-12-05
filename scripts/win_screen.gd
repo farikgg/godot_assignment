@@ -1,22 +1,24 @@
 extends Control
 ## Shown after the last level: title, gold gathered over the run, back to the main menu.
 
-const TITLE_TEXT: String = "Ты выбрался на свет!"
-const GOLD_TEXT: String = "Золота собрано: %d"
-const RECORD_TEXT: String = "Рекорд забега: %d"
-const MENU_TEXT: String = "В главное меню"
+const GOLD_KEY: StringName = &"WIN_GOLD"
+const RECORD_KEY: StringName = &"WIN_RECORD"
 
-@onready var _title: Label = %TitleLabel
 @onready var _gold: Label = %GoldLabel
 @onready var _menu_button: Button = %MenuButton
 
 func _ready() -> void:
 	MusicPlayer.play_menu()
-	_title.text = TITLE_TEXT
-	_gold.text = "%s\n%s" % [GOLD_TEXT % GameFlow.total_coins, RECORD_TEXT % SaveGame.best_total]
-	_menu_button.text = MENU_TEXT
+	_show_gold()
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_menu_button.grab_focus()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_gold()
+
+func _show_gold() -> void:
+	_gold.text = "%s\n%s" % [tr(GOLD_KEY) % GameFlow.total_coins, tr(RECORD_KEY) % SaveGame.best_total]
 
 func _on_menu_pressed() -> void:
 	GameFlow.go_to_menu()

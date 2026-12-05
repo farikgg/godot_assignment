@@ -33,7 +33,7 @@ marker = &"ChargerStart"
 [resource]
 script = ExtResource("1_script")
 id = &"level_1"
-title = "Уровень 1 — Верхние залы"
+title = "LEVEL_1_TITLE"
 scene_path = "res://scenes/levels/level_1.tscn"
 unlocked_by_default = true
 next_level_id = &"level_2"

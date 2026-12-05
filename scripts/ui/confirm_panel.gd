@@ -6,9 +6,6 @@ extends Control
 signal confirmed
 signal cancelled
 
-const YES_TEXT: String = "Да"
-const CANCEL_TEXT: String = "Отмена"
-
 @onready var _message: Label = %Message
 @onready var _yes_button: Button = %YesButton
 @onready var _cancel_button: Button = %CancelButton
@@ -17,11 +14,10 @@ func _ready() -> void:
 	# keeps working when opened over a paused game
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
-	_yes_button.text = YES_TEXT
-	_cancel_button.text = CANCEL_TEXT
 	_yes_button.pressed.connect(_answer.bind(true))
 	_cancel_button.pressed.connect(_answer.bind(false))
 
+## `message` is a translation key (or plain text): the label translates it, also on a language change.
 func ask(message: String) -> void:
 	_message.text = message
 	visible = true

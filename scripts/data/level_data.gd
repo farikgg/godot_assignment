@@ -13,7 +13,7 @@ enum Goal {
 
 ## Save-file id; never rename once players have saves.
 @export var id: StringName
-## Level select and the start-of-level toast, e.g. «Уровень 1 — Верхние залы».
+## Translation key shown in level select and the start-of-level toast, e.g. LEVEL_1_TITLE.
 @export var title: String
 @export_file("*.tscn") var scene_path: String
 ## Open from the first start (the campaign's first level).

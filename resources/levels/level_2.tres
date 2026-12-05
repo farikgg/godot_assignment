@@ -32,7 +32,7 @@ patrol_offset = Vector3(-4, 0, 0)
 [resource]
 script = ExtResource("1_script")
 id = &"level_2"
-title = "Уровень 2 — Обвальные шахты"
+title = "LEVEL_2_TITLE"
 scene_path = "res://scenes/levels/level_2.tscn"
 unlocked_by_default = false
 next_level_id = &"level_3_boss"

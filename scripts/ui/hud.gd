@@ -2,10 +2,10 @@ class_name Hud
 extends CanvasLayer
 ## Heads-up display. level.gd talks to it only through these methods.
 
-const NAME_CAPTION_TEXT: String = "Игрок:"
-const GOLD_TEXT: String = "Золото: %d / %d"
-const HAS_KEY_TEXT: String = "Ключ: есть"
-const NO_KEY_TEXT: String = "Ключ: нет"
+## The name caption and boss name are keys in the scene; gold and key are built here with tr().
+const GOLD_KEY: StringName = &"HUD_GOLD"
+const HAS_KEY_KEY: StringName = &"HUD_KEY_YES"
+const NO_KEY_KEY: StringName = &"HUD_KEY_NO"
 const HEART_FULL: Texture2D = preload("res://assets/ui_gen/heart_full.png")
 const HEART_EMPTY: Texture2D = preload("res://assets/ui_gen/heart_empty.png")
 ## Size of one heart icon in the HUD.
@@ -15,7 +15,6 @@ const BOSS_BAR_DRAIN_TIME: float = 0.4
 ## Gap between the boss bar and a toast below it.
 const BOSS_BAR_GAP: float = 12.0
 
-@onready var _name_caption: Label = %NameCaption
 @onready var _name_label: Label = %NameLabel
 @onready var _hearts_box: HBoxContainer = %HeartsBox
 @onready var _coin_label: Label = %CoinLabel
@@ -26,9 +25,17 @@ const BOSS_BAR_GAP: float = 12.0
 @onready var _boss_hp: ProgressBar = %BossHp
 
 var _boss_tween: Tween
+var _coins: Vector2i = Vector2i.ZERO
+var _has_key: bool = false
 
 func _ready() -> void:
-	_name_caption.text = NAME_CAPTION_TEXT
+	_show_coins()
+	_show_key()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_coins()
+		_show_key()
 
 func set_player_name(player_name: String) -> void:
 	_name_label.text = player_name
@@ -55,10 +62,18 @@ func _build_hearts(count: int) -> void:
 		_hearts_box.add_child(icon)
 
 func set_coins(collected: int, total: int) -> void:
-	_coin_label.text = GOLD_TEXT % [collected, total]
+	_coins = Vector2i(collected, total)
+	_show_coins()
 
 func set_key(has_key: bool) -> void:
-	_key_label.text = HAS_KEY_TEXT if has_key else NO_KEY_TEXT
+	_has_key = has_key
+	_show_key()
+
+func _show_coins() -> void:
+	_coin_label.text = tr(GOLD_KEY) % [_coins.x, _coins.y]
+
+func _show_key() -> void:
+	_key_label.text = tr(HAS_KEY_KEY if _has_key else NO_KEY_KEY)
 
 ## Shown as a toast at the top centre. duration <= 0 keeps it until the next message (win, game over).
 func show_message(text: String, duration: float = 0.0) -> void:
@@ -68,6 +83,7 @@ func clear_message() -> void:
 	_toast.hide_toast()
 
 ## Boss health bar at the top centre; toasts move below it while it is shown.
+## `title` is a translation key (Boss.DISPLAY_NAME): the label translates it.
 func show_boss_bar(title: String, current: int, max_hp: int) -> void:
 	_boss_name.text = title
 	_boss_hp.max_value = max_hp

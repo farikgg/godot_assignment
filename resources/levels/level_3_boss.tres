@@ -14,7 +14,7 @@ marker = &"BossSpawn"
 [resource]
 script = ExtResource("1_script")
 id = &"level_3_boss"
-title = "Уровень 3 — Арена стража"
+title = "LEVEL_3_TITLE"
 scene_path = "res://scenes/levels/level_3_boss.tscn"
 unlocked_by_default = false
 next_level_id = &""

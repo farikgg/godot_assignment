@@ -3,16 +3,14 @@ extends PanelContainer
 
 signal closed
 
-const TITLE_TEXT: String = "Выбери героя"
-const SELECT_TEXT: String = "Выбрать"
-const SELECTED_TEXT: String = "Выбран"
-const LOCKED_TEXT: String = "Закрыт"
-const BACK_TEXT: String = "Назад"
+## The select button's state; the title and Back are keys in the scene. Hero names are not translated.
+const SELECT_KEY: StringName = &"HEROES_SELECT"
+const SELECTED_KEY: StringName = &"HEROES_SELECTED"
+const LOCKED_KEY: StringName = &"HEROES_LOCKED"
 
 ## Turntable speed in the preview, degrees per second.
 @export var spin_speed: float = 30.0
 
-@onready var _title: Label = %TitleLabel
 @onready var _name_label: Label = %HeroNameLabel
 @onready var _prev_button: Button = %PrevButton
 @onready var _next_button: Button = %NextButton
@@ -24,13 +22,15 @@ var _index: int = 0
 var _preview: Node3D
 
 func _ready() -> void:
-	_title.text = TITLE_TEXT
-	_back_button.text = BACK_TEXT
 	_prev_button.pressed.connect(_step.bind(-1))
 	_next_button.pressed.connect(_step.bind(1))
 	_select_button.pressed.connect(_on_select_pressed)
 	_back_button.pressed.connect(close)
 	visible = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_select_button()
 
 func _process(delta: float) -> void:
 	if visible:
@@ -84,9 +84,9 @@ func _refresh_select_button() -> void:
 	var chosen: bool = data != null and data.id == Profile.character_id
 	var locked: bool = data != null and not SaveGame.is_hero_unlocked(data.id)
 	if locked:
-		_select_button.text = LOCKED_TEXT
+		_select_button.text = tr(LOCKED_KEY)
 	else:
-		_select_button.text = SELECTED_TEXT if chosen else SELECT_TEXT
+		_select_button.text = tr(SELECTED_KEY if chosen else SELECT_KEY)
 	_select_button.disabled = chosen or locked
 
 func _on_select_pressed() -> void:

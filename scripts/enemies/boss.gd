@@ -13,7 +13,8 @@ signal defeated
 enum State { IDLE, TELEGRAPH, ATTACK, REST, DEAD }
 enum Attack { FAN, RAIN }
 
-const DISPLAY_NAME: String = "Страж подземелья"
+## Translation key of the name on the HUD boss bar.
+const DISPLAY_NAME: StringName = &"BOSS_NAME"
 ## ATTACK lasts this long after the last fan volley, so the last balls leave the muzzle first.
 const FAN_ATTACK_TAIL: float = 0.3  # s
 ## Random turn of each rain spot around the ring, so the pattern never repeats exactly.
@@ -33,7 +34,7 @@ const RAIN_ANGLE_JITTER: float = 0.3  # rad
 @export var roar_sound: AudioStream
 ## One whoosh per fan volley and per rain call.
 @export var fireball_sound: AudioStream
-## Phase 2 starts (played with the «Страж в ярости!» toast).
+## Phase 2 starts (played with the MSG_BOSS_ENRAGED toast).
 @export var enraged_sound: AudioStream
 
 @onready var _state_timer: Timer = $StateTimer

@@ -50,7 +50,7 @@ theme_override_constants/separation = 18
 [node name="Title" type="Label" parent="SafeArea/Content/Panel/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 44
-text = "Привал"
+text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="SafeArea/Content/Panel/Content"]
@@ -58,18 +58,18 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 120)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Продолжить путь"
+text = "PAUSE_RESUME"
 
 [node name="RestartButton" type="Button" parent="SafeArea/Content/Panel/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 120)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Начать заново"
+text = "PAUSE_RESTART"
 
 [node name="MenuButton" type="Button" parent="SafeArea/Content/Panel/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 120)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Покинуть подземелье"
+text = "PAUSE_LEAVE"

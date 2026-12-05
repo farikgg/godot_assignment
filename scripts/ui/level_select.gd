@@ -1,15 +1,16 @@
 extends PanelContainer
 ## "Choose a level" panel: one button per LevelData in the catalog, locked ones disabled,
-## with the best coins and time from SaveGame. Opened by "Спуститься" in the main menu.
+## with the best coins and time from SaveGame. Opened by "Descend" (MENU_START) in the main menu.
+## Level titles in LevelData are translation keys.
 
 signal closed
 
-const TITLE_TEXT: String = "Выбери уровень"
-const BACK_TEXT: String = "Назад"
-const LOCKED_TEXT: String = "Закрыт — пройди предыдущий уровень"
-const NOT_PLAYED_TEXT: String = "Ещё не пройден"
-const BEST_TEXT: String = "Рекорд: %d зол. · %s"
-const PAR_TEXT: String = " (цель %s)"
+const LOCKED_KEY: StringName = &"LEVELS_LOCKED"
+const NOT_PLAYED_KEY: StringName = &"LEVELS_NOT_PLAYED"
+const BEST_KEY: StringName = &"LEVELS_BEST"
+const PAR_KEY: StringName = &"LEVELS_PAR"
+## The par time after the record: "<record> (<par>)".
+const WITH_PAR_FORMAT: String = "%s (%s)"
 const NO_TIME_TEXT: String = "—"
 const TIME_FORMAT: String = "%d:%02d"
 const SECONDS_PER_MINUTE: int = 60
@@ -17,15 +18,16 @@ const LEVEL_BUTTON_SIZE: Vector2 = Vector2(760, 150)
 ## Smaller than the 40 px of a button title, still above the 36 px readability floor.
 const STATS_FONT_SIZE: int = 36
 
-@onready var _title: Label = %TitleLabel
 @onready var _list: VBoxContainer = %LevelList
 @onready var _back_button: Button = %BackButton
 
 func _ready() -> void:
-	_title.text = TITLE_TEXT
-	_back_button.text = BACK_TEXT
 	_back_button.pressed.connect(close)
 	visible = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
+		_rebuild()
 
 func open() -> void:
 	_rebuild()
@@ -67,13 +69,13 @@ func _make_button(level: LevelData) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = LEVEL_BUTTON_SIZE
 	button.disabled = not unlocked
-	button.tooltip_text = level.title
+	button.tooltip_text = tr(level.title)
 	# two lines (title, record) as labels: a Button's own text is a single line
 	var lines := VBoxContainer.new()
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lines.add_child(_make_line(level.title, button.get_theme_font_size(&"font_size")))
+	lines.add_child(_make_line(tr(level.title), button.get_theme_font_size(&"font_size")))
 	lines.add_child(_make_line(_stats_text(level, unlocked), STATS_FONT_SIZE))
 	if not unlocked:
 		lines.modulate.a = button.get_theme_color(&"font_disabled_color").a
@@ -90,13 +92,17 @@ func _make_line(text: String, font_size: int) -> Label:
 
 func _stats_text(level: LevelData, unlocked: bool) -> String:
 	if not unlocked:
-		return LOCKED_TEXT
-	var par: String = PAR_TEXT % _format_time(level.par_time_sec) if level.par_time_sec > 0.0 else ""
+		return tr(LOCKED_KEY)
+	var text: String
 	if not SaveGame.best_score.has(level.id):
-		return NOT_PLAYED_TEXT + par
-	var time: float = SaveGame.best_time_sec.get(level.id, 0.0)
-	var time_text: String = _format_time(time) if time > 0.0 else NO_TIME_TEXT
-	return BEST_TEXT % [SaveGame.best_score[level.id], time_text] + par
+		text = tr(NOT_PLAYED_KEY)
+	else:
+		var time: float = SaveGame.best_time_sec.get(level.id, 0.0)
+		var time_text: String = _format_time(time) if time > 0.0 else NO_TIME_TEXT
+		text = tr(BEST_KEY) % [SaveGame.best_score[level.id], time_text]
+	if level.par_time_sec > 0.0:
+		text = WITH_PAR_FORMAT % [text, tr(PAR_KEY) % _format_time(level.par_time_sec)]
+	return text
 
 func _format_time(seconds: float) -> String:
 	var total: int = ceili(seconds)

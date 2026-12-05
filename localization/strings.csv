@@ -1,0 +1,56 @@
+keys,en,ru,kk
+LANG_EN,English,English,English
+LANG_RU,Русский,Русский,Русский
+LANG_KK,Қазақша,Қазақша,Қазақша
+COMMON_BACK,Back,Назад,Артқа
+COMMON_YES,Yes,Да,Иә
+COMMON_CANCEL,Cancel,Отмена,Болдырмау
+MENU_NAME_PLACEHOLDER,Hero name,Имя героя,Батыр есімі
+MENU_START,Descend,Спуститься,Төмен түсу
+MENU_HEROES,Heroes,Герои,Батырлар
+MENU_SETTINGS,Settings,Настройки,Баптаулар
+MENU_QUIT,Quit,Выйти,Шығу
+SETTINGS_MUSIC,Music volume,Громкость музыки,Музыка қаттылығы
+SETTINGS_SFX,Sound volume,Громкость звуков,Дыбыс қаттылығы
+SETTINGS_LANGUAGE,Language,Язык,Тіл
+SETTINGS_EFFECTS_ON,Effects: on,Эффекты: вкл,Эффектілер: қосулы
+SETTINGS_EFFECTS_OFF,Effects: off,Эффекты: выкл,Эффектілер: өшірулі
+SETTINGS_RESET,Reset progress,Сбросить прогресс,Прогресті өшіру
+SETTINGS_RESET_QUESTION,"Reset progress? Unlocked levels, records and gold will be lost. Name, volume, effects and language stay.","Сбросить прогресс? Открытые уровни, рекорды и золото пропадут. Имя, громкость, эффекты и язык останутся.","Прогресті өшіру керек пе? Ашылған деңгейлер, рекордтар мен алтын жойылады. Есім, дыбыс, эффектілер мен тіл сақталады."
+HEROES_TITLE,Choose your hero,Выбери героя,Батырыңды таңда
+HEROES_SELECT,Select,Выбрать,Таңдау
+HEROES_SELECTED,Selected,Выбран,Таңдалды
+HEROES_LOCKED,Locked,Закрыт,Жабық
+LEVELS_TITLE,Choose a level,Выбери уровень,Деңгейді таңда
+LEVELS_LOCKED,Locked: finish the previous level,Закрыт — пройди предыдущий уровень,Жабық: алдыңғы деңгейді өт
+LEVELS_NOT_PLAYED,Not completed yet,Ещё не пройден,Әлі өтілмеген
+LEVELS_BEST,Best: %d gold · %s,Рекорд: %d зол. · %s,Рекорд: %d алтын · %s
+LEVELS_PAR,target %s,цель %s,мақсат %s
+LEVEL_1_TITLE,Level 1 — Upper Halls,Уровень 1 — Верхние залы,1-деңгей — Жоғарғы залдар
+LEVEL_2_TITLE,Level 2 — Collapsing Mines,Уровень 2 — Обвальные шахты,2-деңгей — Опырылған шахталар
+LEVEL_3_TITLE,Level 3 — Guardian's Arena,Уровень 3 — Арена стража,3-деңгей — Сақшы аренасы
+HUD_PLAYER,Player:,Игрок:,Ойыншы:
+HUD_GOLD,Gold: %d / %d,Золото: %d / %d,Алтын: %d / %d
+HUD_KEY_YES,Key: yes,Ключ: есть,Кілт: бар
+HUD_KEY_NO,Key: no,Ключ: нет,Кілт: жоқ
+HUD_ATTACK,Attack,Удар,Соққы
+BOSS_NAME,Dungeon Guardian,Страж подземелья,Зындан сақшысы
+MSG_LEVEL_DONE,Level complete!,Уровень пройден!,Деңгей өтілді!
+MSG_GATE_OPEN,The gate is up. The way is clear,Решётка поднялась. Путь свободен,Қақпа көтерілді. Жол ашық
+MSG_GATE_CLOSED,The gate is down. Find the key,Решётка опущена. Найди ключ,Қақпа жабық. Кілтті тап
+MSG_GAME_OVER,The darkness swallowed you…,Тьма поглотила тебя…,Қараңғылық сені жұтып қойды…
+MSG_SWORD_KEYS,"Sword found. J, X or left click to strike","Меч найден. J, X или ЛКМ — удар","Қылыш табылды. Соққы: J, X немесе тышқанның сол жақ батырмасы"
+MSG_SWORD_TOUCH,Sword found. Tap Attack to strike,"Меч найден. Жми «Удар», чтобы ударить",Қылыш табылды. Соғу үшін «Соққы» батырмасын бас
+MSG_BOSS_AWAKE,The Dungeon Guardian has awoken,Страж подземелья пробудился,Зындан сақшысы оянды
+MSG_BOSS_ENRAGED,The Guardian is enraged!,Страж в ярости!,Сақшы қаһарланды!
+MSG_BOSS_DEFEATED,The Guardian is defeated!,Страж повержен!,Сақшы жеңілді!
+MSG_NEED_GOLD,Need more gold: %d / %d,Нужно больше золота: %d / %d,Алтын жетпейді: %d / %d
+MSG_FULL_HEALTH,Health is full,Здоровье полное,Денсаулық толық
+PAUSE_TITLE,Rest,Привал,Тынығу
+PAUSE_RESUME,Continue,Продолжить путь,Жолды жалғастыру
+PAUSE_RESTART,Start over,Начать заново,Қайта бастау
+PAUSE_LEAVE,Leave the dungeon,Покинуть подземелье,Зынданнан шығу
+WIN_TITLE,You made it back to the light!,Ты выбрался на свет!,Сен жарыққа шықтың!
+WIN_GOLD,Gold collected: %d,Золота собрано: %d,Жиналған алтын: %d
+WIN_RECORD,Best run: %d,Рекорд забега: %d,Сапар рекорды: %d
+WIN_MENU,Main menu,В главное меню,Басты мәзірге
