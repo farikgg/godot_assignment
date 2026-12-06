@@ -37,7 +37,8 @@ func _ready() -> void:
 		# a frozen hero with an error is easier to diagnose than one with zero speed
 		set_physics_process(false)
 		return
-	health.setup(data.max_hp, data.invincible_time)
+	# a rewarded-ad bonus (one-shot) raises max hearts for this level start only
+	health.setup(data.max_hp + AdService.consume_bonus_hearts(), data.invincible_time)
 	_build_model()
 	hurt_sfx.stream = hurt_sound
 	hurt_sfx.volume_db = Sfx.volume_db_for(hurt_sound)

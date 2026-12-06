@@ -9,6 +9,7 @@ const RECORD_KEY: StringName = &"WIN_RECORD"
 
 func _ready() -> void:
 	MusicPlayer.play_menu()
+	AdService.set_screen(AdPolicy.Screen.WIN_SCREEN)
 	_show_gold()
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_menu_button.grab_focus()

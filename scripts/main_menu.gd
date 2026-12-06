@@ -5,6 +5,10 @@ extends Control
 const EFFECTS_ON_KEY: StringName = &"SETTINGS_EFFECTS_ON"
 const EFFECTS_OFF_KEY: StringName = &"SETTINGS_EFFECTS_OFF"
 const RESET_QUESTION_KEY: StringName = &"SETTINGS_RESET_QUESTION"
+## Gap kept between the title sign and the button panel when the sign has to shrink (banner shown).
+const SIGN_GAP: float = 16.0
+## The sign never shrinks below this share of its size.
+const SIGN_MIN_SCALE: float = 0.5
 
 @onready var settings_panel: Control = $SafeArea/Content/SettingsPanel
 @onready var main_menu: Control = $SafeArea/Content/MainPanel
@@ -13,6 +17,8 @@ const RESET_QUESTION_KEY: StringName = &"SETTINGS_RESET_QUESTION"
 @onready var effects_toggle: CheckButton = %EffectsToggle
 @onready var reset_button: Button = %ButtonReset
 @onready var language_row: HBoxContainer = %LanguageRow
+@onready var privacy_button: Button = %PrivacyButton
+@onready var content: Control = $SafeArea/Content
 @onready var name_field: LineEdit = $SafeArea/Content/MainPanel/Buttons/NameField
 @onready var sign_board: Control = $SafeArea/Content/Sign
 @onready var character_select: Control = $SafeArea/Content/CharacterSelect
@@ -33,8 +39,28 @@ func _ready() -> void:
 	confirm_panel.cancelled.connect(reset_button.grab_focus)
 	_build_language_buttons()
 	SaveGame.language_changed.connect(_show_language)
+	# the UMP privacy options entry exists only where the consent rules require it
+	privacy_button.pressed.connect(AdService.show_privacy_options)
+	AdService.privacy_options_changed.connect(_show_privacy_button)
+	_show_privacy_button(AdService.privacy_options_required())
+	content.resized.connect(_fit_sign)
 	MusicPlayer.play_menu()
+	AdService.set_screen(AdPolicy.Screen.MAIN_MENU)
 	_show_settings_values()
+	_fit_sign.call_deferred()
+
+func _show_privacy_button(required: bool) -> void:
+	privacy_button.visible = required
+
+# with the ad banner the menu gets less height: the decorative sign shrinks (from its top centre)
+# so it never runs into the button panel below it
+func _fit_sign() -> void:
+	var panel_top: float = main_menu.position.y
+	var room: float = panel_top - SIGN_GAP - sign_board.position.y
+	var full: float = sign_board.size.y
+	var k: float = clampf(room / full, SIGN_MIN_SCALE, 1.0) if full > 0.0 else 1.0
+	sign_board.pivot_offset = Vector2(sign_board.size.x * 0.5, 0.0)
+	sign_board.scale = Vector2(k, k)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
@@ -77,6 +103,7 @@ func _on_button_start_pressed() -> void:
 	main_menu.visible = false
 	sign_board.visible = false
 	level_select.call("open")
+	AdService.set_screen(AdPolicy.Screen.LEVEL_SELECT)
 
 func _on_button_quit_pressed() -> void:
 	GameFlow.quit_game()
@@ -85,19 +112,23 @@ func _on_button_heroes_pressed() -> void:
 	main_menu.visible = false
 	sign_board.visible = false
 	character_select.call("open")
+	AdService.set_screen(AdPolicy.Screen.CHARACTER_SELECT)
 
 # shared by the hero and level panels
 func _on_subpanel_closed() -> void:
 	sign_board.visible = true
 	main_menu.visible = true
+	AdService.set_screen(AdPolicy.Screen.MAIN_MENU)
 
 func _on_button_settings_pressed() -> void:
 	main_menu.visible = false
 	settings_panel.visible = true
+	AdService.set_screen(AdPolicy.Screen.SETTINGS)
 
 func _on_button_back_pressed() -> void:
 	settings_panel.visible = false
 	main_menu.visible = true
+	AdService.set_screen(AdPolicy.Screen.MAIN_MENU)
 
 func _on_volume_slider_value_changed(value: float) -> void:
 	SaveGame.set_music_volume(value)

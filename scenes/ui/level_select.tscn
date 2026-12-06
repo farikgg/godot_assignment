@@ -1,17 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/reward_button.gd" id="2_reward"]
 
 [node name="LevelSelect" type="PanelContainer"]
-custom_minimum_size = Vector2(840, 0)
+custom_minimum_size = Vector2(1100, 0)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -420.0
+offset_left = -550.0
 offset_top = -400.0
-offset_right = 420.0
+offset_right = 550.0
 offset_bottom = 400.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -34,9 +35,23 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="BackButton" type="Button" parent="Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(360, 120)
+[node name="BottomRow" type="HBoxContainer" parent="Content"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BackButton" type="Button" parent="Content/BottomRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 120)
+layout_mode = 2
 text = "COMMON_BACK"
+
+[node name="RewardButton" type="Button" parent="Content/BottomRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "ADS_REWARD_BUTTON"
+script = ExtResource("2_reward")

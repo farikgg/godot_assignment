@@ -54,6 +54,7 @@ func _ready() -> void:
 		_spawn_content()
 	_add_fx_director()
 	MusicPlayer.play_level(data != null and data.goal == LevelData.Goal.BOSS)
+	AdService.set_screen(AdPolicy.Screen.LEVEL)
 	hud.set_player_name(Profile.player_name)
 
 	# the score is gold, not coins: each coin is worth its PickupData.value

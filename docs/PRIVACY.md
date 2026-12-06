@@ -4,7 +4,7 @@ title: Dungeon Delver — Privacy Policy
 
 # Privacy Policy — Dungeon Delver
 
-_Last updated: 5 December 2026_
+_Last updated: 6 December 2026_
 
 This policy covers the Android game **Dungeon Delver** (package `com.rafi.dungeondelver`), made by an independent student developer ("we").
 
@@ -27,7 +27,11 @@ This file is never sent to us or anyone else. It is deleted when you uninstall t
 
 ## 2. Advertising (Google AdMob)
 
-The game uses the Google Mobile Ads SDK (AdMob) to show banner, interstitial (between levels) and optional rewarded ads. Watching a rewarded ad is always your choice.
+The game uses the Google Mobile Ads SDK (AdMob) to show:
+
+- a banner at the bottom of the main menu, level select, hero select and win screen (never during play or in the pause menu),
+- an interstitial (full-screen) ad at most once every 3 minutes, only on the way to the next level or to the win screen, never after you die or restart,
+- an optional rewarded ad ("Watch ad: +1 heart next level"). Watching it is always your choice; the extra heart is kept only until the next level starts and is not saved.
 
 To serve, cap and measure ads and to prevent fraud, the AdMob SDK may collect and send to Google:
 
@@ -41,7 +45,9 @@ This collection is done by Google, not by us; we do not receive these data in a 
 - Google Privacy Policy: <https://policies.google.com/privacy>
 - How Google uses information from apps that use its services: <https://policies.google.com/technologies/partner-sites>
 
-You can reset your advertising ID or opt out of personalised ads in your Android settings (**Settings → Google → Ads** or **Settings → Privacy → Ads**, depending on the device). In regions where it is required (for example the EEA and UK), the game asks for your consent before ads are personalised.
+You can reset your advertising ID or opt out of personalised ads in your Android settings (**Settings → Google → Ads** or **Settings → Privacy → Ads**, depending on the device).
+
+**Consent.** At every launch, before any ad is requested, the game asks Google's User Messaging Platform (UMP) whether consent is needed where you are. In regions where it is required (for example the EEA and UK) a Google consent form is shown first, and ads are requested only after you have made a choice. Where these rules apply, **Settings → Privacy options** in the game reopens that form so you can change your choice at any time; elsewhere that button is not shown.
 
 ## 3. Children
 

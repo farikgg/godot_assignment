@@ -15,6 +15,9 @@ const NO_TIME_TEXT: String = "—"
 const TIME_FORMAT: String = "%d:%02d"
 const SECONDS_PER_MINUTE: int = 60
 const LEVEL_BUTTON_SIZE: Vector2 = Vector2(760, 150)
+## When the panel is short on height (the ad banner takes the bottom of the menu) the level buttons
+## shrink, but never below the 120 px touch-target floor of the menus.
+const LEVEL_BUTTON_MIN_HEIGHT: float = 120.0
 ## Smaller than the 40 px of a button title, still above the 36 px readability floor.
 const STATS_FONT_SIZE: int = 36
 
@@ -32,6 +35,34 @@ func _notification(what: int) -> void:
 func open() -> void:
 	_rebuild()
 	visible = true
+	_fit_height.call_deferred()
+
+func _enter_tree() -> void:
+	var parent: Control = get_parent_control()
+	if parent != null and not parent.resized.is_connected(_fit_height):
+		parent.resized.connect(_fit_height)
+	if not minimum_size_changed.is_connected(_fit_height):
+		minimum_size_changed.connect(_fit_height, CONNECT_DEFERRED)
+
+# shrinks the level buttons (down to LEVEL_BUTTON_MIN_HEIGHT) until the panel fits its parent
+func _fit_height() -> void:
+	var parent: Control = get_parent_control()
+	var buttons: Array[Node] = _list.get_children()
+	if parent == null or buttons.is_empty():
+		return
+	# the minimum size reflects the buttons' current height; work out the full-size panel from it
+	var current: float = (buttons[0] as Control).custom_minimum_size.y
+	var full_panel: float = get_combined_minimum_size().y + (LEVEL_BUTTON_SIZE.y - current) * buttons.size()
+	var excess: float = full_panel - parent.size.y
+	var height: float = LEVEL_BUTTON_SIZE.y
+	if excess > 0.0:
+		height = maxf(LEVEL_BUTTON_SIZE.y - ceilf(excess / buttons.size()), LEVEL_BUTTON_MIN_HEIGHT)
+	if is_equal_approx(height, current):
+		return
+	for button: Node in buttons:
+		(button as Control).custom_minimum_size.y = height
+	reset_size()
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 
 func close() -> void:
 	visible = false

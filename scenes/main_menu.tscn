@@ -226,11 +226,22 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "SETTINGS_RESET"
 
-[node name="ButtonBack" type="Button" parent="SafeArea/Content/SettingsPanel/Content" unique_id=1392890709]
+[node name="BottomRow" type="HBoxContainer" parent="SafeArea/Content/SettingsPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="ButtonBack" type="Button" parent="SafeArea/Content/SettingsPanel/Content/BottomRow" unique_id=1392890709]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "COMMON_BACK"
+
+[node name="PrivacyButton" type="Button" parent="SafeArea/Content/SettingsPanel/Content/BottomRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(420, 120)
+layout_mode = 2
+text = "SETTINGS_PRIVACY"
 
 [node name="CharacterSelect" parent="SafeArea/Content" unique_id=1771300081 instance=ExtResource("7_select")]
 layout_mode = 1
@@ -247,6 +258,6 @@ layout_mode = 1
 [connection signal="pressed" from="SafeArea/Content/MainPanel/Buttons/Grid/ButtonSetting" to="." method="_on_button_settings_pressed"]
 [connection signal="pressed" from="SafeArea/Content/MainPanel/Buttons/Grid/ButtonQuit" to="." method="_on_button_quit_pressed"]
 [connection signal="value_changed" from="SafeArea/Content/SettingsPanel/Content/Music volume" to="." method="_on_volume_slider_value_changed"]
-[connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/ButtonBack" to="." method="_on_button_back_pressed"]
+[connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/BottomRow/ButtonBack" to="." method="_on_button_back_pressed"]
 [connection signal="value_changed" from="SafeArea/Content/SettingsPanel/Content/SfxVolume" to="." method="_on_sfx_slider_value_changed"]
 [connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/OptionsRow/ButtonReset" to="." method="_on_button_reset_pressed"]

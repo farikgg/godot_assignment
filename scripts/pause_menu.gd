@@ -23,6 +23,7 @@ func set_paused(value: bool) -> void:
 	get_tree().paused = value
 	visible = value
 	MusicPlayer.set_pause_softened(value)
+	AdService.set_screen(AdPolicy.Screen.PAUSE if value else AdPolicy.Screen.LEVEL)
 	if value:
 		_resume_button.grab_focus()
 

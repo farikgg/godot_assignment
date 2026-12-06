@@ -19,6 +19,11 @@ const CONFIG_PATH: String = "res://resources/ads/ad_config.tres"
 const SERVICE_SCRIPT: String = "res://scripts/autoload/ad_service.gd"
 const PLUGIN_SETTINGS: String = "res://addons/admob/internal/services/project_settings_service.gd"
 const APP_ID_SETTING: String = "admob/general/android/app_id"
+const MENU_SCENE: String = "res://scenes/main_menu.tscn"
+const WIN_SCENE: String = "res://scenes/win_screen.tscn"
+const LEVEL_1_SCENE: String = "res://scenes/levels/level_1.tscn"
+const LEVEL_2_SCENE: String = "res://scenes/levels/level_2.tscn"
+const SETTLE_FRAMES: int = 6
 
 var _failures: int = 0
 
@@ -63,6 +68,9 @@ func _run() -> void:
 	_test_banner_service()
 	await _test_interstitial_service()
 	_test_reward_service()
+	await _test_desktop_screens()
+	await _test_game_flow_with_ads()
+	await _cleanup_scene()
 	SafeArea.set_banner_reserve(0, self)
 	print("Ads tests: %s (%d failures)" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	quit(1 if _failures > 0 else 0)
@@ -271,3 +279,110 @@ func _test_reward_service() -> void:
 	_check(not service.call("show_rewarded"), "no second reward while one waits")
 	_check(service.call("consume_bonus_hearts") == 1 and service.call("consume_bonus_hearts") == 0, "consumed once at level start")
 	service.free()
+
+# --- the game's screens and GameFlow -------------------------------------------------------------
+
+func _settle() -> void:
+	for i in SETTLE_FRAMES:
+		await process_frame
+
+func _service() -> Node:
+	return root.get_node("AdService")
+
+func _test_desktop_screens() -> void:
+	print("desktop screens: reward and privacy buttons hidden, screens reported")
+	var service: Node = _service()
+	change_scene_to_file(MENU_SCENE)
+	await _settle()
+	var menu: Node = current_scene
+	_check(service.call("current_screen") == AdPolicy.Screen.MAIN_MENU, "main menu reports MAIN_MENU")
+	menu.call("_on_button_start_pressed")
+	var reward: Button = menu.find_child("RewardButton", true, false) as Button
+	_check(service.call("current_screen") == AdPolicy.Screen.LEVEL_SELECT, "level select reports LEVEL_SELECT")
+	_check(reward != null and not reward.visible, "level select: reward button hidden without ads")
+	menu.get_node("SafeArea/Content/LevelSelect").call("close")
+	_check(service.call("current_screen") == AdPolicy.Screen.MAIN_MENU, "back to MAIN_MENU")
+	menu.call("_on_button_heroes_pressed")
+	_check(service.call("current_screen") == AdPolicy.Screen.CHARACTER_SELECT, "heroes report CHARACTER_SELECT")
+	menu.get_node("SafeArea/Content/CharacterSelect").call("close")
+	menu.call("_on_button_settings_pressed")
+	_check(service.call("current_screen") == AdPolicy.Screen.SETTINGS, "settings report SETTINGS (no banner)")
+	var privacy: Button = menu.find_child("PrivacyButton", true, false) as Button
+	_check(privacy != null and not privacy.visible, "privacy options entry hidden when not required")
+	change_scene_to_file(WIN_SCENE)
+	await _settle()
+	var win_reward: Button = current_scene.find_child("RewardButton", true, false) as Button
+	_check(service.call("current_screen") == AdPolicy.Screen.WIN_SCREEN, "win screen reports WIN_SCREEN")
+	_check(win_reward != null and not win_reward.visible, "win screen: reward button hidden without ads")
+
+func _hero_health() -> Node:
+	var hero: Node = get_first_node_in_group("player")
+	return hero.get_node("Health") if hero != null else null
+
+func _hero_base_hp() -> int:
+	var hero: Node = get_first_node_in_group("player")
+	return (hero.get("data") as Resource).get("max_hp") if hero != null else -1
+
+func _test_game_flow_with_ads() -> void:
+	print("GameFlow with ads (stand-in backend on the real AdService)")
+	var service: Node = _service()
+	var flow: Node = root.get_node("GameFlow")
+	var backend := StandInBackend.new()
+	service.call("attach_backend", backend)
+	backend.consent_finished.emit(true, true)
+	backend.initialized.emit()
+	change_scene_to_file(MENU_SCENE)
+	await _settle()
+	_check(backend.last() == "show_banner" or backend.calls.has("show_banner"), "menu asks for the banner")
+	var privacy: Button = current_scene.find_child("PrivacyButton", true, false) as Button
+	_check(privacy.visible, "privacy options entry shown when UMP requires it")
+	current_scene.call("_on_button_start_pressed")
+	backend.rewarded_loaded.emit()
+	var reward: Button = current_scene.find_child("RewardButton", true, false) as Button
+	_check(reward.visible and not reward.disabled and reward.text == tr(&"ADS_REWARD_BUTTON"), "loaded: reward button offered")
+	reward.pressed.emit()
+	_check(backend.last() == "show_rewarded", "button shows the rewarded ad")
+	backend.reward_earned.emit()
+	backend.rewarded_closed.emit(true)
+	_check(reward.visible and reward.disabled and reward.text == tr(&"ADS_REWARD_READY"), "earned: button says the heart waits")
+
+	flow.call("start_level", 0)
+	await _settle()
+	var health: Node = _hero_health()
+	var base: int = _hero_base_hp()
+	_check(service.call("current_screen") == AdPolicy.Screen.LEVEL and backend.last() == "hide_banner", "level: banner hidden")
+	_check(health != null and health.get("max_hp") == base + 1 and health.get("current") == base + 1,
+		"the next level starts with +1 heart (%s of base %d)" % [health.get("max_hp") if health else "?", base])
+	var pause: Node = current_scene.find_child("PauseMenu", true, false)
+	pause.call("set_paused", true)
+	_check(service.call("current_screen") == AdPolicy.Screen.PAUSE and not service.call("is_banner_wanted"), "pause: no banner")
+	pause.call("set_paused", false)
+	flow.call("restart_level")
+	await _settle()
+	_check(_hero_health().get("max_hp") == base, "a restart does not repeat the bonus")
+
+	# due and loaded: the next level waits under the interstitial
+	backend.interstitial_loaded.emit()
+	service.policy.record_interstitial(service.call("now_sec") - 181.0)
+	var shown_before: int = backend.count("show_interstitial")
+	flow.call("restart_level")
+	await _settle()
+	_check(backend.count("show_interstitial") == shown_before and current_scene.scene_file_path == LEVEL_1_SCENE,
+		"restart: no interstitial")
+	_check(flow.call("next_level", 4) == OK and backend.count("show_interstitial") == shown_before + 1, "next level: interstitial shown")
+	await _settle()
+	_check(current_scene.scene_file_path == LEVEL_1_SCENE and paused, "the game waits paused under the ad")
+	backend.interstitial_closed.emit(true)
+	await _settle()
+	_check(current_scene.scene_file_path == LEVEL_2_SCENE and not paused, "closed: level 2 loads")
+	# not due any more: straight on
+	flow.call("go_to_win", 0)
+	await _settle()
+	_check(current_scene.scene_file_path == WIN_SCENE and backend.count("show_interstitial") == shown_before + 1,
+		"inside 180 s: the win screen comes without an ad")
+
+func _cleanup_scene() -> void:
+	root.get_node("MusicPlayer").call("stop_all")
+	if current_scene != null:
+		current_scene.queue_free()
+	await create_timer(0.2).timeout

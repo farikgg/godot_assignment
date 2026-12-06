@@ -54,3 +54,6 @@ WIN_TITLE,You made it back to the light!,Ты выбрался на свет!,С
 WIN_GOLD,Gold collected: %d,Золота собрано: %d,Жиналған алтын: %d
 WIN_RECORD,Best run: %d,Рекорд забега: %d,Сапар рекорды: %d
 WIN_MENU,Main menu,В главное меню,Басты мәзірге
+ADS_REWARD_BUTTON,Watch ad: +1 heart next level,Реклама: +1 сердце на следующий уровень,Жарнама: келесі деңгейге +1 жүрек
+ADS_REWARD_READY,+1 heart waits on the next level,+1 сердце ждёт на следующем уровне,Келесі деңгейде +1 жүрек күтіп тұр
+SETTINGS_PRIVACY,Privacy options,Конфиденциальность,Құпиялылық

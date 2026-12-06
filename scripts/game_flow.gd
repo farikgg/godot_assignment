@@ -101,7 +101,7 @@ func next_level(coins: int = 0) -> Error:
 		return go_to_win(coins)
 	total_coins += maxi(coins, 0)
 	current_index = next_index
-	return _change_scene(catalog.levels[next_index].scene_path)
+	return _change_scene_after_ad(catalog.levels[next_index].scene_path, AdPolicy.Transition.NEXT_LEVEL)
 
 func restart_level() -> Error:
 	var level: LevelData = current_level()
@@ -117,7 +117,15 @@ func go_to_win(coins: int = 0) -> Error:
 		SaveGame.record_run_total(total_coins)
 	run_from_start = false
 	current_index = -1
-	return _change_scene(WIN_SCENE)
+	return _change_scene_after_ad(WIN_SCENE, AdPolicy.Transition.WIN_SCREEN)
+
+# AdPolicy decides; with no interstitial shown the scene changes at once (and always does on desktop).
+# With one shown the game waits paused under it and changes scene when it closes or fails to show.
+# restart_level() and go_to_menu() never come here: no interstitial after a death or on the way out.
+func _change_scene_after_ad(path: String, transition: AdPolicy.Transition) -> Error:
+	if AdService.show_interstitial_then(transition, _change_scene.bind(path)):
+		return OK
+	return _change_scene(path)
 
 func go_to_menu() -> Error:
 	current_index = -1

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/win_screen.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/ui_gen/bg_menu.jpg" id="2_bg"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="safe_area"]
+[ext_resource type="Script" path="res://scripts/ui/reward_button.gd" id="reward"]
 
 [node name="WinScreen" type="Control"]
 layout_mode = 3
@@ -71,6 +72,16 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "WIN_GOLD"
 horizontal_alignment = 1
+
+[node name="RewardButton" type="Button" parent="SafeArea/Content/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(560, 120)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 36
+text = "ADS_REWARD_BUTTON"
+script = ExtResource("reward")
 
 [node name="MenuButton" type="Button" parent="SafeArea/Content/Panel/Content"]
 unique_name_in_owner = true
