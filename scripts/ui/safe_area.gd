@@ -7,13 +7,30 @@ extends MarginContainer
 ## Put ONE full-size Control inside it and anchor the real widgets to that child: a MarginContainer
 ## stretches its direct children over the whole safe rect. Backgrounds and dimmers stay outside.
 ## On desktop the safe area is the whole window; DevicePreview (debug builds) can stand in a phone's.
+## While AdService shows the bottom banner its height is added to the bottom margin, so menus lay
+## out above the banner instead of under it.
+
+const GROUP: StringName = &"safe_area"
 
 ## Applied margins in UI units: x = left, y = top, z = right, w = bottom.
 var insets: Vector4 = Vector4.ZERO
 
+## Height of the bottom ad banner in the window's physical pixels; 0 when no banner is shown.
+static var banner_reserve_px: int = 0
+
+## AdService sets the banner height (0 = none); every SafeArea in `tree` re-lays out.
+static func set_banner_reserve(height_px: int, tree: SceneTree) -> void:
+	var value: int = maxi(height_px, 0)
+	if value == banner_reserve_px:
+		return
+	banner_reserve_px = value
+	if tree != null:
+		tree.call_group(GROUP, &"update_insets")
+
 func _init() -> void:
 	# never eat clicks or touches meant for the game or for controls underneath
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(GROUP)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -26,7 +43,10 @@ func _ready() -> void:
 ## Re-reads the safe area and window size and applies the margins.
 func update_insets() -> void:
 	var window_size := Vector2(get_window().size)
-	insets = compute_insets(_safe_rect_in_window(window_size), window_size, get_viewport().get_visible_rect().size)
+	var visible_size: Vector2 = get_viewport().get_visible_rect().size
+	insets = compute_insets(_safe_rect_in_window(window_size), window_size, visible_size)
+	if banner_reserve_px > 0 and window_size.y > 0.0:
+		insets.w += banner_reserve_px * visible_size.y / window_size.y
 	add_theme_constant_override(&"margin_left", roundi(insets.x))
 	add_theme_constant_override(&"margin_top", roundi(insets.y))
 	add_theme_constant_override(&"margin_right", roundi(insets.z))

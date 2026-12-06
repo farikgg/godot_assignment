@@ -30,6 +30,7 @@ UiSounds="*res://scenes/systems/ui_sounds.tscn"
 DevicePreview="*res://scripts/debug/device_preview.gd"
 GameEvents="*res://scripts/autoload/game_events.gd"
 HitStop="*res://scripts/autoload/hit_stop.gd"
+AdService="*res://scripts/autoload/ad_service.gd"
 FpsOverlay="*res://scripts/debug/fps_overlay.gd"
 
 [display]

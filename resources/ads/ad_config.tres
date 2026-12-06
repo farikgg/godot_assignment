@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AdConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ad_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+android_app_id = "ca-app-pub-3940256099942544~3347511713"
+android_banner_unit = "ca-app-pub-3940256099942544/9214589741"
+android_interstitial_unit = "ca-app-pub-3940256099942544/1033173712"
+android_rewarded_unit = "ca-app-pub-3940256099942544/5224354917"
+interstitial_interval_sec = 180.0
+debug_interstitial_interval_sec = -1.0
+reward_bonus_hearts = 1
