@@ -53,6 +53,7 @@ func _ready() -> void:
 	else:
 		_spawn_content()
 	_add_fx_director()
+	_add_node_pool()
 	MusicPlayer.play_level(data != null and data.goal == LevelData.Goal.BOSS)
 	AdService.set_screen(AdPolicy.Screen.LEVEL)
 	hud.set_player_name(Profile.player_name)
@@ -124,6 +125,11 @@ func _add_fx_director() -> void:
 	var director := FxDirector.new()
 	director.name = String(FX_DIRECTOR_NODE)
 	add_child(director)
+
+# reusable shots, fire-rain drops and telegraph markers of this level
+func _add_node_pool() -> void:
+	if NodePool.find(get_tree()) == null:
+		add_child(NodePool.new())
 
 func _spawn_enemy(spawn: EnemySpawn, parent: Node3D) -> void:
 	var problems: PackedStringArray = spawn.validate()

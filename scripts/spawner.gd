@@ -70,8 +70,7 @@ func spawn_one() -> bool:
 
 func _drop(scene: PackedScene, at: Vector3, shadow: TelegraphMarker) -> Hazard:
 	_pending -= 1
-	if is_instance_valid(shadow):
-		shadow.queue_free()
+	NodePool.give_back(shadow)
 	var node: Node = scene.instantiate()
 	var hazard: Hazard = node as Hazard
 	if hazard == null:
@@ -90,10 +89,8 @@ func _ground_height(x: float, z: float, from_y: float) -> float:
 	return (hit["position"] as Vector3).y if not hit.is_empty() else global_position.y
 
 func _spawn_shadow(at: Vector3) -> TelegraphMarker:
-	var shadow: TelegraphMarker = marker_scene.instantiate() as TelegraphMarker
-	shadow.radius = shadow_radius
-	shadow.color = shadow_color
-	get_parent().add_child(shadow)
+	var shadow: TelegraphMarker = NodePool.take(self, marker_scene, get_parent()) as TelegraphMarker
+	shadow.configure(shadow_radius, shadow_color, false)
 	shadow.global_position = at
 	return shadow
 

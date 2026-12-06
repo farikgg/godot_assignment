@@ -18,31 +18,51 @@ var _target: Vector3
 var _falling: bool = false
 var _marker: TelegraphMarker
 
+func _init() -> void:
+	# falls in from above the picture
+	release_off_screen = false
+
 func _ready() -> void:
 	super._ready()
 	if data == null:
 		push_error("FireRainDrop: no HazardData, the drop is harmless")
-	else:
+	_reset_drop()
+
+func _reset_drop() -> void:
+	if data != null:
 		speed = data.speed
 		damage = data.damage
+	_falling = false
 	# damage comes only from the impact check, never from touching the falling drop
-	monitoring = false
+	set_deferred(&"monitoring", false)
 	visible = false
 
+func pool_park() -> void:
+	super.pool_park()
+	_falling = false
+	_give_back_marker()
+
+func pool_reuse() -> void:
+	super.pool_reuse()
+	_reset_drop()
+
 func _exit_tree() -> void:
+	_give_back_marker()
+
+func _give_back_marker() -> void:
 	if is_instance_valid(_marker):
-		_marker.queue_free()
+		if _marker.finished.is_connected(_start_fall):
+			_marker.finished.disconnect(_start_fall)
+		NodePool.give_back(_marker)
+	_marker = null
 
 ## Marks `point` (a spot on the floor) and drops on it after warning_time. Call after add_child.
 func drop_at(point: Vector3) -> void:
 	_target = point
 	global_position = point + Vector3.UP * fall_height
 	direction = Vector3.DOWN
-	_marker = marker_scene.instantiate() as TelegraphMarker
-	_marker.radius = _impact_radius()
-	_marker.color = marker_color
-	_marker.show_mark = true
-	get_parent().add_child(_marker)
+	_marker = NodePool.take(self, marker_scene, get_parent()) as TelegraphMarker
+	_marker.configure(_impact_radius(), marker_color, true)
 	_marker.global_position = point + Vector3.UP * MARKER_LIFT
 	_marker.finished.connect(_start_fall)
 	_marker.grow(data.warning_time if data != null else 0.0)

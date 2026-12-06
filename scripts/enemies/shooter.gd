@@ -146,16 +146,15 @@ func _show_laser(shown: bool) -> void:
 func _fire() -> void:
 	if bolt_scene == null:
 		return
-	var node: Node = bolt_scene.instantiate()
+	var parent: Node = get_tree().current_scene if get_tree().current_scene != null else get_parent()
+	var node: Node = NodePool.take(self, bolt_scene, parent)
 	var bolt: Projectile = node as Projectile
 	if bolt == null:
 		push_warning("Shooter %s: bolt_scene root is not a Projectile" % name)
-		node.free()
+		node.queue_free()
 		return
 	bolt.speed = stats.bolt_speed
 	bolt.damage = stats.bolt_damage
-	var parent: Node = get_tree().current_scene if get_tree().current_scene != null else get_parent()
-	parent.add_child(bolt)
 	bolt.launch(_muzzle_position(), _aim_direction)
 	Sfx.play_3d(shoot_sound, self)
 

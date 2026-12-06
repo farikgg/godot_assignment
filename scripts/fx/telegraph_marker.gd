@@ -2,7 +2,8 @@ class_name TelegraphMarker
 extends Node3D
 ## Warning circle on the floor: grows to full size over grow(time), then emits `finished`.
 ## Used by the cave-in spawner (dark shadow) and the boss's fire rain (red circle with «!»).
-## The owner frees it, so the circle can stay until the thing it warns about lands.
+## The owner hands it back (NodePool.give_back), so the circle can stay until the thing it warns
+## about lands. Pooled: configure() after taking it, pool_park() / pool_reuse() reset it.
 
 signal finished
 
@@ -16,17 +17,55 @@ signal finished
 @onready var _circle: MeshInstance3D = $Circle
 @onready var _mark: Label3D = $Mark
 
+var _tween: Tween
+# radius and colour the current mesh was built with
+var _mesh_radius: float = -1.0
+var _mesh_color: Color
+
 func _ready() -> void:
-	_circle.mesh = _make_mesh()
+	_build_mesh()
 	_circle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mark.visible = show_mark
 
+## Sets the look after the marker is in the tree; the mesh is rebuilt only when it changes.
+func configure(p_radius: float, p_color: Color, p_show_mark: bool) -> void:
+	radius = p_radius
+	color = p_color
+	show_mark = p_show_mark
+	_mark.visible = show_mark
+	_build_mesh()
+
 ## Grows the circle over `time` seconds; the tween pauses with the game.
 func grow(time: float) -> void:
-	var tween: Tween = create_tween()
-	tween.tween_property(_circle, "scale", Vector3.ONE, maxf(time, 0.01)) \
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_circle, "scale", Vector3.ONE, maxf(time, 0.01)) \
 		.from(Vector3(start_scale, 1.0, start_scale))
-	tween.finished.connect(finished.emit)
+	_tween.finished.connect(finished.emit)
+
+func pool_park() -> void:
+	if _tween != null:
+		_tween.kill()
+		_tween = null
+	for connection in finished.get_connections():
+		finished.disconnect(connection["callable"])
+	visible = false
+	global_position = NodePool.PARK_POSITION
+
+func pool_reuse() -> void:
+	visible = true
+	_circle.scale = Vector3(start_scale, 1.0, start_scale)
+
+func is_growing() -> bool:
+	return _tween != null and _tween.is_running()
+
+func _build_mesh() -> void:
+	if is_equal_approx(_mesh_radius, radius) and _mesh_color == color:
+		return
+	_mesh_radius = radius
+	_mesh_color = color
+	_circle.mesh = _make_mesh()
 
 func _make_mesh() -> CylinderMesh:
 	var material := StandardMaterial3D.new()

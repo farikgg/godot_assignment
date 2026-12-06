@@ -194,13 +194,14 @@ func fire_fan() -> void:
 	for i in count:
 		var t: float = float(i) / float(count - 1) if count > 1 else 0.5
 		var angle: float = deg_to_rad(lerpf(-spread * 0.5, spread * 0.5, t))
-		var ball: Projectile = fireball_scene.instantiate() as Projectile
+		var node: Node = NodePool.take(self, fireball_scene, _projectile_parent())
+		var ball: Projectile = node as Projectile
 		if ball == null:
 			push_error("Boss: fireball_scene root is not a Projectile")
+			node.queue_free()
 			return
 		ball.speed = stats.fireball_speed
 		ball.damage = stats.fireball_damage
-		_projectile_parent().add_child(ball)
 		ball.launch(_muzzle.global_position, aim.rotated(Vector3.UP, angle))
 
 ## current_rain_count() drops: one right under the hero, the rest in a ring around them.
@@ -219,11 +220,12 @@ func _call_rain() -> void:
 		var ground: Dictionary = _ground_below(spot, hero)
 		if ground.is_empty():
 			continue  # over a pit: nothing to warn on
-		var drop: FireRainDrop = rain_drop_scene.instantiate() as FireRainDrop
+		var node: Node = NodePool.take(self, rain_drop_scene, _projectile_parent())
+		var drop: FireRainDrop = node as FireRainDrop
 		if drop == null:
 			push_error("Boss: rain_drop_scene root is not a FireRainDrop")
+			node.queue_free()
 			return
-		_projectile_parent().add_child(drop)
 		drop.drop_at(ground["position"])
 
 func _ground_below(spot: Vector3, hero: Node3D) -> Dictionary:
