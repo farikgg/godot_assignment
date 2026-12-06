@@ -1,0 +1,20 @@
+Dungeon Delver is a short isometric 3D action game for phones. Pick your hero, take up the sword and fight your way down through three levels to the guardian of the dungeon.
+
+THREE LEVELS
+• Level 1 — Upper Halls: find the sword, dodge spinning saws and traps, and get past a skeleton archer, a charging zombie and a patrolling guard.
+• Level 2 — Collapsing Mines: the ceiling comes down. Watch the shadows on the floor: rocks and bombs fall where they appear. A healing potion helps on the way.
+• Level 3 — Guardian's Arena: the Dungeon Guardian throws fans of fireballs and calls fire rain on spots marked in red. Below half health it gets angry: faster, with more fireballs and more rain.
+
+COLLECT AND COME BACK
+• Collect enough gold to open each exit, find the key for the locked gate.
+• Every level keeps your best gold and best time next to a target time.
+• Completing a level unlocks the next one.
+
+MADE FOR TOUCH
+• On-screen joystick, attack and jump buttons; layouts checked on 16:9 and notched 19.5:9 screens.
+• English, Russian and Kazakh, switchable in Settings.
+• Music and sound volume, and an Effects switch for hit-stop, screen shake and particles.
+• Progress is saved on your device only; no account needed. The game itself plays offline.
+
+ADS
+The game shows ads from Google AdMob: a banner in the menus (never during play), at most one full-screen ad every 3 minutes between levels (never after you die), and an optional ad you can watch for +1 heart on the next level. Where the law requires it, you are asked for consent first, and Settings has a Privacy options button.

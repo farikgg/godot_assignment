@@ -238,6 +238,20 @@ godot --path . --rendering-method mobile -s res://tools/capture_l10n.gd -- --out
 обработчиков у круга, 200 циклов без роста, пулинг выключен = как раньше, Shooter на уровне 1 стреляет
 из пула).
 
+## Страница магазина (Google Play)
+
+Всё в [`docs/store/`](docs/store/README.md): тексты en-US / ru-RU / kk (`listing/`; казахские фразы,
+в которых нет уверенности, — в `listing/kk/REVIEW.md`), иконка 512 × 512, баннер 1024 × 500,
+по 5 скриншотов на язык (1920 × 1080) и черновик страницы `store_page_draft.pdf`.
+
+- Картинки и скриншоты: `godot --path . --rendering-method mobile -s res://tools/capture_store.gd -- --out=$PWD/docs/store`
+  (только ассеты игры: модели Kenney CC0, фон и вывеска меню, шрифт Rubik; скриншоты — из запущенной игры).
+- PDF: `python3 tools/build_store_pdf.py` (стандартная библиотека Python + [WeasyPrint](https://weasyprint.org)).
+- Проверка длины текстов (заголовок ≤ 30, краткое ≤ 80, полное ≤ 4000) и размеров картинок:
+  `godot --headless --path . -s res://tests/test_store.gd`.
+
+Что решает человек — список в [`docs/store/README.md`](docs/store/README.md#needs-a-human-decision).
+
 ## Audio sources
 
 Every audio file in the project.
