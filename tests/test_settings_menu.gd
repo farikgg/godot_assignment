@@ -1,0 +1,246 @@
+extends SceneTree
+## Headless check of the Settings screen. Run from the project folder:
+##   Godot --headless --path . -s res://tests/test_settings_menu.gd
+## Uses user://test_settings_menu.json; the real save is not touched.
+## - the node names other code relies on exist; open() shows the first tab with the focus on it;
+## - each tab shows exactly one page; focus neighbours join sidebar, page and footer;
+## - sliders, the Effects switch and the language row still write to SaveGame; Reset still asks;
+## - ui_cancel and Back close it; it works with the tree paused and swallows the pause action;
+
+const SETTINGS_SCENE: String = "res://scenes/ui/settings/settings_menu.tscn"
+const MENU_SCENE: String = "res://scenes/main_menu.tscn"
+const TEST_SAVE: String = "user://test_settings_menu.json"
+const SETTLE_FRAMES: int = 6
+## SettingsMenu.Tab (the class is not named here: its script needs the autoloads, which a -s script
+## does not have while it compiles).
+const TAB_SOUND: int = 0
+const TAB_GAME: int = 1
+const TAB_LANGUAGE: int = 2
+
+var _failures: int = 0
+var _save: Node
+
+## Stands for a pause menu behind the settings: counts the pause presses that reach it.
+class PauseSpy extends Node:
+	var presses: int = 0
+
+	func _ready() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed(&"pause", false):
+			presses += 1
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	await process_frame
+	_save = root.get_node("SaveGame")
+	_save.save_path = TEST_SAVE
+	_cleanup()
+	_save.load_game()
+	var spy := PauseSpy.new()
+	root.add_child(spy)
+	var settings: Control = (load(SETTINGS_SCENE) as PackedScene).instantiate() as Control
+	root.add_child(settings)
+	await _settle()
+	_test_nodes(settings)
+	_test_open_and_tabs(settings)
+	_test_focus_neighbours(settings)
+	_test_values(settings)
+	await _test_reset_flow(settings)
+	_test_close(settings)
+	_test_paused(settings, spy)
+	settings.queue_free()
+	spy.queue_free()
+	await _settle()
+	_save.set_language("en")
+	_cleanup()
+	print("Settings menu tests: %s (%d failures)" % ["PASS" if _failures == 0 else "FAIL", _failures])
+	quit(1 if _failures > 0 else 0)
+
+func _check(condition: bool, label: String) -> void:
+	if condition:
+		print("  ok   ", label)
+	else:
+		_failures += 1
+		printerr("  FAIL ", label)
+
+func _settle() -> void:
+	for i in SETTLE_FRAMES:
+		await process_frame
+
+func _cleanup() -> void:
+	for path in [TEST_SAVE, TEST_SAVE + _save.TMP_SUFFIX]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+
+func _action(action: StringName) -> InputEventAction:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	return event
+
+func _key(code: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	# ui_cancel matches the keycode, the project's actions the physical keycode
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	return event
+
+func _visible_pages(settings: Node) -> Array[String]:
+	var names: Array[String] = []
+	for page in settings.find_child("Pages", true, false).get_children():
+		if (page as Control).visible:
+			names.append(page.name)
+	return names
+
+func _tab(settings: Node, tab_name: String) -> Button:
+	return settings.find_child(tab_name, true, false) as Button
+
+func _neighbour(from: Control, side: Side) -> Node:
+	var path: NodePath = from.get_focus_neighbor(side)
+	return from.get_node_or_null(path) if not path.is_empty() else null
+
+func _test_nodes(settings: Node) -> void:
+	print("node names")
+	for node_name: String in ["EffectsToggle", "LanguageRow", "PrivacyButton", "ButtonReset", "Music volume", "SfxVolume",
+			"ButtonBack", "ConfirmPanel"]:
+		_check(settings.find_child(node_name, true, false) != null, "%s exists" % node_name)
+	_check(settings.find_child("LanguageRow", true, false).get_child_count() == Localization.LANGUAGES.size(),
+		"LanguageRow has one button per language")
+	_check(settings.find_child("EffectsToggle", true, false) is CheckButton
+		and settings.find_child("Music volume", true, false) is HSlider, "types kept")
+	_check(settings.process_mode == Node.PROCESS_MODE_ALWAYS and not (settings as Control).visible,
+		"process_mode ALWAYS, hidden until opened")
+	_check(settings.find_child("PageScroll", true, false) is ScrollContainer, "pages scroll")
+	_check(settings.find_child("TabSound", true, false).get("theme_type_variation") == &"SettingsTab"
+		and (settings as Control).theme != null and (settings as Control).theme.resource_path.ends_with("settings_theme.tres"),
+		"settings theme on the root, tabs use the SettingsTab variation")
+
+func _test_open_and_tabs(settings) -> void:
+	print("open and tabs")
+	settings.open()
+	_check(settings.visible and settings.current_tab() == TAB_SOUND, "opens on Sound")
+	_check(_visible_pages(settings) == ["SoundPage"], "only the Sound page shows")
+	_check(settings.get_viewport().gui_get_focus_owner() == _tab(settings, "TabSound"), "focus on the first tab")
+	var tabs: Array[String] = ["TabSound", "TabGame", "TabLanguage"]
+	var pages: Array[String] = ["SoundPage", "GamePage", "LanguagePage"]
+	for i in tabs.size():
+		_tab(settings, tabs[i]).pressed.emit()
+		var pressed: Array[String] = []
+		for tab_name in tabs:
+			if _tab(settings, tab_name).button_pressed:
+				pressed.append(tab_name)
+		_check(_visible_pages(settings) == [pages[i]] and pressed == [tabs[i]],
+			"%s: exactly %s shows, only its tab is selected" % [tabs[i], pages[i]])
+	_check(_tab(settings, "TabSound").button_group == _tab(settings, "TabGame").button_group
+		and _tab(settings, "TabSound").button_group != null, "tabs share one ButtonGroup")
+	settings.close()
+	settings.open()
+	_check(settings.current_tab() == TAB_SOUND and _visible_pages(settings) == ["SoundPage"],
+		"reopening starts on Sound again")
+
+func _test_focus_neighbours(settings) -> void:
+	print("focus neighbours")
+	var music: Control = settings.find_child("Music volume", true, false)
+	var sfx: Control = settings.find_child("SfxVolume", true, false)
+	var back: Control = settings.find_child("ButtonBack", true, false)
+	var sound: Button = _tab(settings, "TabSound")
+	var language: Button = _tab(settings, "TabLanguage")
+	settings.select_tab(TAB_SOUND)
+	_check(_neighbour(sound, SIDE_RIGHT) == music and _neighbour(language, SIDE_RIGHT) == music, "tabs -> first slider")
+	_check(_neighbour(music, SIDE_TOP) == sound and _neighbour(music, SIDE_LEFT) == sound, "first slider -> its tab")
+	_check(_neighbour(sfx, SIDE_BOTTOM) == back and _neighbour(back, SIDE_TOP) == sfx, "last slider <-> Back")
+	_check(_neighbour(language, SIDE_BOTTOM) == back and _neighbour(back, SIDE_LEFT) == sound, "last tab -> Back, Back -> tab")
+	settings.select_tab(TAB_LANGUAGE)
+	var row: Node = settings.find_child("LanguageRow", true, false)
+	var en: Control = row.get_child(0)
+	var kk: Control = row.get_child(2)
+	_check(_neighbour(sound, SIDE_RIGHT) == en and _neighbour(en, SIDE_LEFT) == language, "language row joined to its tab")
+	_check(_neighbour(kk, SIDE_TOP) == language and _neighbour(kk, SIDE_BOTTOM) == back and _neighbour(back, SIDE_TOP) == en,
+		"row buttons: up to the tab, down to Back")
+	settings.select_tab(TAB_SOUND)
+
+func _test_values(settings) -> void:
+	print("values still reach SaveGame")
+	var music: HSlider = settings.find_child("Music volume", true, false)
+	var sfx: HSlider = settings.find_child("SfxVolume", true, false)
+	music.value = 0.3
+	sfx.value = 0.0
+	_check(is_equal_approx(_save.music_volume, 0.3) and _save.sfx_volume == 0.0, "sliders write the volumes")
+	_check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")), "SFX 0 mutes the bus")
+	music.value = 1.0
+	sfx.value = 1.0
+	var toggle: CheckButton = settings.find_child("EffectsToggle", true, false)
+	toggle.button_pressed = false
+	_check(not _save.effects_enabled and toggle.text == tr(&"SETTINGS_EFFECTS_OFF"), "Effects switch OFF")
+	_save.set_effects_enabled(true)
+	_check(toggle.button_pressed and toggle.text == tr(&"SETTINGS_EFFECTS_ON"), "a change elsewhere (F4) updates it")
+	var row: Node = settings.find_child("LanguageRow", true, false)
+	var ru: Button = row.get_child(Localization.LANGUAGES.find("ru"))
+	ru.pressed.emit()
+	_check(_save.language == "ru" and ru.button_pressed and not (row.get_child(0) as Button).button_pressed,
+		"the ru button switches the language, only it is pressed")
+	_check(toggle.text == "Эффекты: вкл", "built text follows the language")
+	(row.get_child(Localization.LANGUAGES.find("en")) as Button).pressed.emit()
+	_check(_save.language == "en", "back to en")
+	music.value = 0.55
+	settings.close()
+	_save.music_volume = 1.0
+	settings.open()
+	_check(is_equal_approx(music.value, 1.0), "open() shows the saved values")
+
+func _test_reset_flow(settings) -> void:
+	print("reset asks first")
+	_save.record_level_result(&"level_1", 4, 30.0)
+	settings.select_tab(TAB_GAME)
+	var reset: Button = settings.find_child("ButtonReset", true, false)
+	var confirm: ConfirmPanel = settings.find_child("ConfirmPanel", true, false)
+	reset.pressed.emit()
+	_check(confirm.visible and _save.total_coins == 4, "Reset shows the question, nothing cleared yet")
+	settings.get_viewport().push_input(_action(&"ui_cancel"))
+	_check(not confirm.visible and settings.visible and _save.total_coins == 4,
+		"ui_cancel answers the question only; settings stay open")
+	_check(settings.get_viewport().gui_get_focus_owner() == reset, "focus back on Reset")
+	reset.pressed.emit()
+	confirm.find_child("YesButton", true, false).pressed.emit()
+	await process_frame
+	_check(not confirm.visible and _save.total_coins == 0 and _save.unlocked_levels == [&"level_1"], "Yes resets progress")
+	_check(_save.music_volume == 1.0 and _save.language == "en", "settings kept by the reset")
+
+func _test_close(settings) -> void:
+	print("closing")
+	var closes: Array[int] = [0]
+	var on_closed: Callable = func() -> void: closes[0] += 1
+	settings.closed.connect(on_closed)
+	settings.get_viewport().push_input(_action(&"ui_cancel"))
+	_check(not settings.visible and closes[0] == 1, "ui_cancel closes and emits closed")
+	settings.open()
+	settings.find_child("ButtonBack", true, false).pressed.emit()
+	_check(not settings.visible and closes[0] == 2, "Back closes the same way")
+	settings.close()
+	_check(closes[0] == 2, "closing a closed screen emits nothing")
+	settings.closed.disconnect(on_closed)
+
+func _test_paused(settings, spy: PauseSpy) -> void:
+	print("tree paused")
+	paused = true
+	settings.open()
+	var before: int = spy.presses
+	settings.get_viewport().push_input(_key(KEY_P))
+	_check(settings.visible and spy.presses == before and paused, "P is swallowed while open")
+	_tab(settings, "TabGame").pressed.emit()
+	_check(_visible_pages(settings) == ["GamePage"], "tabs work while paused")
+	var music: HSlider = settings.find_child("Music volume", true, false)
+	settings.select_tab(TAB_SOUND)
+	music.value = 0.4
+	_check(is_equal_approx(_save.music_volume, 0.4), "sliders work while paused")
+	settings.get_viewport().push_input(_key(KEY_ESCAPE))
+	_check(not settings.visible and spy.presses == before and paused, "Esc closes the settings only, game stays paused")
+	settings.get_viewport().push_input(_key(KEY_P))
+	_check(spy.presses == before + 1, "closed: P reaches the screen behind again")
+	paused = false
+	_save.set_music_volume(1.0)

@@ -57,3 +57,6 @@ WIN_MENU,Main menu,В главное меню,Басты мәзірге
 ADS_REWARD_BUTTON,Watch ad: +1 heart next level,Реклама: +1 сердце на следующий уровень,Жарнама: келесі деңгейге +1 жүрек
 ADS_REWARD_READY,+1 heart waits on the next level,+1 сердце ждёт на следующем уровне,Келесі деңгейде +1 жүрек күтіп тұр
 SETTINGS_PRIVACY,Privacy options,Конфиденциальность,Құпиялылық
+SETTINGS_TAB_SOUND,Sound,Звук,Дыбыс
+SETTINGS_TAB_GAME,Game,Игра,Ойын
+SETTINGS_TAB_LANGUAGE,Language,Язык,Тіл

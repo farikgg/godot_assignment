@@ -18,3 +18,14 @@ Phrases the assistant is **unsure** about:
 | өз қалауыңмен көретін жарнама | ad you watch if you want | natural phrasing? |
 | ойығы бар 19.5:9 экрандар | notched 19.5:9 screens | «ойық» for a display notch |
 | Зынданның үш деңгейінен өт, алтын жина да Зындан сақшысын жең. | short description | «да» vs «және» after an imperative |
+
+## In-game strings: Settings tabs (feature/settings, stage 2)
+
+Added at the end of `localization/strings.csv`; written by the assistant, to check with a native
+speaker. Each is a short tab caption in the Settings sidebar.
+
+| Key | Kazakh | Meaning intended | Doubt |
+|---|---|---|---|
+| SETTINGS_TAB_SOUND | Дыбыс | Sound (music and effects volume) | matches «Дыбыс қаттылығы»; «Дыбыс және музыка» may read better if it fits |
+| SETTINGS_TAB_GAME | Ойын | Game (effects switch, reset progress) | as a settings section, «Ойын баптаулары» may be clearer but is longer |
+| SETTINGS_TAB_LANGUAGE | Тіл | Language | same word as SETTINGS_LANGUAGE; should be fine |
