@@ -29,9 +29,23 @@ godot --path .
 |---|---|---|---|
 | Движение | W A S D, стрелки | левый стик | стик в левом нижнем углу |
 | Прыжок | Пробел | A (Cross) | кнопка-стрелка справа внизу |
-| Удар мечом | J, X, левая кнопка мыши | X (Square) | «Удар» в правом нижнем углу |
+| Удар мечом | J, левая кнопка мыши | X (Square) | «Удар» в правом нижнем углу |
 | Поворот камеры | Q / E | LB / RB | стрелки ◄ ► у правого края |
 | Пауза | Esc, P | Start | «II» вверху справа |
+
+## Controls and settings
+
+Settings (main menu or pause menu) has four tabs: Sound, Game, Controls, Language.
+- **Controls → Keyboard and mouse** (desktop only): two keys or mouse buttons per action. Taking a
+  key that is already used swaps it, and Restore default controls brings back the table above.
+  Esc and P stay fixed, and gamepad buttons can't be changed.
+- **Controls → Touch layout** (wherever the on-screen controls are shown) opens an editor:
+  - drag a control to move it, or tap to select it and change its size;
+  - set the opacity of all controls;
+  - use the left-handed preset, Reset selected or Reset all;
+  - controls can't overlap, and nothing is saved until Done.
+
+Architecture, save format v4, adding an action and running the tests: [`docs/SETTINGS.md`](docs/SETTINGS.md).
 
 ## Мобильный интерфейс
 
