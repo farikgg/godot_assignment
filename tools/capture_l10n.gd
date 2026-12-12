@@ -24,6 +24,8 @@ const BANNER_PREVIEW_COLOR: Color = Color(0.55, 0.55, 0.58, 0.92)
 const PRESETS: Array[String] = ["phone_16_9", "notch_19_5_9"]
 const TEST_SAVE: String = "user://test_capture_l10n.json"
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
+## Settings tabs in SettingsMenu.Tab order (file names of their screenshots).
+const SETTINGS_TABS: Array[String] = ["sound", "game", "language"]
 const WIN_SCENE: String = "res://scenes/win_screen.tscn"
 ## Contact sheet: screens in a grid, each scaled to this width.
 const SHEET_COLUMNS: int = 3
@@ -89,10 +91,13 @@ func _capture_all(tag: String) -> void:
 	await _shot(tag, "menu", [menu.get_node("SafeArea/Content/MainPanel")], true)
 	menu.call("_on_button_settings_pressed")
 	_force_ad_buttons(menu)
-	await _shot(tag, "settings", [menu.get_node("SafeArea/Content/SettingsPanel")], true)
-	menu.call("_on_button_reset_pressed")
-	await _shot(tag, "confirm", [menu.get_node("ConfirmPanel/SafeArea/Content/Panel")], true)
-	menu.get_node("ConfirmPanel").call("_answer", false)
+	var settings: Node = menu.get_node("SettingsMenu")
+	for tab in SETTINGS_TABS.size():
+		settings.call("select_tab", tab)
+		await _shot(tag, "settings_" + SETTINGS_TABS[tab], [settings.get_node("SafeArea/Content/Panel")], true)
+	settings.call("_on_reset_pressed")
+	await _shot(tag, "confirm", [settings.get_node("ConfirmPanel/SafeArea/Content/Panel")], true)
+	settings.get_node("ConfirmPanel").call("_answer", false)
 	menu.call("_on_button_back_pressed")
 	menu.call("_on_button_heroes_pressed")
 	await _shot(tag, "heroes", [menu.get_node("SafeArea/Content/CharacterSelect")], true)

@@ -6,6 +6,7 @@ extends SceneTree
 ## - each tab shows exactly one page; focus neighbours join sidebar, page and footer;
 ## - sliders, the Effects switch and the language row still write to SaveGame; Reset still asks;
 ## - ui_cancel and Back close it; it works with the tree paused and swallows the pause action;
+## - main menu: Settings opens it (SETTINGS screen, no banner), Back returns to the menu.
 
 const SETTINGS_SCENE: String = "res://scenes/ui/settings/settings_menu.tscn"
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
@@ -55,6 +56,7 @@ func _run() -> void:
 	settings.queue_free()
 	spy.queue_free()
 	await _settle()
+	await _test_main_menu()
 	_save.set_language("en")
 	_cleanup()
 	print("Settings menu tests: %s (%d failures)" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -244,3 +246,29 @@ func _test_paused(settings, spy: PauseSpy) -> void:
 	_check(spy.presses == before + 1, "closed: P reaches the screen behind again")
 	paused = false
 	_save.set_music_volume(1.0)
+
+func _test_main_menu() -> void:
+	print("main menu")
+	var service: Node = root.get_node("AdService")
+	change_scene_to_file(MENU_SCENE)
+	await _settle()
+	var menu: Node = current_scene
+	var settings: Control = menu.get_node_or_null("SettingsMenu") as Control
+	_check(settings != null and menu.find_child("SettingsPanel", true, false) == null,
+		"the menu hosts SettingsMenu, the old inline panel is gone")
+	if settings == null:
+		return
+	_check(menu.get_node_or_null("ConfirmPanel") == null and settings.get_node_or_null("ConfirmPanel") != null,
+		"the reset question lives in the settings scene")
+	var main_panel: Control = menu.get_node("SafeArea/Content/MainPanel")
+	(menu.find_child("ButtonSetting", true, false) as Button).pressed.emit()
+	_check(settings.visible and not main_panel.visible, "Settings opens the screen, the main panel hides")
+	_check(service.call("current_screen") == AdPolicy.Screen.SETTINGS and not service.call("is_banner_wanted"),
+		"SETTINGS screen: no banner")
+	_check(_visible_pages(settings) == ["SoundPage"], "opens on the Sound page")
+	settings.find_child("ButtonBack", true, false).pressed.emit()
+	_check(not settings.visible and main_panel.visible and service.call("current_screen") == AdPolicy.Screen.MAIN_MENU,
+		"Back returns to the main menu (MAIN_MENU)")
+	menu.call("_on_button_settings_pressed")
+	root.push_input(_action(&"ui_cancel"))
+	_check(not settings.visible and main_panel.visible, "ui_cancel returns to the main menu too")

@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/character_select.tscn" id="7_select"]
 [ext_resource type="Script" uid="uid://cs0w83a1volfc" path="res://scripts/main_menu.gd" id="2_ekxnf"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="safe_area"]
-[ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="8_confirm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings/settings_menu.tscn" id="10_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_select.tscn" id="9_levels"]
 
 [node name="MainMenu" type="Control" unique_id=846265366]
@@ -122,134 +122,13 @@ custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
 text = "MENU_QUIT"
 
-[node name="SettingsPanel" type="PanelContainer" parent="SafeArea/Content" unique_id=1845780512]
-visible = false
-custom_minimum_size = Vector2(1040, 900)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -520.0
-offset_top = -450.0
-offset_right = 520.0
-offset_bottom = 450.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Content" type="VBoxContainer" parent="SafeArea/Content/SettingsPanel" unique_id=1678515835]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="SettingsTitle" type="Label" parent="SafeArea/Content/SettingsPanel/Content" unique_id=1288310774]
-layout_mode = 2
-theme_override_font_sizes/font_size = 44
-text = "MENU_SETTINGS"
-horizontal_alignment = 1
-
-[node name="Label" type="Label" parent="SafeArea/Content/SettingsPanel/Content" unique_id=863042915]
-layout_mode = 2
-text = "SETTINGS_MUSIC"
-
-[node name="Music volume" type="HSlider" parent="SafeArea/Content/SettingsPanel/Content" unique_id=298705229]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-max_value = 1.0
-step = 0.01
-value = 1.0
-
-[node name="SfxLabel" type="Label" parent="SafeArea/Content/SettingsPanel/Content"]
-layout_mode = 2
-text = "SETTINGS_SFX"
-
-[node name="SfxVolume" type="HSlider" parent="SafeArea/Content/SettingsPanel/Content"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-max_value = 1.0
-step = 0.01
-value = 1.0
-
-[node name="LanguageLabel" type="Label" parent="SafeArea/Content/SettingsPanel/Content"]
-layout_mode = 2
-text = "SETTINGS_LANGUAGE"
-
-[node name="LanguageRow" type="HBoxContainer" parent="SafeArea/Content/SettingsPanel/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
-
-[node name="LangEn" type="Button" parent="SafeArea/Content/SettingsPanel/Content/LanguageRow"]
-custom_minimum_size = Vector2(300, 120)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
-toggle_mode = true
-text = "LANG_EN"
-
-[node name="LangRu" type="Button" parent="SafeArea/Content/SettingsPanel/Content/LanguageRow"]
-custom_minimum_size = Vector2(300, 120)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
-toggle_mode = true
-text = "LANG_RU"
-
-[node name="LangKk" type="Button" parent="SafeArea/Content/SettingsPanel/Content/LanguageRow"]
-custom_minimum_size = Vector2(300, 120)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
-toggle_mode = true
-text = "LANG_KK"
-
-[node name="OptionsRow" type="HBoxContainer" parent="SafeArea/Content/SettingsPanel/Content"]
-layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
-
-[node name="EffectsToggle" type="CheckButton" parent="SafeArea/Content/SettingsPanel/Content/OptionsRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(480, 120)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "SETTINGS_EFFECTS_ON"
-
-[node name="ButtonReset" type="Button" parent="SafeArea/Content/SettingsPanel/Content/OptionsRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(480, 120)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "SETTINGS_RESET"
-
-[node name="BottomRow" type="HBoxContainer" parent="SafeArea/Content/SettingsPanel/Content"]
-layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
-
-[node name="ButtonBack" type="Button" parent="SafeArea/Content/SettingsPanel/Content/BottomRow" unique_id=1392890709]
-custom_minimum_size = Vector2(360, 120)
-layout_mode = 2
-text = "COMMON_BACK"
-
-[node name="PrivacyButton" type="Button" parent="SafeArea/Content/SettingsPanel/Content/BottomRow"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(420, 120)
-layout_mode = 2
-text = "SETTINGS_PRIVACY"
-
 [node name="CharacterSelect" parent="SafeArea/Content" unique_id=1771300081 instance=ExtResource("7_select")]
 layout_mode = 1
 
 [node name="LevelSelect" parent="SafeArea/Content" instance=ExtResource("9_levels")]
 layout_mode = 1
 
-[node name="ConfirmPanel" parent="." instance=ExtResource("8_confirm")]
+[node name="SettingsMenu" parent="." instance=ExtResource("10_settings")]
 layout_mode = 1
 
 [connection signal="text_changed" from="SafeArea/Content/MainPanel/Buttons/NameField" to="." method="_on_name_field_text_changed"]
@@ -257,7 +136,3 @@ layout_mode = 1
 [connection signal="pressed" from="SafeArea/Content/MainPanel/Buttons/Grid/ButtonHeroes" to="." method="_on_button_heroes_pressed"]
 [connection signal="pressed" from="SafeArea/Content/MainPanel/Buttons/Grid/ButtonSetting" to="." method="_on_button_settings_pressed"]
 [connection signal="pressed" from="SafeArea/Content/MainPanel/Buttons/Grid/ButtonQuit" to="." method="_on_button_quit_pressed"]
-[connection signal="value_changed" from="SafeArea/Content/SettingsPanel/Content/Music volume" to="." method="_on_volume_slider_value_changed"]
-[connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/BottomRow/ButtonBack" to="." method="_on_button_back_pressed"]
-[connection signal="value_changed" from="SafeArea/Content/SettingsPanel/Content/SfxVolume" to="." method="_on_sfx_slider_value_changed"]
-[connection signal="pressed" from="SafeArea/Content/SettingsPanel/Content/OptionsRow/ButtonReset" to="." method="_on_button_reset_pressed"]
