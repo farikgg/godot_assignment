@@ -2,7 +2,7 @@ class_name TouchLayoutModel
 extends RefCounted
 ## The player's layout of the on-screen controls. Pure: no nodes; every pixel value is in UI units
 ## inside the safe area whose size the caller passes (the touch controls' SafeArea/Root).
-## - A control the player has not moved sits where touch_controls.gd _layout() puts it (corner
+## - A control the player has not moved sits where the classic touch_controls.gd _layout() put it (corner
 ##   anchors + margins, so it follows the screen's aspect); a moved one keeps its centre as a
 ##   fraction (0..1) of the safe area.
 ## - Scale 0.6..1.6 grows a control around its centre; one opacity 0.3..1.0 for all of them.
@@ -22,12 +22,13 @@ const CAMERA_LEFT: StringName = &"camera_left"
 const CAMERA_RIGHT: StringName = &"camera_right"
 const CONTROLS: Array[StringName] = [STICK, ATTACK, JUMP, PAUSE, CAMERA_LEFT, CAMERA_RIGHT]
 
-## Copies of touch_controls.gd's exports and touch_controls.tscn's control sizes;
-## tests/test_touch_layout_model.gd fails when they drift apart.
+## The classic layout's margins (formerly touch_controls.gd's exports; the touch controls now take
+## their layout from this model) and touch_controls.tscn's control sizes;
+## tests/test_touch_layout_model.gd fails when they drift from the classic layout.
 const EDGE_MARGIN: Vector2 = Vector2(140.0, 90.0)
 const BUTTON_GAP: float = 30.0
 const TOP_MARGIN: float = 40.0
-## _layout() puts the jump button this much lower than the attack button (the thumb's arc).
+## The classic _layout() put the jump button this much lower than the attack button (the thumb's arc).
 const JUMP_DROP: float = 10.0
 const BASE_SIZES: Dictionary[StringName, Vector2] = {
 	STICK: Vector2(300.0, 300.0),
@@ -92,7 +93,7 @@ func is_moved(control: StringName) -> bool:
 func size_of(control: StringName) -> Vector2:
 	return BASE_SIZES.get(control, Vector2.ZERO) * get_scale(control)
 
-## Centre that touch_controls.gd _layout() gives `control` at scale 1 (mirrored if the preset is on).
+## Centre that the classic touch_controls.gd _layout() gave `control` at scale 1 (mirrored if the preset is on).
 func default_center(control: StringName, safe_size: Vector2) -> Vector2:
 	var center: Vector2 = _unmirrored_default_center(control, safe_size)
 	return Vector2(safe_size.x - center.x, center.y) if mirrored else center
@@ -301,7 +302,7 @@ func _rect(control: StringName, center: Vector2, scale: float) -> Rect2:
 	var size: Vector2 = BASE_SIZES.get(control, Vector2.ZERO) * scale
 	return Rect2(center - size * 0.5, size)
 
-# the same arithmetic as touch_controls.gd _layout(): a top-left offset from a corner / edge anchor
+# the same arithmetic as the classic touch_controls.gd _layout(): a top-left offset from a corner / edge anchor
 func _unmirrored_default_center(control: StringName, safe_size: Vector2) -> Vector2:
 	var m: Vector2 = EDGE_MARGIN
 	var size: Vector2 = BASE_SIZES.get(control, Vector2.ZERO)

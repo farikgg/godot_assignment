@@ -16,11 +16,23 @@ const NO_POINTER: int = -2
 var _pointer: int = NO_POINTER
 var _value: Vector2 = Vector2.ZERO
 var _read_mouse: bool = false
+## Knob size and max_radius at scale 1 (the scene's values); set_layout_scale() scales both.
+var _base_knob_size: Vector2
+var _base_radius: float
 
 func _ready() -> void:
 	# в проекте включено эмуляция мыши, без проверки действия мышью бы двоились
 	_read_mouse = not ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse", false)
 	_highlight.visible = false
+	_base_knob_size = _knob.size
+	_base_radius = max_radius
+	_center_knob()
+
+## The player's size for the stick (TouchLayoutModel scale): the knob and its travel grow with the
+## pad, so a full push still sends a full axis value.
+func set_layout_scale(layout_scale: float) -> void:
+	_knob.size = _base_knob_size * layout_scale
+	max_radius = _base_radius * layout_scale
 	_center_knob()
 
 func _input(event: InputEvent) -> void:

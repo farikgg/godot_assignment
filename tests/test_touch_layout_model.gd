@@ -1,8 +1,9 @@
 extends SceneTree
 ## Headless check of the touch layout model. Run from the project folder:
 ##   Godot --headless --path . -s res://tests/test_touch_layout_model.gd
-## - the model's copies of touch_controls.gd's margins and touch_controls.tscn's sizes are current;
-## - its default layout equals the real _layout() result at 16:9, 19.5:9 and 4:3 (within 1 px);
+## - the model's base sizes are touch_controls.tscn's; its default layout equals the classic
+##   touch_controls.gd _layout() (frozen copy below) at 16:9, 19.5:9 and 4:3 (within 1 px), and the
+##   touch controls scene, which now draws the model, puts every control there;
 ## - clamping, overlap refusal, scale, opacity, mirror preset, resets, the fallback for a layout
 ##   that overlaps on another aspect, and to_dict / from_dict with damaged fields.
 
@@ -54,25 +55,67 @@ func _near(a: Vector2, b: Vector2) -> bool:
 	return absf(a.x - b.x) <= TOLERANCE_PX and absf(a.y - b.y) <= TOLERANCE_PX
 
 func _test_matches_touch_controls() -> void:
-	print("defaults equal touch_controls.gd _layout()")
+	print("defaults equal the classic touch_controls.gd _layout()")
+	# the scene's control sizes (offsets as saved) are the model's base sizes
+	var unplaced: Node = (load(TOUCH_SCENE) as PackedScene).instantiate()
+	for id: StringName in TouchLayoutModel.CONTROLS:
+		var node: Control = unplaced.get_node("SafeArea/Root/" + NODE_NAMES[id]) as Control
+		var size := Vector2(node.offset_right - node.offset_left, node.offset_bottom - node.offset_top)
+		_check(size == TouchLayoutModel.BASE_SIZES[id], "%s size in the scene %s" % [id, size])
+	unplaced.free()
+	var model := TouchLayoutModel.new()
+	for label: String in SIZES:
+		var ok: bool = true
+		for id: StringName in TouchLayoutModel.CONTROLS:
+			ok = ok and _near(_classic_center(id, SIZES[label]), model.center_of(id, SIZES[label]))
+		_check(ok, "%s: every default centre equals the classic _layout() arithmetic" % label)
+	# the real scene draws what the model says (it now takes its layout from the model)
 	var controls: Node = (load(TOUCH_SCENE) as PackedScene).instantiate()
 	root.add_child(controls)
 	await process_frame
-	_check(controls.get("edge_margin") == TouchLayoutModel.EDGE_MARGIN, "edge_margin %s" % TouchLayoutModel.EDGE_MARGIN)
-	_check(is_equal_approx(controls.get("button_gap"), TouchLayoutModel.BUTTON_GAP), "button_gap")
-	_check(is_equal_approx(controls.get("top_margin"), TouchLayoutModel.TOP_MARGIN), "top_margin")
-	var model := TouchLayoutModel.new()
-	for id: StringName in TouchLayoutModel.CONTROLS:
-		var node: Control = controls.get_node("SafeArea/Root/" + NODE_NAMES[id]) as Control
-		_check(node.size == TouchLayoutModel.BASE_SIZES[id], "%s size %s" % [id, node.size])
-		var anchor := Vector2(node.anchor_left, node.anchor_top)
-		var mid := Vector2((node.offset_left + node.offset_right) * 0.5, (node.offset_top + node.offset_bottom) * 0.5)
-		for label: String in SIZES:
-			var real: Vector2 = anchor * SIZES[label] + mid
-			var ours: Vector2 = model.center_of(id, SIZES[label])
-			_check(_near(real, ours), "%s at %s: real %s, model %s" % [id, label, real, ours])
+	var drawn: TouchLayoutModel = controls.call("model")
+	drawn.reset_all()
+	for label: String in SIZES:
+		controls.call("apply_layout", SIZES[label])
+		var ok: bool = true
+		for id: StringName in TouchLayoutModel.CONTROLS:
+			var node: Control = controls.get_node("SafeArea/Root/" + NODE_NAMES[id]) as Control
+			var centre: Vector2 = node.position + node.size * 0.5
+			ok = ok and _near(centre, _classic_center(id, SIZES[label])) and node.size == TouchLayoutModel.BASE_SIZES[id]
+		_check(ok, "%s: the touch controls scene places every control as before" % label)
 	controls.queue_free()
 	await process_frame
+
+# frozen copy of the pre-stage-4 touch_controls.gd _layout() (edge_margin (140, 90), button_gap 30,
+# top_margin 40, jump 10 px lower): the reference the default layout must keep matching
+func _classic_center(id: StringName, area: Vector2) -> Vector2:
+	var m := Vector2(140.0, 90.0)
+	var gap: float = 30.0
+	var size: Vector2 = TouchLayoutModel.BASE_SIZES[id]
+	var attack_x: float = -m.x - TouchLayoutModel.BASE_SIZES[TouchLayoutModel.ATTACK].x
+	var right_x: float = -m.x - TouchLayoutModel.BASE_SIZES[TouchLayoutModel.CAMERA_RIGHT].x
+	var anchor: Vector2
+	var offset: Vector2
+	match id:
+		TouchLayoutModel.STICK:
+			anchor = Vector2(0.0, 1.0)
+			offset = Vector2(m.x, -m.y - size.y)
+		TouchLayoutModel.ATTACK:
+			anchor = Vector2(1.0, 1.0)
+			offset = Vector2(attack_x, -m.y - size.y)
+		TouchLayoutModel.JUMP:
+			anchor = Vector2(1.0, 1.0)
+			offset = Vector2(attack_x - gap - size.x, -m.y + 10.0 - size.y)
+		TouchLayoutModel.PAUSE:
+			anchor = Vector2(1.0, 0.0)
+			offset = Vector2(-m.x - size.x, 40.0)
+		TouchLayoutModel.CAMERA_RIGHT:
+			anchor = Vector2(1.0, 0.5)
+			offset = Vector2(right_x, -size.y)
+		_:
+			anchor = Vector2(1.0, 0.5)
+			offset = Vector2(right_x - gap - size.x, -size.y)
+	return anchor * area + offset + size * 0.5
 
 func _test_defaults_fit() -> void:
 	print("defaults fit")
