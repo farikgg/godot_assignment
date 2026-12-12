@@ -25,7 +25,7 @@ const PRESETS: Array[String] = ["phone_16_9", "notch_19_5_9"]
 const TEST_SAVE: String = "user://test_capture_l10n.json"
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
 ## Settings tabs in SettingsMenu.Tab order (file names of their screenshots).
-const SETTINGS_TABS: Array[String] = ["sound", "game", "language"]
+const SETTINGS_TABS: Array[String] = ["sound", "game", "controls", "language"]
 const WIN_SCENE: String = "res://scenes/win_screen.tscn"
 ## Contact sheet: screens in a grid, each scaled to this width.
 const SHEET_COLUMNS: int = 3

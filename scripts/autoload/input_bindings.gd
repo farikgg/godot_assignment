@@ -6,6 +6,8 @@ extends Node
 ## inputs are released, the bindings are saved (SaveGame.key_bindings) and bindings_changed fires.
 
 signal bindings_changed
+## SaveGame refused the new bindings: they are in force but not saved (also logged).
+signal save_refused
 
 var _model: BindingModel
 
@@ -75,9 +77,12 @@ func _on_saved_bindings_changed(data: Dictionary) -> void:
 
 func _commit() -> void:
 	_apply()
-	if not SaveGame.set_key_bindings(_model.to_dict()):
+	var refused: bool = not SaveGame.set_key_bindings(_model.to_dict())
+	if refused:
 		push_error("InputBindings: SaveGame refused the bindings %s" % _model.to_dict())
 	bindings_changed.emit()
+	if refused:
+		save_refused.emit()
 
 func _apply() -> void:
 	for action in _model.actions():

@@ -18,7 +18,8 @@ const SETTLE_FRAMES: int = 6
 ## does not have while it compiles).
 const TAB_SOUND: int = 0
 const TAB_GAME: int = 1
-const TAB_LANGUAGE: int = 2
+const TAB_CONTROLS: int = 2
+const TAB_LANGUAGE: int = 3
 
 var _failures: int = 0
 var _save: Node
@@ -131,8 +132,8 @@ func _test_open_and_tabs(settings) -> void:
 	_check(settings.visible and settings.current_tab() == TAB_SOUND, "opens on Sound")
 	_check(_visible_pages(settings) == ["SoundPage"], "only the Sound page shows")
 	_check(settings.get_viewport().gui_get_focus_owner() == _tab(settings, "TabSound"), "focus on the first tab")
-	var tabs: Array[String] = ["TabSound", "TabGame", "TabLanguage"]
-	var pages: Array[String] = ["SoundPage", "GamePage", "LanguagePage"]
+	var tabs: Array[String] = ["TabSound", "TabGame", "TabControls", "TabLanguage"]
+	var pages: Array[String] = ["SoundPage", "GamePage", "ControlsPage", "LanguagePage"]
 	for i in tabs.size():
 		_tab(settings, tabs[i]).pressed.emit()
 		var pressed: Array[String] = []
@@ -147,6 +148,34 @@ func _test_open_and_tabs(settings) -> void:
 	settings.open()
 	_check(settings.current_tab() == TAB_SOUND and _visible_pages(settings) == ["SoundPage"],
 		"reopening starts on Sound again")
+	_test_hidden_controls_tab(settings)
+
+# a phone build: the Controls page has no section, its tab disappears and nothing points at it
+func _test_hidden_controls_tab(settings) -> void:
+	print("Controls tab on a phone")
+	var page: Node = settings.find_child("ControlsPage", true, false)
+	var game: Button = _tab(settings, "TabGame")
+	var controls: Button = _tab(settings, "TabControls")
+	var language: Button = _tab(settings, "TabLanguage")
+	_check(settings.is_tab_shown(TAB_CONTROLS) and page.has_content(), "desktop: the Controls tab shows")
+	settings.select_tab(TAB_CONTROLS)
+	settings.close()
+	page.apply_platform(true)
+	settings.open()
+	_check(not controls.visible and not settings.is_tab_shown(TAB_CONTROLS) and not page.has_content(),
+		"mobile: no key section, the tab is hidden")
+	_check(settings.current_tab() == TAB_SOUND and settings.get_viewport().gui_get_focus_owner() == _tab(settings, "TabSound"),
+		"mobile: opens on the first tab with the focus there")
+	_check(_neighbour(game, SIDE_BOTTOM) == language and _neighbour(language, SIDE_TOP) == game,
+		"mobile: focus moves from Game straight to Language")
+	settings.select_tab(TAB_CONTROLS)
+	_check(settings.current_tab() == TAB_SOUND and _visible_pages(settings) == ["SoundPage"],
+		"mobile: selecting the hidden tab falls back to the first tab")
+	page.apply_platform(false)
+	settings.refresh_tabs()
+	_check(controls.visible and _neighbour(game, SIDE_BOTTOM) == controls, "desktop again: the tab is back in the chain")
+	settings.close()
+	settings.open()
 
 func _test_focus_neighbours(settings) -> void:
 	print("focus neighbours")
@@ -160,6 +189,14 @@ func _test_focus_neighbours(settings) -> void:
 	_check(_neighbour(music, SIDE_TOP) == sound and _neighbour(music, SIDE_LEFT) == sound, "first slider -> its tab")
 	_check(_neighbour(sfx, SIDE_BOTTOM) == back and _neighbour(back, SIDE_TOP) == sfx, "last slider <-> Back")
 	_check(_neighbour(language, SIDE_BOTTOM) == back and _neighbour(back, SIDE_LEFT) == sound, "last tab -> Back, Back -> tab")
+	settings.select_tab(TAB_CONTROLS)
+	var first_slot: Control = settings.find_child("Slot0_move_forward", true, false)
+	var restore: Control = settings.find_child("RestoreButton", true, false)
+	var controls: Button = _tab(settings, "TabControls")
+	_check(_neighbour(sound, SIDE_RIGHT) == first_slot and _neighbour(first_slot, SIDE_LEFT) == controls,
+		"Controls page: tabs <-> first slot")
+	_check(_neighbour(restore, SIDE_BOTTOM) == back and _neighbour(back, SIDE_TOP) == restore,
+		"Controls page: Restore <-> Back")
 	settings.select_tab(TAB_LANGUAGE)
 	var row: Node = settings.find_child("LanguageRow", true, false)
 	var en: Control = row.get_child(0)

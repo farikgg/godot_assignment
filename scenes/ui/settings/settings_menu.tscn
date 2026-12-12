@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://scenes/ui/settings/settings_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="3_safe_area"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_panel.tscn" id="4_confirm"]
+[ext_resource type="Script" path="res://scripts/ui/settings/controls_page.gd" id="5_controls"]
 
 [node name="SettingsMenu" type="Control"]
 process_mode = 3
@@ -35,9 +36,9 @@ mouse_filter = 2
 [node name="Panel" type="PanelContainer" parent="SafeArea/Content"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 100.0
+offset_left = 40.0
 offset_top = 90.0
-offset_right = 1820.0
+offset_right = 1880.0
 offset_bottom = 990.0
 
 [node name="Layout" type="VBoxContainer" parent="SafeArea/Content/Panel"]
@@ -77,6 +78,13 @@ layout_mode = 2
 theme_type_variation = &"SettingsTab"
 toggle_mode = true
 text = "SETTINGS_TAB_GAME"
+
+[node name="TabControls" type="Button" parent="SafeArea/Content/Panel/Layout/Body/Sidebar/Tabs"]
+custom_minimum_size = Vector2(340, 120)
+layout_mode = 2
+theme_type_variation = &"SettingsTab"
+toggle_mode = true
+text = "SETTINGS_TAB_CONTROLS"
 
 [node name="TabLanguage" type="Button" parent="SafeArea/Content/Panel/Layout/Body/Sidebar/Tabs"]
 custom_minimum_size = Vector2(340, 120)
@@ -146,6 +154,42 @@ custom_minimum_size = Vector2(480, 120)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "SETTINGS_RESET"
+
+[node name="ControlsPage" type="VBoxContainer" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+script = ExtResource("5_controls")
+
+[node name="KeySection" type="VBoxContainer" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/ControlsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="BindingRows" type="GridContainer" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/ControlsPage/KeySection"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="RestoreButton" type="Button" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/ControlsPage/KeySection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 120)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "CONTROLS_RESTORE_ALL"
+
+[node name="StatusLabel" type="Label" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/ControlsPage/KeySection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.772549, 0.270588, 1)
+autowrap_mode = 3
 
 [node name="LanguagePage" type="VBoxContainer" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages"]
 visible = false

@@ -45,3 +45,27 @@ short (they sit on a button next to two others).
 | CONTROLS_MOUSE_MIDDLE | Тышқан орта | middle mouse button | same |
 | CONTROLS_MOUSE_BACK | Тышқан артқа | mouse "back" side button | same |
 | CONTROLS_MOUSE_FORWARD | Тышқан алға | mouse "forward" side button | same |
+| SETTINGS_TAB_CONTROLS | Басқару | Settings tab "Controls" | should be fine |
+| CONTROLS_ACTION_MOVE_FORWARD | Алға | action name: move forward | short form chosen for the row |
+| CONTROLS_ACTION_MOVE_BACK | Артқа | action name: move back | same word as the Back button; acceptable? |
+| CONTROLS_ACTION_MOVE_LEFT | Солға | action name: move left | |
+| CONTROLS_ACTION_MOVE_RIGHT | Оңға | action name: move right | |
+| CONTROLS_ACTION_JUMP | Секіру | action name: jump | |
+| CONTROLS_ACTION_ATTACK | Соққы | action name: attack (sword strike) | |
+| CONTROLS_ACTION_CAMERA_LEFT | Камераны солға бұру | turn the camera left | |
+| CONTROLS_ACTION_CAMERA_RIGHT | Камераны оңға бұру | turn the camera right | |
+| CONTROLS_RESET_ACTION | Әдепкі | per-row reset button ("back to default") | a verb («Қалпына келтіру») is too long for the button |
+| CONTROLS_RESTORE_ALL | Әдепкі басқаруды қайтару | "Restore default controls" button | |
+| CONTROLS_RESTORE_QUESTION | Әдепкі басқаруды қайтару керек пе? Өзгерткен барлық пернелер бастапқы күйіне оралады. | confirm question | |
+| CONTROLS_PRESS_KEY | Пернені басыңыз… | slot while waiting for a key | |
+| CONTROLS_CAPTURE_HINT | Пернені не тышқан батырмасын басыңыз. Esc — бас тарту, Backspace — тазалау. | status line during the capture | |
+| CONTROLS_MSG_BOUND | «{action}»: {key} | "Jump: K" after binding | |
+| CONTROLS_MSG_SWAPPED | Пернелер алмасты: «{action}» және «{other}» | two actions swapped keys | |
+| CONTROLS_MSG_RESERVED | Бұл перне ойынға бекітілген | key reserved by the game (Esc, P, F-keys) | literal "fixed to the game"; better word? |
+| CONTROLS_MSG_INVALID | Бұл батырманы тағайындауға болмайды | that button can't be assigned | |
+| CONTROLS_MSG_LAST_BINDING | Әр әрекетке кемінде бір перне керек | every action needs at least one key | |
+| CONTROLS_MSG_CLEARED | «{action}»: перне алынды | slot cleared | |
+| CONTROLS_MSG_RESET_ACTION | «{action}»: әдепкі пернелер қайтарылды | row reset | |
+| CONTROLS_MSG_TAKEN_BACK | «{action}»: әдепкі пернелер қайтарылды, мына әрекеттерден алынды: {others} | row reset that took keys back from other actions | |
+| CONTROLS_MSG_RESTORED | Әдепкі басқару қайтарылды | all defaults restored | |
+| CONTROLS_MSG_SAVE_FAILED | Басқару өзгерді, бірақ сақталмады | changed but the save failed | |

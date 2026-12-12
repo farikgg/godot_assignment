@@ -68,3 +68,27 @@ CONTROLS_MOUSE_RIGHT,Right click,ПКМ,Тышқан оң
 CONTROLS_MOUSE_MIDDLE,Middle click,СКМ,Тышқан орта
 CONTROLS_MOUSE_BACK,Mouse back,Мышь назад,Тышқан артқа
 CONTROLS_MOUSE_FORWARD,Mouse forward,Мышь вперёд,Тышқан алға
+SETTINGS_TAB_CONTROLS,Controls,Управление,Басқару
+CONTROLS_ACTION_MOVE_FORWARD,Move forward,Вперёд,Алға
+CONTROLS_ACTION_MOVE_BACK,Move back,Назад,Артқа
+CONTROLS_ACTION_MOVE_LEFT,Move left,Влево,Солға
+CONTROLS_ACTION_MOVE_RIGHT,Move right,Вправо,Оңға
+CONTROLS_ACTION_JUMP,Jump,Прыжок,Секіру
+CONTROLS_ACTION_ATTACK,Attack,Удар,Соққы
+CONTROLS_ACTION_CAMERA_LEFT,Turn camera left,Камера влево,Камераны солға бұру
+CONTROLS_ACTION_CAMERA_RIGHT,Turn camera right,Камера вправо,Камераны оңға бұру
+CONTROLS_RESET_ACTION,Reset,Сброс,Әдепкі
+CONTROLS_RESTORE_ALL,Restore default controls,Вернуть управление по умолчанию,Әдепкі басқаруды қайтару
+CONTROLS_RESTORE_QUESTION,Restore default controls? Every key you changed goes back to its default.,Вернуть управление по умолчанию? Все изменённые клавиши вернутся к исходным.,Әдепкі басқаруды қайтару керек пе? Өзгерткен барлық пернелер бастапқы күйіне оралады.
+CONTROLS_PRESS_KEY,Press a key…,Нажмите клавишу…,Пернені басыңыз…
+CONTROLS_CAPTURE_HINT,"Press a key or mouse button. Esc cancels, Backspace clears the slot.","Нажмите клавишу или кнопку мыши. Esc — отмена, Backspace — очистить.","Пернені не тышқан батырмасын басыңыз. Esc — бас тарту, Backspace — тазалау."
+CONTROLS_MSG_BOUND,{action}: {key},«{action}»: {key},«{action}»: {key}
+CONTROLS_MSG_SWAPPED,Keys swapped: {action} and {other},Клавиши поменялись: «{action}» и «{other}»,Пернелер алмасты: «{action}» және «{other}»
+CONTROLS_MSG_RESERVED,That key is reserved,Эта клавиша зарезервирована,Бұл перне ойынға бекітілген
+CONTROLS_MSG_INVALID,That button can't be used,Эту кнопку нельзя назначить,Бұл батырманы тағайындауға болмайды
+CONTROLS_MSG_LAST_BINDING,Every action needs at least one key,У каждого действия должна быть хотя бы одна клавиша,Әр әрекетке кемінде бір перне керек
+CONTROLS_MSG_CLEARED,{action}: key removed,«{action}»: клавиша убрана,«{action}»: перне алынды
+CONTROLS_MSG_RESET_ACTION,{action}: default keys restored,«{action}»: клавиши по умолчанию,«{action}»: әдепкі пернелер қайтарылды
+CONTROLS_MSG_TAKEN_BACK,"{action}: default keys restored, taken back from {others}","«{action}»: клавиши по умолчанию, забраны у: {others}","«{action}»: әдепкі пернелер қайтарылды, мына әрекеттерден алынды: {others}"
+CONTROLS_MSG_RESTORED,Default controls restored,Управление по умолчанию восстановлено,Әдепкі басқару қайтарылды
+CONTROLS_MSG_SAVE_FAILED,"Controls changed, but could not be saved","Управление изменено, но не сохранено","Басқару өзгерді, бірақ сақталмады"
