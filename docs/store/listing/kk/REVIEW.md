@@ -70,3 +70,19 @@ short (they sit on a button next to two others).
 | CONTROLS_MSG_RESTORED | Әдепкі басқару қайтарылды | all defaults restored | |
 | CONTROLS_MSG_SAVE_FAILED | Басқару өзгерді, бірақ сақталмады | changed but the save failed | |
 | MSG_SWORD_KEYS (changed) | Қылыш табылды. Соққы: {keys} | sword pickup hint; {keys} becomes the attack keys joined with CONTROLS_OR, e.g. «J немесе Тышқан сол» | word order "Strike: J or …" chosen so any key list fits after the colon |
+
+## In-game strings: Touch layout editor (feature/settings, stage 4)
+
+| Key | Kazakh | Meaning intended | Doubt |
+|---|---|---|---|
+| LAYOUT_HINT | Жылжыту үшін батырманы сүйреңіз. Таңдап, өлшемін өзгерту үшін басыңыз. | how the editor works | |
+| LAYOUT_SIZE | Өлшемі | size slider label | |
+| LAYOUT_OPACITY | Мөлдір еместігі | opacity slider label | «Көрінуі» (visibility) may read more naturally |
+| LAYOUT_LEFT_HANDED | Солақайға | left-handed preset toggle | |
+| LAYOUT_RESET_SELECTED | Таңдалғанды қайтару | put the selected button back | |
+| LAYOUT_RESET_ALL | Барлығын қайтару | put every button back | |
+| LAYOUT_DONE | Дайын | save and close | |
+| LAYOUT_NO_OVERLAP | Батырмалар бір-бірін жаппауы керек | buttons can't overlap (refused move / resize) | |
+| LAYOUT_OVERLAPS_HERE | Бұл экранда батырмалар бір-бірін жабады, сондықтан ойын әдепкі орналасуды қолданады | layout overlaps on this screen shape | long; fits in two lines |
+| LAYOUT_DISCARD_QUESTION | Батырмалар орналасуындағы өзгерістерден бас тарту керек пе? | confirm discarding changes | |
+| LAYOUT_SAVE_FAILED | Орналасу сақталмады, қайталап көріңіз | save refused | |
