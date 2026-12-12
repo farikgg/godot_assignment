@@ -103,3 +103,6 @@ LAYOUT_NO_OVERLAP,Buttons can't overlap,Кнопки не могут перек�
 LAYOUT_OVERLAPS_HERE,"Some buttons overlap on this screen, so the game uses the default layout","На этом экране кнопки перекрываются, поэтому в игре будет стандартная раскладка","Бұл экранда батырмалар бір-бірін жабады, сондықтан ойын әдепкі орналасуды қолданады"
 LAYOUT_DISCARD_QUESTION,Discard your changes to the touch layout?,Отменить изменения раскладки кнопок?,Батырмалар орналасуындағы өзгерістерден бас тарту керек пе?
 LAYOUT_SAVE_FAILED,"The layout could not be saved, try again","Раскладку не удалось сохранить, попробуйте ещё раз","Орналасу сақталмады, қайталап көріңіз"
+CONTROLS_SECTION_KEYS,Keyboard and mouse,Клавиатура и мышь,Пернетақта мен тышқан
+CONTROLS_SECTION_TOUCH,Touch layout,Сенсорные кнопки,Сенсорлық батырмалар
+CONTROLS_EDIT_LAYOUT,Edit touch layout,Настроить расположение кнопок,Батырмалар орнын баптау

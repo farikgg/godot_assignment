@@ -150,20 +150,41 @@ func _test_open_and_tabs(settings) -> void:
 		"reopening starts on Sound again")
 	_test_hidden_controls_tab(settings)
 
-# a phone build: the Controls page has no section, its tab disappears and nothing points at it
+# the tab shows when any section does; a phone without touch controls has none: the tab disappears
+# and nothing points at it
 func _test_hidden_controls_tab(settings) -> void:
-	print("Controls tab on a phone")
+	print("Controls tab per platform")
 	var page: Node = settings.find_child("ControlsPage", true, false)
 	var game: Button = _tab(settings, "TabGame")
 	var controls: Button = _tab(settings, "TabControls")
 	var language: Button = _tab(settings, "TabLanguage")
+	var keys: Control = settings.find_child("KeySection", true, false)
+	var touch: Control = settings.find_child("TouchSection", true, false)
 	_check(settings.is_tab_shown(TAB_CONTROLS) and page.has_content(), "desktop: the Controls tab shows")
+	var rules: Array[Array] = [
+		# mobile, touch controls shown -> key section, touch section, tab
+		[false, true, true, true, true],
+		[false, false, true, false, true],
+		[true, true, false, true, true],
+		[true, false, false, false, false],
+	]
+	for rule: Array in rules:
+		page.apply_platform(rule[0], rule[1])
+		settings.refresh_tabs()
+		_check(keys.visible == rule[2] and touch.visible == rule[3] and settings.is_tab_shown(TAB_CONTROLS) == rule[4],
+			"mobile %s, touch controls %s: keys %s, touch %s, tab %s" % rule)
+	page.apply_platform(true, true)
+	settings.refresh_tabs()
 	settings.select_tab(TAB_CONTROLS)
+	var edit: Control = settings.find_child("EditLayoutButton", true, false)
+	_check(_neighbour(_tab(settings, "TabSound"), SIDE_RIGHT) == edit and _neighbour(edit, SIDE_LEFT) == controls
+		and _neighbour(edit, SIDE_BOTTOM) == settings.find_child("ButtonBack", true, false),
+		"mobile with touch: the page is just Edit touch layout, joined to tab and Back")
 	settings.close()
-	page.apply_platform(true)
+	page.apply_platform(true, false)
 	settings.open()
 	_check(not controls.visible and not settings.is_tab_shown(TAB_CONTROLS) and not page.has_content(),
-		"mobile: no key section, the tab is hidden")
+		"mobile without touch controls: the tab is hidden")
 	_check(settings.current_tab() == TAB_SOUND and settings.get_viewport().gui_get_focus_owner() == _tab(settings, "TabSound"),
 		"mobile: opens on the first tab with the focus there")
 	_check(_neighbour(game, SIDE_BOTTOM) == language and _neighbour(language, SIDE_TOP) == game,
@@ -171,7 +192,7 @@ func _test_hidden_controls_tab(settings) -> void:
 	settings.select_tab(TAB_CONTROLS)
 	_check(settings.current_tab() == TAB_SOUND and _visible_pages(settings) == ["SoundPage"],
 		"mobile: selecting the hidden tab falls back to the first tab")
-	page.apply_platform(false)
+	page.apply_platform(false, true)
 	settings.refresh_tabs()
 	_check(controls.visible and _neighbour(game, SIDE_BOTTOM) == controls, "desktop again: the tab is back in the chain")
 	settings.close()
@@ -195,8 +216,10 @@ func _test_focus_neighbours(settings) -> void:
 	var controls: Button = _tab(settings, "TabControls")
 	_check(_neighbour(sound, SIDE_RIGHT) == first_slot and _neighbour(first_slot, SIDE_LEFT) == controls,
 		"Controls page: tabs <-> first slot")
-	_check(_neighbour(restore, SIDE_BOTTOM) == back and _neighbour(back, SIDE_TOP) == restore,
-		"Controls page: Restore <-> Back")
+	var edit: Control = settings.find_child("EditLayoutButton", true, false)
+	_check(_neighbour(restore, SIDE_BOTTOM) == edit and _neighbour(edit, SIDE_TOP) == restore
+		and _neighbour(edit, SIDE_BOTTOM) == back and _neighbour(back, SIDE_TOP) == edit,
+		"Controls page (desktop with touch controls): Restore <-> Edit touch layout <-> Back")
 	settings.select_tab(TAB_LANGUAGE)
 	var row: Node = settings.find_child("LanguageRow", true, false)
 	var en: Control = row.get_child(0)

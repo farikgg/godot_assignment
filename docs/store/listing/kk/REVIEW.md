@@ -86,3 +86,6 @@ short (they sit on a button next to two others).
 | LAYOUT_OVERLAPS_HERE | Бұл экранда батырмалар бір-бірін жабады, сондықтан ойын әдепкі орналасуды қолданады | layout overlaps on this screen shape | long; fits in two lines |
 | LAYOUT_DISCARD_QUESTION | Батырмалар орналасуындағы өзгерістерден бас тарту керек пе? | confirm discarding changes | |
 | LAYOUT_SAVE_FAILED | Орналасу сақталмады, қайталап көріңіз | save refused | |
+| CONTROLS_SECTION_KEYS | Пернетақта мен тышқан | Controls page section title: keyboard and mouse | |
+| CONTROLS_SECTION_TOUCH | Сенсорлық батырмалар | Controls page section title: on-screen touch buttons | |
+| CONTROLS_EDIT_LAYOUT | Батырмалар орнын баптау | button that opens the touch layout editor | |

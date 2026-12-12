@@ -80,6 +80,7 @@ func _run() -> void:
 	await _test_held_key()
 	await _test_language()
 	_test_mobile()
+	await _test_layout_editor()
 	await _test_closing_cancels()
 	_settings.queue_free()
 	_spy.queue_free()
@@ -407,10 +408,42 @@ func _test_language() -> void:
 func _test_mobile() -> void:
 	print("phones")
 	var section: Control = _page.find_child("KeySection", true, false)
-	_page.apply_platform(true)
-	_check(not section.visible and not _page.has_content(), "mobile: no key section, the page has no content")
-	_page.apply_platform(false)
-	_check(section.visible and _page.has_content(), "desktop: key section shown")
+	var touch: Control = _page.find_child("TouchSection", true, false)
+	_page.apply_platform(true, true)
+	_check(not section.visible and touch.visible and _page.has_content(), "mobile: only the touch section")
+	_page.apply_platform(true, false)
+	_check(not section.visible and not touch.visible and not _page.has_content(), "mobile without touch controls: no content")
+	_page.apply_platform(false, true)
+	_check(section.visible and touch.visible and _page.has_content(), "desktop with touch controls: both sections")
+
+func _test_layout_editor() -> void:
+	print("Edit touch layout")
+	_settings.select_tab(TAB_CONTROLS)
+	var edit: Button = _page.edit_layout_button()
+	var editor: Control = _settings.find_child("LayoutEditor", true, false)
+	var panel: Control = _settings.get_node("SafeArea")
+	await _begin(&"jump", 1)
+	edit.pressed.emit()
+	_check(editor.visible and not panel.visible and not _page.is_capturing(),
+		"opens the editor over the screen (panel hidden, capture ended)")
+	root.push_input(_key_event(KEY_ESCAPE))
+	_check(not editor.visible and _settings.visible and panel.visible and _focus() == edit,
+		"Esc (no changes) closes the editor only; focus back on Edit touch layout")
+	edit.pressed.emit()
+	await process_frame
+	await process_frame
+	var layout: TouchLayoutModel = editor.working_layout()
+	layout.move(&"pause", Vector2(400.0, 200.0), editor.find_child("Area", true, false).size)
+	root.push_input(_key_event(KEY_ESCAPE))
+	var confirm: Control = _settings.find_child("ConfirmPanel", true, false)
+	_check(editor.visible and confirm.visible, "with changes: Esc asks through the settings confirm")
+	root.push_input(_key_event(KEY_ESCAPE))
+	_check(editor.visible and not confirm.visible, "Esc on the question answers No: still editing")
+	_settings.close()
+	_check(not editor.visible and not _settings.visible, "closing the settings closes the editor")
+	_settings.open()
+	_settings.select_tab(TAB_CONTROLS)
+	_check(_settings.get_node("SafeArea").visible, "reopened with its panel")
 
 func _test_closing_cancels() -> void:
 	print("closing during a capture")
@@ -463,6 +496,11 @@ func _test_pause_menu() -> void:
 	_check(not page.is_capturing() and settings.visible and pause.visible and paused,
 		"Esc ends the capture only: settings open, game paused")
 	await process_frame
+	var editor: Control = settings.find_child("LayoutEditor", true, false)
+	page.edit_layout_button().pressed.emit()
+	_check(editor.visible and paused and pause.visible, "Edit touch layout opens over the paused level")
+	editor.find_child("DoneButton", true, false).pressed.emit()
+	_check(not editor.visible and settings.visible and paused, "Done: back to the settings, still paused")
 	root.push_input(_key_event(KEY_ESCAPE))
 	_check(not settings.visible and pause.visible and paused, "the next Esc closes the settings, the pause menu stays")
 	pause.set_paused(false)

@@ -8,7 +8,9 @@ extends Control
 ## level). Scene texts are translation keys; only text built here goes through tr().
 ## A tab whose page has nothing for this platform (Controls on a phone) is hidden; select_tab and
 ## open() then skip it. The one ConfirmPanel serves every question (Reset progress, Restore default
-## controls): ask() remembers what Yes does and where the focus goes back.
+## controls, discarding layout edits): ask() remembers what Yes does and where the focus goes back.
+## The Controls page's Edit touch layout opens the LayoutEditor over the whole screen; the panel is
+## hidden meanwhile (nothing behind the editor can take the focus), and comes back on its close.
 
 signal closed
 
@@ -38,6 +40,8 @@ enum Context { MAIN_MENU, PAUSE }
 @onready var _back_button: Button = %ButtonBack
 @onready var _privacy_button: Button = %PrivacyButton
 @onready var _confirm: ConfirmPanel = $ConfirmPanel
+@onready var _layout_editor: LayoutEditor = %LayoutEditor
+@onready var _safe_area: Control = $SafeArea
 @onready var _controls_page: ControlsPage = %ControlsPage
 @onready var _pages: Array[Control] = [
 	%Pages.get_node("SoundPage"), %Pages.get_node("GamePage"), _controls_page, %Pages.get_node("LanguagePage"),
@@ -65,6 +69,9 @@ func _ready() -> void:
 	_confirm.confirmed.connect(_on_confirm_answered.bind(true))
 	_confirm.cancelled.connect(_on_confirm_answered.bind(false))
 	_controls_page.confirm_requested.connect(ask)
+	_controls_page.layout_editor_requested.connect(open_layout_editor)
+	_layout_editor.confirm_requested.connect(ask)
+	_layout_editor.closed.connect(_on_layout_editor_closed)
 	_back_button.pressed.connect(close)
 	# the UMP privacy options entry exists only where the consent rules require it
 	_privacy_button.pressed.connect(AdService.show_privacy_options)
@@ -96,6 +103,7 @@ func close() -> void:
 		return
 	if _confirm.visible:
 		_confirm.visible = false
+	_layout_editor.close()
 	visible = false
 	closed.emit()
 
@@ -113,6 +121,11 @@ func refresh_tabs() -> void:
 		select_tab(_first_tab())
 	else:
 		_wire_focus()
+
+## Opens the touch layout editor over the screen (Edit touch layout on the Controls page).
+func open_layout_editor() -> void:
+	_safe_area.visible = false
+	_layout_editor.open()
 
 func is_tab_shown(tab: int) -> bool:
 	return tab >= 0 and tab < _tabs.size() and _tabs[tab].visible
@@ -258,6 +271,12 @@ func _on_reset_pressed() -> void:
 func _reset_progress() -> void:
 	SaveGame.reset()
 	_show_settings_values()
+
+func _on_layout_editor_closed(_saved: bool) -> void:
+	_safe_area.visible = true
+	var button: Button = _controls_page.edit_layout_button()
+	if visible and button.is_visible_in_tree():
+		button.grab_focus()
 
 func _on_confirm_answered(yes: bool) -> void:
 	var on_yes: Callable = _confirm_yes

@@ -1,8 +1,9 @@
 class_name ControlsPage
 extends VBoxContainer
 ## The Controls page of SettingsMenu, built as sections: KeySection (keyboard / mouse rebinding,
-## hidden on phones) now, a touch-layout section later. has_content() tells the menu whether the
-## tab is worth showing on this platform.
+## hidden on phones) and TouchSection (opens the touch layout editor; shown where the touch
+## controls are, TouchSupport.controls_visible()). has_content() tells the menu whether the tab is
+## worth showing on this platform: true when any section is shown.
 ## KeySection: one row per rebindable action (name, primary, secondary, reset), Restore default
 ## controls (asks first) and a status line. Clicking a slot starts a capture that takes every input
 ## event until it ends:
@@ -15,6 +16,8 @@ extends VBoxContainer
 ## Every change goes through InputBindings (applies, releases held input, saves via SaveGame).
 
 signal confirm_requested(question: StringName, on_yes: Callable, focus_back: Control)
+## Edit touch layout was pressed (SettingsMenu opens its LayoutEditor).
+signal layout_editor_requested
 
 const ACTION_NAMES: Dictionary[StringName, StringName] = {
 	&"move_forward": &"CONTROLS_ACTION_MOVE_FORWARD",
@@ -57,6 +60,8 @@ const SLOT_COUNT: int = 2
 @onready var _rows: GridContainer = %BindingRows
 @onready var _restore_button: Button = %RestoreButton
 @onready var _status: Label = %StatusLabel
+@onready var _touch_section: VBoxContainer = %TouchSection
+@onready var _edit_layout_button: Button = %EditLayoutButton
 
 var _bindings: Node
 var _actions: Array[StringName] = []
@@ -75,26 +80,32 @@ func _ready() -> void:
 	_bindings = get_node("/root/InputBindings")
 	_build_rows()
 	_restore_button.pressed.connect(_on_restore_pressed)
+	_edit_layout_button.pressed.connect(_on_edit_layout_pressed)
 	_bindings.bindings_changed.connect(refresh)
 	_bindings.save_refused.connect(_on_save_refused)
 	SaveGame.key_bindings_changed.connect(_on_saved_bindings_changed)
 	visibility_changed.connect(_on_visibility_changed)
-	apply_platform(OS.has_feature("mobile"))
+	apply_platform(OS.has_feature("mobile"), TouchSupport.controls_visible())
 	refresh()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		refresh()
 
-## Phones have no keyboard: the key section is hidden there. Tests pass `mobile` directly.
-func apply_platform(mobile: bool) -> void:
+## Phones have no keyboard: the key section is hidden there; the touch section shows where the touch
+## controls are shown. Tests pass both directly.
+func apply_platform(mobile: bool, touch_controls_shown: bool) -> void:
 	_key_section.visible = not mobile
+	_touch_section.visible = touch_controls_shown
 	if mobile:
 		cancel_capture()
 
 ## False when no section has anything for this platform (the menu then hides the tab).
 func has_content() -> bool:
-	return _key_section.visible
+	return _key_section.visible or _touch_section.visible
+
+func edit_layout_button() -> Button:
+	return _edit_layout_button
 
 func is_capturing() -> bool:
 	return _capturing
@@ -132,24 +143,31 @@ func cancel_capture() -> void:
 	_end_capture()
 	_set_status(&"", {})
 
-## First and last focus targets of the page, after pointing the rows at `tab` and `back`.
+## First and last focus targets of the page, after pointing the rows at `tab` and `back`. Rows of the
+## hidden sections are left out: the key grid, Restore, then Edit touch layout.
 func wire_focus(tab: Control, back: Control) -> Array[Control]:
 	var grid: Array[Array] = []
-	for action in _actions:
-		var row: Array[Control] = [_slot_buttons[action][0], _slot_buttons[action][1], _reset_buttons[action]]
-		grid.append(row)
+	if _key_section.visible:
+		for action in _actions:
+			var row: Array[Control] = [_slot_buttons[action][0], _slot_buttons[action][1], _reset_buttons[action]]
+			grid.append(row)
+		grid.append([_restore_button] as Array[Control])
+	if _touch_section.visible:
+		grid.append([_edit_layout_button] as Array[Control])
+	if grid.is_empty():
+		push_error("ControlsPage: focus asked for a page without sections")
+		return [tab, tab]
+	# rows differ in width: up / down go to the same column or the row's last item
 	for r in grid.size():
 		for c in grid[r].size():
 			var item: Control = grid[r][c]
-			item.focus_neighbor_top = item.get_path_to(tab if r == 0 else grid[r - 1][c])
-			item.focus_neighbor_bottom = item.get_path_to(_restore_button if r == grid.size() - 1 else grid[r + 1][c])
+			var above: Control = tab if r == 0 else grid[r - 1][mini(c, grid[r - 1].size() - 1)]
+			var below: Control = back if r == grid.size() - 1 else grid[r + 1][mini(c, grid[r + 1].size() - 1)]
+			item.focus_neighbor_top = item.get_path_to(above)
+			item.focus_neighbor_bottom = item.get_path_to(below)
 			item.focus_neighbor_left = item.get_path_to(tab if c == 0 else grid[r][c - 1])
 			item.focus_neighbor_right = item.get_path_to(grid[r][c + 1]) if c < grid[r].size() - 1 else NodePath()
-	_restore_button.focus_neighbor_top = _restore_button.get_path_to(grid[-1][0] if not grid.is_empty() else tab)
-	_restore_button.focus_neighbor_left = _restore_button.get_path_to(tab)
-	_restore_button.focus_neighbor_bottom = _restore_button.get_path_to(back)
-	var first: Control = grid[0][0] if not grid.is_empty() else _restore_button
-	return [first, _restore_button]
+	return [grid[0][0], grid[-1][0]]
 
 # the capture is modal: every event is swallowed here, before the GUI, the settings screen's
 # ui_cancel and the pause menu's pause action can see it
@@ -241,6 +259,10 @@ func _on_reset_pressed(action: StringName) -> void:
 	else:
 		_set_status(MSG_TAKEN_BACK, {"action": action, "others": losers})
 	_reset_buttons[action].grab_focus()
+
+func _on_edit_layout_pressed() -> void:
+	cancel_capture()
+	layout_editor_requested.emit()
 
 func _on_restore_pressed() -> void:
 	cancel_capture()
