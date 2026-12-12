@@ -37,6 +37,10 @@ func _ready() -> void:
 	resized.connect(func() -> void: pivot_offset = size * 0.5)
 
 func _input(event: InputEvent) -> void:
+	# paused (pause menu, settings, layout editor): touches and clicks belong to the menus; whatever
+	# was held was let go when the pause began (release())
+	if get_tree().paused:
+		return
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event
 		# событие от пальца, который УЖЕ держит кнопку
@@ -70,6 +74,10 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+## Lets go if held (the action is released); nothing happens when free.
+func release() -> void:
+	_release()
 
 func is_pressed() -> bool:
 	return _pointer != NO_POINTER

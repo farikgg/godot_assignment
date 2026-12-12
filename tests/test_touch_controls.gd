@@ -7,6 +7,8 @@ extends SceneTree
 ##   and travel), opacity on the whole layer, at 16:9, 19.5:9 and 4:3, and after a SaveGame reload;
 ## - SaveGame.touch_layout_changed and a safe-area change re-lay it out; an overlapping layout is
 ##   drawn as the default one;
+## - paused tree: touches and clicks are ignored (and left to the menus), whatever is held when the
+##   pause begins is released (actions and stick axes);
 ## - the visibility rule (TouchSupport) the layer and the Controls page share.
 
 const TOUCH_SCENE: String = "res://scenes/ui/touch_controls.tscn"
@@ -40,6 +42,7 @@ func _run() -> void:
 	_save.load_game()
 	_test_visibility_rule()
 	var controls: Node = await _spawn()
+	await _test_paused(controls)
 	_test_default(controls)
 	var layout: TouchLayoutModel = _custom_layout()
 	_check(_save.set_touch_layout(layout.to_dict()), "SaveGame takes the custom layout")
@@ -97,6 +100,78 @@ func _custom_layout() -> TouchLayoutModel:
 	layout.set_scale(TouchLayoutModel.STICK, 0.8, hd)
 	layout.set_opacity(0.5)
 	return layout
+
+func _touch(index: int, at: Vector2, pressed: bool = true) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = at
+	event.pressed = pressed
+	root.push_input(event, true)
+
+func _drag(index: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = at
+	root.push_input(event, true)
+
+func _centre(controls: Node, id: StringName) -> Vector2:
+	return _node(controls, id).get_global_rect().get_center()
+
+func _held() -> bool:
+	Input.flush_buffered_events()
+	return Input.is_action_pressed(&"attack") or Input.is_action_pressed(&"move_right") \
+		or Input.is_action_pressed(&"jump")
+
+func _test_paused(controls: Node) -> void:
+	print("paused tree")
+	controls.call("apply_layout", SIZES["16:9"])
+	await process_frame
+	var stick: Node = _node(controls, TouchLayoutModel.STICK)
+	var attack: Node = _node(controls, TouchLayoutModel.ATTACK)
+	_touch(0, _centre(controls, TouchLayoutModel.STICK))
+	_drag(0, _centre(controls, TouchLayoutModel.STICK) + Vector2(200.0, 0.0))
+	_touch(1, _centre(controls, TouchLayoutModel.ATTACK))
+	Input.flush_buffered_events()
+	_check(Input.is_action_pressed(&"attack") and Input.is_action_pressed(&"move_right") and stick.call("value").x > 0.9,
+		"before: attack held, stick pushed right")
+	paused = true
+	await process_frame
+	await process_frame
+	_check(not _held() and stick.call("value") == Vector2.ZERO and not attack.call("is_pressed"),
+		"the pause releases the held button and the stick")
+	_touch(2, _centre(controls, TouchLayoutModel.JUMP))
+	_touch(1, _centre(controls, TouchLayoutModel.ATTACK), false)
+	_touch(0, _centre(controls, TouchLayoutModel.STICK), false)
+	_touch(3, _centre(controls, TouchLayoutModel.STICK))
+	_drag(3, _centre(controls, TouchLayoutModel.STICK) + Vector2(200.0, 0.0))
+	_check(not _held() and stick.call("value") == Vector2.ZERO, "touches during the pause press nothing")
+	# a menu button under a control must get the click (the emulated-mouse guard steps aside)
+	var menu_button := Button.new()
+	menu_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	menu_button.position = _node(controls, TouchLayoutModel.ATTACK).get_global_rect().position
+	menu_button.size = _node(controls, TouchLayoutModel.ATTACK).size
+	root.add_child(menu_button)
+	var clicks: Array[int] = [0]
+	menu_button.pressed.connect(func() -> void: clicks[0] += 1)
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = _centre(controls, TouchLayoutModel.ATTACK)
+		click.global_position = click.position
+		click.pressed = pressed
+		root.push_input(click, true)
+	_check(clicks[0] == 1, "a click on a menu button over a control reaches the button while paused")
+	menu_button.queue_free()
+	_touch(2, _centre(controls, TouchLayoutModel.JUMP), false)
+	_touch(3, _centre(controls, TouchLayoutModel.STICK), false)
+	paused = false
+	await process_frame
+	_touch(4, _centre(controls, TouchLayoutModel.ATTACK))
+	Input.flush_buffered_events()
+	_check(Input.is_action_pressed(&"attack"), "resumed: touches work again")
+	_touch(4, _centre(controls, TouchLayoutModel.ATTACK), false)
+	Input.flush_buffered_events()
+	_check(not _held(), "and release normally")
 
 func _test_visibility_rule() -> void:
 	print("visibility rule")

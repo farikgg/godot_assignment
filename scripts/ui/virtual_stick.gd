@@ -36,6 +36,10 @@ func set_layout_scale(layout_scale: float) -> void:
 	_center_knob()
 
 func _input(event: InputEvent) -> void:
+	# paused (pause menu, settings, layout editor): touches and clicks belong to the menus; whatever
+	# was held was let go when the pause began (release())
+	if get_tree().paused:
+		return
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event
 		# палец коснулся стика, а стик свободен → захватить
@@ -78,6 +82,11 @@ func _input(event: InputEvent) -> void:
 
 static func is_primary_click(event: InputEvent) -> bool:
 	return event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+
+## Lets go if held (centres the knob, sends a zero axis); nothing happens when free.
+func release() -> void:
+	if _pointer != NO_POINTER:
+		_release()
 
 func value() -> Vector2:
 	return _value

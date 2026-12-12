@@ -4,6 +4,8 @@ extends CanvasLayer
 ## is the classic one (corner anchors + margins, see TouchLayoutModel). Re-laid out whenever the safe
 ## area changes size (rotation, DevicePreview, window) or the saved layout changes. A layout that
 ## overlaps on this screen shape is drawn as the default one (TouchLayoutModel.layout()).
+## While the tree is paused the stick and buttons ignore touches, and whatever is held when the
+## pause begins is let go (its action / axis released), so nothing stays pressed behind a menu.
 
 ## Show on desktop too (needed for the A7 video); on touch devices they are always shown.
 @export var show_on_desktop: bool = TouchSupport.SHOW_ON_DESKTOP
@@ -21,6 +23,7 @@ extends CanvasLayer
 var _model := TouchLayoutModel.new()
 ## Safe size the overlap warning was last logged for (a resize storm logs once).
 var _warned_size: Vector2 = Vector2.ZERO
+var _was_paused: bool = false
 
 func _ready() -> void:
 	# a finger lifted during the pause must still release the stick / button
@@ -29,7 +32,20 @@ func _ready() -> void:
 	_read_saved_layout(SaveGame.touch_layout)
 	SaveGame.touch_layout_changed.connect(_on_saved_layout_changed)
 	_root.resized.connect(apply_layout)
+	_was_paused = get_tree().paused
 	apply_layout()
+
+# no signal tells when the tree pauses: watch it (this node keeps processing while paused)
+func _process(_delta: float) -> void:
+	var paused: bool = get_tree().paused
+	if paused and not _was_paused:
+		release_all()
+	_was_paused = paused
+
+## Lets go of every held stick / button.
+func release_all() -> void:
+	for control: Control in _controls.values():
+		control.call(&"release")
 
 ## The layout drawn now (for tests and the editor's comparison).
 func model() -> TouchLayoutModel:
