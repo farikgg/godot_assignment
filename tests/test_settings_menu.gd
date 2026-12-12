@@ -20,6 +20,8 @@ const TAB_SOUND: int = 0
 const TAB_GAME: int = 1
 const TAB_CONTROLS: int = 2
 const TAB_LANGUAGE: int = 3
+## A made-up banner height (physical pixels) left over from a screen that shows one.
+const BANNER_TEST_PX: int = 150
 
 var _failures: int = 0
 var _save: Node
@@ -310,6 +312,28 @@ func _test_paused(settings, spy: PauseSpy) -> void:
 	paused = false
 	_save.set_music_volume(1.0)
 
+## The layout editor must edit the area the touch controls get in a level: no banner while it is
+## open, nothing reserved for one, its area the full safe area (in a level: the touch controls'
+## own area, compared directly).
+func _check_editor_area(settings: Control, service: Node, screen: AdPolicy.Screen, touch_root: Control) -> void:
+	settings.call("select_tab", TAB_CONTROLS)
+	settings.find_child("EditLayoutButton", true, false).pressed.emit()
+	await _settle()
+	var editor: Control = settings.find_child("LayoutEditor", true, false)
+	var area: Control = editor.find_child("Area", true, false)
+	var safe: SafeArea = editor.get_node("SafeArea") as SafeArea
+	var full: Vector2 = root.get_visible_rect().size - Vector2(safe.insets.x + safe.insets.z, safe.insets.y + safe.insets.w)
+	_check(editor.visible and service.call("current_screen") == screen and not service.call("is_banner_wanted")
+		and SafeArea.banner_reserve_px == 0, "editor open (%s): no banner, nothing reserved for one" % AdPolicy.Screen.keys()[screen])
+	_check(area.size.is_equal_approx(full), "editor area %s is the whole safe area" % area.size)
+	if touch_root != null:
+		_check(area.size.is_equal_approx(touch_root.size), "editor area equals the in-game touch controls area %s" % touch_root.size)
+	editor.call("close", false)
+	await process_frame
+	_check(root.gui_get_focus_owner() == settings.find_child("EditLayoutButton", true, false), "closed: focus on Edit touch layout")
+	settings.call("select_tab", TAB_SOUND)
+	settings.find_child("TabSound", true, false).grab_focus()
+
 func _test_main_menu() -> void:
 	print("main menu")
 	var service: Node = root.get_node("AdService")
@@ -324,10 +348,14 @@ func _test_main_menu() -> void:
 	_check(menu.get_node_or_null("ConfirmPanel") == null and settings.get_node_or_null("ConfirmPanel") != null,
 		"the reset question lives in the settings scene")
 	var main_panel: Control = menu.get_node("SafeArea/Content/MainPanel")
+	# as if the main menu's banner were up: its height is reserved at the bottom of every SafeArea
+	SafeArea.set_banner_reserve(BANNER_TEST_PX, self)
 	(menu.find_child("ButtonSetting", true, false) as Button).pressed.emit()
 	_check(settings.visible and not main_panel.visible, "Settings opens the screen, the main panel hides")
 	_check(service.call("current_screen") == AdPolicy.Screen.SETTINGS and not service.call("is_banner_wanted"),
 		"SETTINGS screen: no banner")
+	_check(SafeArea.banner_reserve_px == 0, "SETTINGS: the banner's reserved height is released")
+	await _check_editor_area(settings, service, AdPolicy.Screen.SETTINGS, null)
 	_check(_visible_pages(settings) == ["SoundPage"], "opens on the Sound page")
 	_check(settings.call("current_context") == 0 and settings.find_child("ButtonReset", true, false).visible,
 		"main menu context: Reset progress offered")
@@ -359,9 +387,12 @@ func _test_pause_menu() -> void:
 	_check(settings_button.text == "MENU_SETTINGS", "the button reuses MENU_SETTINGS")
 	var panel: Control = pause.get_node("SafeArea/Content/Panel")
 	_check(hit_stop.call("request", 0.1), "a hit stop is running in the level")
+	SafeArea.set_banner_reserve(BANNER_TEST_PX, self)
 	pause.call("set_paused", true)
 	settings_button.pressed.emit()
 	_check(paused and settings.visible and not panel.visible, "Settings opens over the paused level, pause panel hidden")
+	var touch_root: Control = current_scene.find_child("TouchControls", true, false).get_node("SafeArea/Root")
+	await _check_editor_area(settings, service, AdPolicy.Screen.PAUSE, touch_root)
 	_check(service.call("current_screen") == AdPolicy.Screen.PAUSE and not service.call("is_banner_wanted"),
 		"AdService stays on PAUSE: no banner")
 	_check(not hit_stop.call("is_active") and Engine.time_scale == 1.0, "no hit stop under the pause")
