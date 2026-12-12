@@ -40,7 +40,7 @@ func set_paused(value: bool) -> void:
 
 func _open_settings() -> void:
 	_panel.visible = false
-	_settings.call("open")
+	_settings.call("open", SettingsMenu.Context.PAUSE)
 
 func _on_settings_closed() -> void:
 	_panel.visible = true

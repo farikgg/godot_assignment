@@ -269,6 +269,8 @@ func _test_main_menu() -> void:
 	_check(service.call("current_screen") == AdPolicy.Screen.SETTINGS and not service.call("is_banner_wanted"),
 		"SETTINGS screen: no banner")
 	_check(_visible_pages(settings) == ["SoundPage"], "opens on the Sound page")
+	_check(settings.call("current_context") == 0 and settings.find_child("ButtonReset", true, false).visible,
+		"main menu context: Reset progress offered")
 	settings.find_child("ButtonBack", true, false).pressed.emit()
 	_check(not settings.visible and main_panel.visible and service.call("current_screen") == AdPolicy.Screen.MAIN_MENU,
 		"Back returns to the main menu (MAIN_MENU)")
@@ -304,6 +306,14 @@ func _test_pause_menu() -> void:
 		"AdService stays on PAUSE: no banner")
 	_check(not hit_stop.call("is_active") and Engine.time_scale == 1.0, "no hit stop under the pause")
 	_check(root.gui_get_focus_owner() == settings.find_child("TabSound", true, false), "focus on the first tab")
+	var reset: Control = settings.find_child("ButtonReset", true, false)
+	_check(settings.call("current_context") == 1 and not reset.visible, "pause context: Reset progress hidden")
+	settings.call("select_tab", TAB_GAME)
+	var toggle: Control = settings.find_child("EffectsToggle", true, false)
+	var back: Control = settings.find_child("ButtonBack", true, false)
+	_check(toggle.get_node_or_null(toggle.get_focus_neighbor(SIDE_BOTTOM)) == back
+		and back.get_node_or_null(back.get_focus_neighbor(SIDE_TOP)) == toggle, "Game page focus skips the hidden Reset")
+	settings.call("select_tab", TAB_SOUND)
 	root.push_input(_key(KEY_P))
 	await process_frame
 	_check(paused and pause.visible and settings.visible, "P neither closes the pause menu nor unpauses")

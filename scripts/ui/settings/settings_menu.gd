@@ -20,6 +20,8 @@ const DESIGN_SIZE: Vector2 = Vector2(1720.0, 900.0)
 const EDGE_GAP: float = 24.0
 
 enum Tab { SOUND, GAME, LANGUAGE }
+## Who opened the screen: Reset progress is offered only from the main menu, never in a level.
+enum Context { MAIN_MENU, PAUSE }
 
 @onready var _content: Control = %Content
 @onready var _panel: PanelContainer = %Panel
@@ -40,6 +42,7 @@ enum Tab { SOUND, GAME, LANGUAGE }
 var _tabs: Array[Button] = []
 var _language_buttons: Dictionary[String, Button] = {}
 var _current: int = Tab.SOUND
+var _context: int = Context.MAIN_MENU
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -68,8 +71,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_show_effects_state(SaveGame.effects_enabled)
 
-## Shows the screen on the first tab, the focus on that tab.
-func open() -> void:
+## Shows the screen on the first tab, the focus on that tab; `context` decides what is offered.
+func open(context: int = Context.MAIN_MENU) -> void:
+	_context = context
+	_reset_button.visible = context == Context.MAIN_MENU
 	_show_settings_values()
 	select_tab(Tab.SOUND)
 	visible = true
@@ -86,6 +91,9 @@ func close() -> void:
 
 func current_tab() -> int:
 	return _current
+
+func current_context() -> int:
+	return _context
 
 ## Shows exactly the page of `tab` and points the focus neighbours at it.
 func select_tab(tab: int) -> void:
@@ -158,7 +166,10 @@ func _page_items(tab: int) -> Array[Control]:
 		Tab.SOUND:
 			return [_music_slider, _sfx_slider]
 		Tab.GAME:
-			return [_effects_toggle, _reset_button]
+			var game: Array[Control] = [_effects_toggle]
+			if _reset_button.visible:
+				game.append(_reset_button)
+			return game
 		_:
 			var items: Array[Control] = []
 			for child in _language_row.get_children():
