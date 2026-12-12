@@ -39,7 +39,7 @@ MSG_LEVEL_DONE,Level complete!,Уровень пройден!,Деңгей өт�
 MSG_GATE_OPEN,The gate is up. The way is clear,Решётка поднялась. Путь свободен,Қақпа көтерілді. Жол ашық
 MSG_GATE_CLOSED,The gate is down. Find the key,Решётка опущена. Найди ключ,Қақпа жабық. Кілтті тап
 MSG_GAME_OVER,The darkness swallowed you…,Тьма поглотила тебя…,Қараңғылық сені жұтып қойды…
-MSG_SWORD_KEYS,"Sword found. J, X or left click to strike","Меч найден. J, X или ЛКМ — удар","Қылыш табылды. Соққы: J, X немесе тышқанның сол жақ батырмасы"
+MSG_SWORD_KEYS,Sword found. {keys} to strike,Меч найден. Удар: {keys},Қылыш табылды. Соққы: {keys}
 MSG_SWORD_TOUCH,Sword found. Tap Attack to strike,"Меч найден. Жми «Удар», чтобы ударить",Қылыш табылды. Соғу үшін «Соққы» батырмасын бас
 MSG_BOSS_AWAKE,The Dungeon Guardian has awoken,Страж подземелья пробудился,Зындан сақшысы оянды
 MSG_BOSS_ENRAGED,The Guardian is enraged!,Страж в ярости!,Сақшы қаһарланды!

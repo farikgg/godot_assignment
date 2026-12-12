@@ -69,3 +69,4 @@ short (they sit on a button next to two others).
 | CONTROLS_MSG_TAKEN_BACK | «{action}»: әдепкі пернелер қайтарылды, мына әрекеттерден алынды: {others} | row reset that took keys back from other actions | |
 | CONTROLS_MSG_RESTORED | Әдепкі басқару қайтарылды | all defaults restored | |
 | CONTROLS_MSG_SAVE_FAILED | Басқару өзгерді, бірақ сақталмады | changed but the save failed | |
+| MSG_SWORD_KEYS (changed) | Қылыш табылды. Соққы: {keys} | sword pickup hint; {keys} becomes the attack keys joined with CONTROLS_OR, e.g. «J немесе Тышқан сол» | word order "Strike: J or …" chosen so any key list fits after the colon |

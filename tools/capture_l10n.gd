@@ -115,7 +115,7 @@ func _capture_all(tag: String) -> void:
 	hud.call("set_coins", 12, 20)
 	hud.call("set_key", true)
 	hud.call("show_boss_bar", &"BOSS_NAME", 30, 40)
-	hud.call("show_message", tr(&"MSG_SWORD_KEYS"))
+	hud.call("show_message", level.get_script().call("sword_keys_text"))
 	await _shot(tag, "hud_keys", [hud_root], false, toast)
 	hud.call("show_message", tr(&"MSG_SWORD_TOUCH"))
 	await _shot(tag, "hud_touch", [hud_root], false, toast)
