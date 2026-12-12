@@ -60,3 +60,11 @@ SETTINGS_PRIVACY,Privacy options,Конфиденциальность,Құпия
 SETTINGS_TAB_SOUND,Sound,Звук,Дыбыс
 SETTINGS_TAB_GAME,Game,Игра,Ойын
 SETTINGS_TAB_LANGUAGE,Language,Язык,Тіл
+CONTROLS_NOT_SET,Not set,Не задано,Берілмеген
+CONTROLS_OR,or,или,немесе
+CONTROLS_KEY_CODE,Key {code},Клавиша {code},Перне {code}
+CONTROLS_MOUSE_LEFT,Left click,ЛКМ,Тышқан сол
+CONTROLS_MOUSE_RIGHT,Right click,ПКМ,Тышқан оң
+CONTROLS_MOUSE_MIDDLE,Middle click,СКМ,Тышқан орта
+CONTROLS_MOUSE_BACK,Mouse back,Мышь назад,Тышқан артқа
+CONTROLS_MOUSE_FORWARD,Mouse forward,Мышь вперёд,Тышқан алға

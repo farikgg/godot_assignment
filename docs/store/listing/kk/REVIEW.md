@@ -29,3 +29,19 @@ speaker. Each is a short tab caption in the Settings sidebar.
 | SETTINGS_TAB_SOUND | Дыбыс | Sound (music and effects volume) | matches «Дыбыс қаттылығы»; «Дыбыс және музыка» may read better if it fits |
 | SETTINGS_TAB_GAME | Ойын | Game (effects switch, reset progress) | as a settings section, «Ойын баптаулары» may be clearer but is longer |
 | SETTINGS_TAB_LANGUAGE | Тіл | Language | same word as SETTINGS_LANGUAGE; should be fine |
+
+## In-game strings: Controls (feature/settings, stage 3)
+
+Appended to `localization/strings.csv` as one block; written by the assistant. Slot labels must stay
+short (they sit on a button next to two others).
+
+| Key | Kazakh | Meaning intended | Doubt |
+|---|---|---|---|
+| CONTROLS_NOT_SET | Берілмеген | slot has no key | «Тағайындалмаған» is more exact but long |
+| CONTROLS_OR | немесе | "or" between two keys in the sword hint | should be fine |
+| CONTROLS_KEY_CODE | Перне {code} | "Key 123" for a key without a name | should be fine |
+| CONTROLS_MOUSE_LEFT | Тышқан сол | left mouse button | telegraphic; full form «тышқанның сол жақ батырмасы» is too long for a slot |
+| CONTROLS_MOUSE_RIGHT | Тышқан оң | right mouse button | same |
+| CONTROLS_MOUSE_MIDDLE | Тышқан орта | middle mouse button | same |
+| CONTROLS_MOUSE_BACK | Тышқан артқа | mouse "back" side button | same |
+| CONTROLS_MOUSE_FORWARD | Тышқан алға | mouse "forward" side button | same |
