@@ -6,7 +6,9 @@ extends SceneTree
 ## - each tab shows exactly one page; focus neighbours join sidebar, page and footer;
 ## - sliders, the Effects switch and the language row still write to SaveGame; Reset still asks;
 ## - ui_cancel and Back close it; it works with the tree paused and swallows the pause action;
-## - main menu: Settings opens it (SETTINGS screen, no banner), Back returns to the menu.
+## - main menu: Settings opens it (SETTINGS screen, no banner), Back returns to the menu;
+## - pause menu: Settings opens it over the paused level (PAUSE screen), Esc / P close only the
+##   settings, the game stays paused, the focus returns to the pause menu's Settings button.
 
 const SETTINGS_SCENE: String = "res://scenes/ui/settings/settings_menu.tscn"
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
@@ -57,6 +59,7 @@ func _run() -> void:
 	spy.queue_free()
 	await _settle()
 	await _test_main_menu()
+	await _test_pause_menu()
 	_save.set_language("en")
 	_cleanup()
 	print("Settings menu tests: %s (%d failures)" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -272,3 +275,63 @@ func _test_main_menu() -> void:
 	menu.call("_on_button_settings_pressed")
 	root.push_input(_action(&"ui_cancel"))
 	_check(not settings.visible and main_panel.visible, "ui_cancel returns to the main menu too")
+
+func _test_pause_menu() -> void:
+	print("pause menu")
+	var service: Node = root.get_node("AdService")
+	var hit_stop: Node = root.get_node("HitStop")
+	root.get_node("GameFlow").call("start_level", 0)
+	await _settle()
+	var pause: Node = current_scene.find_child("PauseMenu", true, false)
+	var settings: Control = pause.get_node_or_null("SettingsMenu") as Control if pause != null else null
+	_check(settings != null, "the pause menu hosts SettingsMenu")
+	if settings == null:
+		return
+	var buttons: Node = pause.get_node("SafeArea/Content/Panel/Content")
+	var order: Array[String] = []
+	for child in buttons.get_children():
+		if child is Button:
+			order.append(child.name)
+	_check(order == ["ResumeButton", "SettingsButton", "RestartButton", "MenuButton"], "Settings between Resume and Restart")
+	var settings_button: Button = pause.get_node("%SettingsButton")
+	_check(settings_button.text == "MENU_SETTINGS", "the button reuses MENU_SETTINGS")
+	var panel: Control = pause.get_node("SafeArea/Content/Panel")
+	_check(hit_stop.call("request", 0.1), "a hit stop is running in the level")
+	pause.call("set_paused", true)
+	settings_button.pressed.emit()
+	_check(paused and settings.visible and not panel.visible, "Settings opens over the paused level, pause panel hidden")
+	_check(service.call("current_screen") == AdPolicy.Screen.PAUSE and not service.call("is_banner_wanted"),
+		"AdService stays on PAUSE: no banner")
+	_check(not hit_stop.call("is_active") and Engine.time_scale == 1.0, "no hit stop under the pause")
+	_check(root.gui_get_focus_owner() == settings.find_child("TabSound", true, false), "focus on the first tab")
+	root.push_input(_key(KEY_P))
+	await process_frame
+	_check(paused and pause.visible and settings.visible, "P neither closes the pause menu nor unpauses")
+	var gamepad_start := InputEventJoypadButton.new()
+	gamepad_start.button_index = JOY_BUTTON_START
+	gamepad_start.pressed = true
+	root.push_input(gamepad_start)
+	await process_frame
+	_check(paused and pause.visible and settings.visible, "gamepad Start is swallowed too")
+	var music: HSlider = settings.find_child("Music volume", true, false)
+	music.value = 0.6
+	_check(is_equal_approx(_save.music_volume, 0.6), "slider works in the paused level")
+	root.push_input(_key(KEY_ESCAPE))
+	await process_frame
+	_check(paused and pause.visible and panel.visible and not settings.visible, "Esc closes only the settings")
+	_check(root.gui_get_focus_owner() == settings_button, "focus back on the pause menu's Settings button")
+	settings_button.pressed.emit()
+	settings.find_child("ButtonBack", true, false).pressed.emit()
+	_check(paused and panel.visible and root.gui_get_focus_owner() == settings_button, "Back does the same")
+	settings_button.pressed.emit()
+	pause.call("set_paused", false)
+	_check(not paused and not settings.visible and not pause.visible and panel.visible,
+		"resuming from outside closes the settings too")
+	_check(service.call("current_screen") == AdPolicy.Screen.LEVEL, "back to LEVEL")
+	pause.call("set_paused", true)
+	root.push_input(_key(KEY_ESCAPE))
+	await process_frame
+	_check(not paused, "without settings open, Esc still resumes")
+	_save.set_music_volume(1.0)
+	root.get_node("GameFlow").call("go_to_menu")
+	await _settle()

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="safe_area"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings/settings_menu.tscn" id="settings"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -60,6 +61,13 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "PAUSE_RESUME"
 
+[node name="SettingsButton" type="Button" parent="SafeArea/Content/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 120)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MENU_SETTINGS"
+
 [node name="RestartButton" type="Button" parent="SafeArea/Content/Panel/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 120)
@@ -73,3 +81,5 @@ custom_minimum_size = Vector2(400, 120)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "PAUSE_LEAVE"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("settings")]
