@@ -44,7 +44,7 @@ const SELECTED_COLOR: Color = Color(1.0, 0.772549, 0.270588)
 const REFUSED_COLOR: Color = Color(0.95, 0.2, 0.2)
 ## The toolbar fades while a control is dragged, so what is under it stays visible.
 const DRAG_TOOLBAR_ALPHA: float = 0.35
-const TOOLBAR_WIDTH: float = 720.0
+const TOOLBAR_WIDTH: float = 820.0
 
 @onready var _area: Control = %Area
 @onready var _previews_root: Control = %Previews
