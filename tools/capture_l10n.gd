@@ -153,6 +153,16 @@ func _shot(tag: String, screen: String, roots: Array, strict: bool, toast: Node 
 		if not safe.grow(0.5).encloses(plate):
 			_report("%s %s: toast %s leaves the safe area %s" % [tag, screen, plate, safe])
 
+# the control's rect cut by every clipping ancestor (ScrollContainer clips its content)
+func _on_screen(control: Control) -> Rect2:
+	var rect: Rect2 = control.get_global_rect()
+	var parent: Node = control.get_parent()
+	while parent is Control:
+		if (parent as Control).clip_contents:
+			rect = rect.intersection((parent as Control).get_global_rect())
+		parent = parent.get_parent()
+	return rect
+
 func _visible_controls(start: Control) -> Array[Control]:
 	var result: Array[Control] = []
 	if start == null or not start.is_visible_in_tree():
@@ -165,7 +175,8 @@ func _visible_controls(start: Control) -> Array[Control]:
 	return result
 
 func _check_control(tag: String, screen: String, control: Control, safe: Rect2, strict: bool) -> void:
-	var rect: Rect2 = control.get_global_rect()
+	# only the part on screen counts: a scrolled list shows its rows through the ScrollContainer
+	var rect: Rect2 = _on_screen(control)
 	# the full-screen background and safe-area frame cover the cut-outs on purpose
 	var covers_screen: bool = control is SafeArea or control is TextureRect or control is ColorRect \
 		or control == current_scene
