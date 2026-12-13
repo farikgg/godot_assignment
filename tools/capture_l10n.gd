@@ -24,6 +24,8 @@ const BANNER_PREVIEW_COLOR: Color = Color(0.55, 0.55, 0.58, 0.92)
 const PRESETS: Array[String] = ["phone_16_9", "notch_19_5_9"]
 const TEST_SAVE: String = "user://test_capture_l10n.json"
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
+## Settings tabs in SettingsMenu.Tab order (file names of their screenshots).
+const SETTINGS_TABS: Array[String] = ["sound", "game", "controls", "language"]
 const WIN_SCENE: String = "res://scenes/win_screen.tscn"
 ## Contact sheet: screens in a grid, each scaled to this width.
 const SHEET_COLUMNS: int = 3
@@ -89,10 +91,13 @@ func _capture_all(tag: String) -> void:
 	await _shot(tag, "menu", [menu.get_node("SafeArea/Content/MainPanel")], true)
 	menu.call("_on_button_settings_pressed")
 	_force_ad_buttons(menu)
-	await _shot(tag, "settings", [menu.get_node("SafeArea/Content/SettingsPanel")], true)
-	menu.call("_on_button_reset_pressed")
-	await _shot(tag, "confirm", [menu.get_node("ConfirmPanel/SafeArea/Content/Panel")], true)
-	menu.get_node("ConfirmPanel").call("_answer", false)
+	var settings: Node = menu.get_node("SettingsMenu")
+	for tab in SETTINGS_TABS.size():
+		settings.call("select_tab", tab)
+		await _shot(tag, "settings_" + SETTINGS_TABS[tab], [settings.get_node("SafeArea/Content/Panel")], true)
+	settings.call("_on_reset_pressed")
+	await _shot(tag, "confirm", [settings.get_node("ConfirmPanel/SafeArea/Content/Panel")], true)
+	settings.get_node("ConfirmPanel").call("_answer", false)
 	menu.call("_on_button_back_pressed")
 	menu.call("_on_button_heroes_pressed")
 	await _shot(tag, "heroes", [menu.get_node("SafeArea/Content/CharacterSelect")], true)
@@ -110,7 +115,7 @@ func _capture_all(tag: String) -> void:
 	hud.call("set_coins", 12, 20)
 	hud.call("set_key", true)
 	hud.call("show_boss_bar", &"BOSS_NAME", 30, 40)
-	hud.call("show_message", tr(&"MSG_SWORD_KEYS"))
+	hud.call("show_message", level.get_script().call("sword_keys_text"))
 	await _shot(tag, "hud_keys", [hud_root], false, toast)
 	hud.call("show_message", tr(&"MSG_SWORD_TOUCH"))
 	await _shot(tag, "hud_touch", [hud_root], false, toast)
@@ -148,6 +153,16 @@ func _shot(tag: String, screen: String, roots: Array, strict: bool, toast: Node 
 		if not safe.grow(0.5).encloses(plate):
 			_report("%s %s: toast %s leaves the safe area %s" % [tag, screen, plate, safe])
 
+# the control's rect cut by every clipping ancestor (ScrollContainer clips its content)
+func _on_screen(control: Control) -> Rect2:
+	var rect: Rect2 = control.get_global_rect()
+	var parent: Node = control.get_parent()
+	while parent is Control:
+		if (parent as Control).clip_contents:
+			rect = rect.intersection((parent as Control).get_global_rect())
+		parent = parent.get_parent()
+	return rect
+
 func _visible_controls(start: Control) -> Array[Control]:
 	var result: Array[Control] = []
 	if start == null or not start.is_visible_in_tree():
@@ -160,7 +175,8 @@ func _visible_controls(start: Control) -> Array[Control]:
 	return result
 
 func _check_control(tag: String, screen: String, control: Control, safe: Rect2, strict: bool) -> void:
-	var rect: Rect2 = control.get_global_rect()
+	# only the part on screen counts: a scrolled list shows its rows through the ScrollContainer
+	var rect: Rect2 = _on_screen(control)
 	# the full-screen background and safe-area frame cover the cut-outs on purpose
 	var covers_screen: bool = control is SafeArea or control is TextureRect or control is ColorRect \
 		or control == current_scene

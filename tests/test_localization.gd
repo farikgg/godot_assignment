@@ -230,6 +230,33 @@ func _test_sword_hint() -> void:
 	for code: String in Localization.LANGUAGES:
 		_save.set_language(code)
 		_check(tr(touch_key).contains(tr(&"HUD_ATTACK")), "%s: the touch hint names the Attack button" % code)
+		_check(tr(keys_key).contains("{keys}") and tr(keys_key).count("{") == 1, "%s: the keys hint is a {keys} template" % code)
+	_test_sword_keys_follow_bindings(level)
+
+# the hint names the attack bindings of the moment, whatever the player rebound them to
+func _test_sword_keys_follow_bindings(level: GDScript) -> void:
+	print("sword hint follows the attack bindings")
+	var bindings: Node = root.get_node("InputBindings")
+	bindings.reset_all()
+	_save.set_language("en")
+	_check(level.call("sword_keys_text") == "Sword found. J or Left click to strike", "defaults: 'J or Left click'")
+	_check(level.call("sword_hint_text") == level.call("sword_keys_text"), "desktop: the shown hint is the keys hint")
+	bindings.set_binding(&"attack", 0, BindingCodec.make_key(KEY_K))
+	bindings.clear_binding(&"attack", 1)
+	var text: String = level.call("sword_keys_text")
+	_check(text == "Sword found. K to strike", "attack rebound to K only: '%s'" % text)
+	_check(not text.contains("J") and not text.contains("Left click"), "the old keys are gone")
+	bindings.set_binding(&"attack", 1, BindingCodec.make_mouse(MOUSE_BUTTON_XBUTTON1))
+	text = level.call("sword_keys_text")
+	_check(text.contains("K") and text.contains("Mouse back") and text.contains(" or "), "two slots: both named, 'or' between")
+	_save.set_language("ru")
+	text = level.call("sword_keys_text")
+	_check(text == "Меч найден. Удар: K или Мышь назад", "ru: '%s'" % text)
+	_save.set_language("kk")
+	text = level.call("sword_keys_text")
+	_check(text == "Қылыш табылды. Соққы: K немесе Тышқан артқа", "kk: '%s'" % text)
+	_save.set_language("en")
+	bindings.reset_all()
 
 func _files(dirs: Array[String], extensions: Array[String]) -> Array[String]:
 	var result: Array[String] = []

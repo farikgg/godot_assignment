@@ -10,6 +10,8 @@ const MOVE_RIGHT: StringName = &"move_right"
 const MOVE_FORWARD: StringName = &"move_forward"
 const MOVE_BACK: StringName = &"move_back"
 const MOVE_ACTIONS: Array[StringName] = [MOVE_LEFT, MOVE_RIGHT, MOVE_FORWARD, MOVE_BACK]
+## InputBindings calls release_all() on this group when the bindings change.
+const GROUP: StringName = &"player_input_handler"
 
 ## Для внешних только read. Доступ через .move
 var move: Vector2:
@@ -25,6 +27,7 @@ var _strengths: Dictionary = {}
 func _ready() -> void:
 	# получает input даже при паузе
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(GROUP)
 	for action in MOVE_ACTIONS:
 		_strengths[action] = {}
 
