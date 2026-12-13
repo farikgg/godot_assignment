@@ -9,8 +9,10 @@ const CHAPTER_ASSETS: Dictionary = {
 		"frame_small": "res://assets/ui_gen/forest_frame_small.png",
 		"frame_large": "res://assets/ui_gen/forest_frame_large.png",
 		"accent": Color(0.55, 0.92, 0.56, 1.0),
-		"tex_margin_large": 74.0,
-		"tex_margin_small": 37.0,
+		"tex_margin_large": 82.0,
+		"tex_margin_small": 41.0,
+		"margin_h": 104.0,
+		"margin_v": 96.0,
 	},
 	3: {
 		"button": "res://assets/ui_gen/castle_button.png",
@@ -19,6 +21,8 @@ const CHAPTER_ASSETS: Dictionary = {
 		"accent": Color(0.95, 0.78, 0.30, 1.0),
 		"tex_margin_large": 76.0,
 		"tex_margin_small": 38.0,
+		"margin_h": 96.0,
+		"margin_v": 88.0,
 	},
 }
 
@@ -60,7 +64,9 @@ static func get_theme(chapter: int) -> Theme:
 	var theme := Theme.new()
 	var t_large: float = spec.get("tex_margin_large", 68.0)
 	var t_small: float = spec.get("tex_margin_small", 34.0)
-	var panel_large := _make_frame_style(tex_large, 84.0, 84.0, t_large)
+	var m_h: float = spec.get("margin_h", 84.0)
+	var m_v: float = spec.get("margin_v", 84.0)
+	var panel_large := _make_frame_style(tex_large, m_h, m_v, t_large)
 	theme.set_stylebox(&"panel", &"PanelContainer", panel_large)
 
 	var panel_small := _make_frame_style(tex_small, 42.0, 38.0, t_small)

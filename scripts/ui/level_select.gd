@@ -76,10 +76,9 @@ func _fit_height() -> void:
 	var height: float = LEVEL_BUTTON_SIZE.y
 	if excess > 0.0:
 		height = maxf(LEVEL_BUTTON_SIZE.y - ceilf(excess / buttons.size()), LEVEL_BUTTON_MIN_HEIGHT)
-	if is_equal_approx(height, current):
-		return
-	for button: Node in buttons:
-		(button as Control).custom_minimum_size.y = height
+	if not is_equal_approx(height, current):
+		for button: Node in buttons:
+			(button as Control).custom_minimum_size.y = height
 	reset_size()
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 
@@ -164,6 +163,7 @@ func _rebuild() -> void:
 		focus.grab_focus()
 	else:
 		_back_button.grab_focus()
+	_fit_height.call_deferred()
 
 func _make_button(level: LevelData) -> Button:
 	var unlocked: bool = SaveGame.is_level_unlocked(level.id)

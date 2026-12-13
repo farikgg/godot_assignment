@@ -6,16 +6,16 @@
 [ext_resource type="Texture2D" path="res://assets/ui_gen/arrow_right.png" id="4_right"]
 
 [node name="LevelSelect" type="PanelContainer"]
-custom_minimum_size = Vector2(1220, 0)
+custom_minimum_size = Vector2(1300, 0)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -610.0
-offset_top = -400.0
-offset_right = 610.0
-offset_bottom = 400.0
+offset_left = -650.0
+offset_top = -450.0
+offset_right = 650.0
+offset_bottom = 450.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
@@ -35,12 +35,12 @@ horizontal_alignment = 1
 [node name="ChapterRow" type="HBoxContainer" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 28
 alignment = 1
 
 [node name="PrevChapterButton" type="Button" parent="Content/ChapterRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 120)
+custom_minimum_size = Vector2(136, 120)
 layout_mode = 2
 size_flags_vertical = 4
 icon = ExtResource("3_left")
@@ -54,7 +54,7 @@ theme_override_constants/separation = 18
 
 [node name="NextChapterButton" type="Button" parent="Content/ChapterRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 120)
+custom_minimum_size = Vector2(136, 120)
 layout_mode = 2
 size_flags_vertical = 4
 icon = ExtResource("4_right")
