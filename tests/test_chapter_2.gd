@@ -3,22 +3,17 @@ extends SceneTree
 ##   Godot --headless --path . -s res://tests/test_chapter_2.gd
 ## Catalog chapters, unlocking across a chapter, the chapter switch of the level select, every
 ## forest level loading with its spawns, and every jump of levels 4-5 made with real input
-## (enemies removed first). Uses user://test_chapter_2_save.json; the real save is not touched.
+## (enemies removed first; tests/level_walker.gd). Uses user://test_chapter_2_save.json; the
+## real save is not touched.
 
 const TEST_PATH: String = "user://test_chapter_2_save.json"
 const LEVEL_SELECT_SCENE: String = "res://scenes/ui/level_select.tscn"
-const SETTLE_FRAMES: int = 20
-## Longest a single hop may take before it counts as a fall.
-const HOP_TIMEOUT_FRAMES: int = 240
-## Height tolerance of a landing (the floor tops sit at 0.1, the deck at 1.1, pillar 2 at 0.7).
-const LAND_TOLERANCE: float = 0.15
-const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_forward", &"move_back"]
+const LevelWalker = preload("res://tests/level_walker.gd")
 
 var _failures: int = 0
 var _save: Node
 var _flow: Node
-## World direction (x, z) -> the move actions that run that way under the default camera.
-var _combos: Array = []
+var _walker: LevelWalker
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -30,6 +25,7 @@ func _run() -> void:
 	_save.save_path = TEST_PATH
 	_cleanup()
 	_save.load_game()
+	_walker = LevelWalker.new(self)
 
 	_test_catalog()
 	_test_unlock()
@@ -65,14 +61,14 @@ func _test_catalog() -> void:
 	print("catalog chapters")
 	var catalog: LevelCatalog = _flow.catalog
 	_check(catalog.validate().is_empty(), "catalog has no problems %s" % ", ".join(catalog.validate()))
-	_check(catalog.chapter_count() == 2, "two chapters")
+	_check(catalog.chapter_count() >= 2, "at least two chapters")
 	_check(catalog.indices_in_chapter(1) == [0, 1, 2], "chapter 1 = levels 1-3")
 	_check(catalog.indices_in_chapter(2) == [3, 4, 5], "chapter 2 = levels 4-6")
-	_check(catalog.chapter_title(2) == "CHAPTER_2_TITLE" and catalog.chapter_title(3) == "", "chapter titles")
+	_check(catalog.chapter_title(2) == "CHAPTER_2_TITLE" and catalog.chapter_title(catalog.chapter_count() + 1) == "", "chapter titles")
 	_check(not catalog.ends_run(_flow.get_level(&"level_2")), "level_2 goes on to the arena")
 	_check(catalog.ends_run(_flow.get_level(&"level_3_boss")), "the dungeon arena still ends its run")
 	_check(not catalog.ends_run(_flow.get_level(&"level_4")) and not catalog.ends_run(_flow.get_level(&"level_5")), "levels 4 and 5 go on")
-	_check(catalog.ends_run(_flow.get_level(&"level_6_boss")), "the forest glade ends its run")
+	_check(catalog.ends_run(_flow.get_level(&"level_6_boss")), "the forest glade ends its run (a next chapter is only unlocked)")
 	_check(_flow.default_unlocked_level_ids() == [&"level_1"], "the forest is not open from the start")
 
 	# a broken chapter setup is reported
@@ -117,7 +113,7 @@ func _test_level_select() -> void:
 	next.pressed.emit()
 	await process_frame
 	_check(panel.get("chapter") == 2 and list.get_child_count() == 3, "the arrow shows chapter 2 with 3 levels")
-	_check(next.disabled and not prev.disabled, "only the back arrow works in chapter 2")
+	_check(not prev.disabled, "the back arrow works in chapter 2")
 	var all_locked: bool = true
 	for button in list.get_children():
 		all_locked = all_locked and (button as Button).disabled
@@ -135,137 +131,24 @@ func _test_level_select() -> void:
 
 # --- the levels --------------------------------------------------------------------------------
 
-func _load(path: String) -> Node:
-	_flow.register_level(path)
-	change_scene_to_file(path)
-	for i in SETTLE_FRAMES:
-		await physics_frame
-	return current_scene
+func _check_all(results: Array) -> void:
+	for result in results:
+		_check(result[0], result[1])
 
 func _test_levels_load() -> void:
 	for path in ["res://scenes/levels/level_4.tscn", "res://scenes/levels/level_5.tscn", "res://scenes/levels/level_6_boss.tscn"]:
 		print(path)
-		var level: Node = await _load(path)
-		var data: LevelData = level.get("data")
-		_check(data != null and data.chapter == 2, "in the catalog, chapter 2")
-		var spawned: int = 0
-		for enemy in get_nodes_in_group("enemy"):
-			if enemy is Enemy:
-				spawned += 1
-		_check(spawned == data.enemy_spawns.size(), "%d enemies spawned from LevelData" % spawned)
-		if data.goal == LevelData.Goal.EXIT:
-			_check(level.get("coins_total") >= data.coins_required,
-				"gold %d >= required %d" % [level.get("coins_total"), data.coins_required])
-			_check(get_nodes_in_group("exit").size() == 1, "one exit")
-		else:
-			var bosses: Array[Node] = get_nodes_in_group("boss")
-			_check(bosses.size() == 1 and (bosses[0] as Boss).display_name_key == &"BOSS_FOREST_NAME", "the forest boss with its own name")
-		_check(get_nodes_in_group("weapon_pickup").size() == 1, "a sword to find")
-		var hero: Node3D = get_first_node_in_group("player")
-		_check(hero != null and hero.global_position.y > 0.0, "hero stands on the floor")
+		_check_all(await _walker.level_checks(path, 2, &"BOSS_FOREST_NAME"))
 
 # --- jumps with real input ---------------------------------------------------------------------
 
-## Loads a level, removes the enemies and hazards, finds which move actions run along +X, -X, +Z, -Z.
-func _prepare(path: String) -> CharacterBody3D:
-	var level: Node = await _load(path)
-	for enemy in get_nodes_in_group("enemy"):
-		enemy.queue_free()
-	for child in level.get_children():
-		if child.get(&"data") is SpawnerData:
-			child.queue_free()
-	var hero: CharacterBody3D = get_first_node_in_group("player")
-	(hero.get_node("Health") as Health).setup(99, 0.0)
-	await physics_frame
-	if _combos.is_empty():
-		await _calibrate(hero)
-	return hero
-
-func _calibrate(hero: CharacterBody3D) -> void:
-	var pairs: Array = []
-	for a in MOVE_ACTIONS:
-		pairs.append([a])
-	for a in [&"move_left", &"move_right"]:
-		for b in [&"move_forward", &"move_back"]:
-			pairs.append([a, b])
-	for pair in pairs:
-		_place(hero, Vector3(0, 0.1, 0))
-		await physics_frame
-		_press(pair, true)
-		for i in 12:
-			await physics_frame
-		var v := Vector2(hero.velocity.x, hero.velocity.z)
-		_press(pair, false)
-		_combos.append([v.normalized(), pair])
-	for i in 10:
-		await physics_frame
-
-func _actions_for(direction: Vector2) -> Array:
-	var best: Array = []
-	var best_dot: float = -2.0
-	for combo in _combos:
-		var dot: float = (combo[0] as Vector2).dot(direction.normalized())
-		if dot > best_dot:
-			best_dot = dot
-			best = combo[1]
-	return best
-
-func _place(hero: CharacterBody3D, at: Vector3) -> void:
-	hero.global_position = at
-	hero.velocity = Vector3.ZERO
-
-func _press(actions: Array, pressed: bool) -> void:
-	for action in actions:
-		var event := InputEventAction.new()
-		event.action = action
-		event.pressed = pressed
-		event.strength = 1.0 if pressed else 0.0
-		Input.parse_input_event(event)
-
-## Runs from `from` along `direction`, jumps after `jump_at` metres (negative = no jump), lets go
-## of the stick after `release_at` metres and checks the hero comes to rest inside `area`
-## (x/z rectangle) at the floor height `floor_y`.
 func _hop(hero: CharacterBody3D, label: String, from: Vector3, direction: Vector2, jump_at: float,
 		release_at: float, area: Rect2, floor_y: float) -> void:
-	_place(hero, from)
-	for i in 6:
-		await physics_frame
-	var actions: Array = _actions_for(direction)
-	var start := Vector2(from.x, from.z)
-	var jumped: bool = jump_at < 0.0
-	var holding: bool = true
-	var airborne_seen: bool = false
-	_press(actions, true)
-	for i in HOP_TIMEOUT_FRAMES:
-		await physics_frame
-		var travelled: float = (Vector2(hero.global_position.x, hero.global_position.z) - start).dot(direction.normalized())
-		if not jumped and travelled >= jump_at:
-			_press([&"jump"], true)
-			await physics_frame
-			_press([&"jump"], false)
-			jumped = true
-		if holding and travelled >= release_at:
-			_press(actions, false)
-			holding = false
-		if not hero.is_on_floor():
-			airborne_seen = true
-		if not holding and hero.is_on_floor() and hero.velocity.length() < 0.05:
-			break
-		if hero.global_position.y < -3.0:
-			break
-	if holding:
-		_press(actions, false)
-	var at := Vector2(hero.global_position.x, hero.global_position.z)
-	var ok: bool = area.has_point(at) and absf(hero.global_position.y - floor_y) < LAND_TOLERANCE
-	if jump_at >= 0.0:
-		ok = ok and airborne_seen
-	_check(ok, "%s: ends at (%.2f, %.2f, %.2f)" % [label, hero.global_position.x, hero.global_position.y, hero.global_position.z])
-	for i in 4:
-		await physics_frame
+	_check_all([await _walker.hop(hero, label, from, direction, jump_at, release_at, area, floor_y)])
 
 func _test_hops_level_4() -> void:
 	print("level_4 jumps")
-	var hero: CharacterBody3D = await _prepare("res://scenes/levels/level_4.tscn")
+	var hero: CharacterBody3D = await _walker.prepare("res://scenes/levels/level_4.tscn")
 	var east := Vector2(1, 0)
 	await _hop(hero, "start -> orc meadow", Vector3(1, 0.1, 0), east, 2.6, 7.2, Rect2(6.5, -4, 9, 8), 0.1)
 	await _hop(hero, "orc meadow -> bridge -> clearing (walk)", Vector3(13, 0.1, 0), east, -1.0, 12.0, Rect2(22.5, -5, 11, 10), 0.1)
@@ -277,7 +160,7 @@ func _test_hops_level_4() -> void:
 
 func _test_hops_level_5() -> void:
 	print("level_5 paths")
-	var hero: CharacterBody3D = await _prepare("res://scenes/levels/level_5.tscn")
+	var hero: CharacterBody3D = await _walker.prepare("res://scenes/levels/level_5.tscn")
 	var body: Node3D = current_scene.get_node("MovingPlatform/Body")
 	while body.global_position.x > 5.2:
 		await physics_frame

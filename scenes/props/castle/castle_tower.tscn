@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/Castle/tower-square-base.glb" id="1_model"]
+[ext_resource type="PackedScene" path="res://assets/Castle/tower-square-mid-windows.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/Castle/tower-square-top-roof-high.glb" id="3_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0"]
+size = Vector3(1, 3.37, 1)
+
+[node name="CastleTower" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.685, 0)
+shape = SubResource("BoxShape3D_0")
+
+[node name="Model1" parent="." instance=ExtResource("1_model")]
+
+[node name="Model2" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 0)
+
+[node name="Model3" parent="." instance=ExtResource("3_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0)

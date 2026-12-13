@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/floor_slab.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
+albedo_color = Color(0.56, 0.55, 0.6, 1)
+roughness = 0.9
+
+[node name="StoneBridge" type="StaticBody3D"]
+script = ExtResource("1_script")
+size = Vector2(8, 2.6)
+thickness = 0.4
+material = SubResource("StandardMaterial3D_stone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]

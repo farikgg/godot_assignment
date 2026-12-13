@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/enemy_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minion.tscn" id="r1"]
+[ext_resource type="Resource" path="res://resources/enemies/castle_guard.tres" id="r2"]
+[ext_resource type="Resource" path="res://resources/enemies/vampire.tres" id="r3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/castle_ballista.tscn" id="r4"]
+[ext_resource type="Resource" path="res://resources/enemies/castle_ballista.tres" id="r5"]
+[ext_resource type="Resource" path="res://resources/spawners/castle_barrage.tres" id="r6"]
+
+[sub_resource type="Resource" id="guard"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r2")
+marker = &"GuardStart"
+patrol_offset = Vector3(4, 0, 0)
+start_yaw_degrees = 90.0
+
+[sub_resource type="Resource" id="ballista"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r4")
+data = ExtResource("r5")
+marker = &"BallistaStart"
+start_yaw_degrees = 270.0
+
+[sub_resource type="Resource" id="vampire_yard"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r3")
+marker = &"VampireYardStart"
+start_yaw_degrees = 270.0
+
+[sub_resource type="Resource" id="vampire_inner"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r3")
+marker = &"VampireInnerStart"
+
+[sub_resource type="Resource" id="guard_inner"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r2")
+marker = &"GuardInnerStart"
+patrol_offset = Vector3(4, 0, 0)
+start_yaw_degrees = 90.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"level_8"
+title = "LEVEL_8_TITLE"
+scene_path = "res://scenes/levels/level_8.tscn"
+unlocked_by_default = false
+next_level_id = &"level_9_boss"
+chapter = 3
+par_time_sec = 160.0
+goal = 0
+coins_required = 10
+enemy_spawns = Array[ExtResource("2_spawn")]([SubResource("guard"), SubResource("ballista"), SubResource("vampire_yard"), SubResource("vampire_inner"), SubResource("guard_inner")])
+spawner = ExtResource("r6")
+spawner_marker = &"Barrage"

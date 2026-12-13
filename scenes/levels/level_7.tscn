@@ -1,0 +1,305 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="level"]
+[ext_resource type="AudioStream" path="res://assets/Audio/generated/win.wav" id="snd_win_sound"]
+[ext_resource type="AudioStream" path="res://assets/Audio/generated/lose.wav" id="snd_lose_sound"]
+[ext_resource type="PackedScene" path="res://scenes/props/forest/grass_slab.tscn" id="grass"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/stone_bridge.tscn" id="stone_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/bridge_arch.tscn" id="bridge_arch"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/stone_slab.tscn" id="stone"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/stone_pillar.tscn" id="stone_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/tree_large.tscn" id="ctree_large"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/tree_small.tscn" id="ctree_small"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/rocks_large.tscn" id="rocks_large"]
+[ext_resource type="PackedScene" path="res://assets/Castle/flag-pennant.glb" id="pennant"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/castle_tower.tscn" id="tower"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/castle_wall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/stone_block.tscn" id="block"]
+[ext_resource type="PackedScene" path="res://assets/Castle/flag-banner-long.glb" id="banner"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/catapult.tscn" id="catapult"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/watch_tower.tscn" id="watch_tower"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/castle_foundation.tscn" id="foundation"]
+[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="coin"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/sword_pickup.tscn" id="sword"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/potion_pickup.tscn" id="potion"]
+[ext_resource type="PackedScene" path="res://scenes/props/exit.tscn" id="exit"]
+[ext_resource type="PackedScene" path="res://scenes/fx/ambient_dust.tscn" id="ambient_dust"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="touch"]
+[ext_resource type="PackedScene" path="res://scenes/systems/camera_rig.tscn" id="camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="pause"]
+[ext_resource type="Script" path="res://scripts/level_navigation.gd" id="level_nav"]
+[ext_resource type="PackedScene" path="res://scenes/systems/lighting_castle.tscn" id="lighting_castle"]
+[ext_resource type="PackedScene" path="res://scenes/props/castle/castle_moat.tscn" id="moat"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_level"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 17
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"navigation_source"
+cell_size = 0.25
+cell_height = 0.25
+agent_height = 1.5
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+[node name="Main" type="Node3D"]
+script = ExtResource("level")
+win_sound = ExtResource("snd_win_sound")
+lose_sound = ExtResource("snd_lose_sound")
+
+[node name="Ground" type="Node3D" parent="." groups=["navigation_source"]]
+
+[node name="Decor" type="Node3D" parent="." groups=["navigation_source"]]
+
+[node name="Cliffs" type="Node3D" parent="Decor"]
+
+[node name="Enemies" type="Node3D" parent="." groups=["navigation_source"]]
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="Coins" type="Node3D" parent="."]
+
+[node name="OuterBank" parent="Ground" instance=ExtResource("grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+size = Vector2(8, 8)
+
+[node name="MoatBridge" parent="Ground" instance=ExtResource("stone_bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.1, 0)
+size = Vector2(8, 2.6)
+
+[node name="MoatBridgeArch1" parent="Decor/Cliffs" instance=ExtResource("bridge_arch")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 5, -2.66, 0)
+
+[node name="MoatBridgeArch2" parent="Decor/Cliffs" instance=ExtResource("bridge_arch")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 7, -2.66, 0)
+
+[node name="MoatBridgeArch3" parent="Decor/Cliffs" instance=ExtResource("bridge_arch")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 9, -2.66, 0)
+
+[node name="MoatBridgeArch4" parent="Decor/Cliffs" instance=ExtResource("bridge_arch")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 11, -2.66, 0)
+
+[node name="GateYard" parent="Ground" instance=ExtResource("stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.1, 0)
+size = Vector2(12, 10)
+
+[node name="Step" parent="Ground" instance=ExtResource("stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0.6, 0)
+size = Vector2(2, 4)
+
+[node name="Terrace" parent="Ground" instance=ExtResource("stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.1, 0)
+size = Vector2(10, 8)
+thickness = 2.0
+
+[node name="Pillar1" parent="Ground" instance=ExtResource("stone_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0.6, 0)
+size = Vector2(2, 2)
+
+[node name="Pillar2" parent="Ground" instance=ExtResource("stone_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 1.1, 1)
+size = Vector2(2, 2)
+
+[node name="Pillar3" parent="Ground" instance=ExtResource("stone_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0.6, 0)
+size = Vector2(2, 2)
+
+[node name="ExitYard" parent="Ground" instance=ExtResource("stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0.1, 0)
+size = Vector2(7, 7)
+
+[node name="TreeBankNW" parent="Decor" instance=ExtResource("ctree_large")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3, 0.1, -3)
+
+[node name="TreeBankW" parent="Decor" instance=ExtResource("ctree_small")]
+transform = Transform3D(1.5321, 0, -1.2856, 0, 2, 0, 1.2856, 0, 1.5321, -3.2, 0.1, 1)
+
+[node name="RocksBank" parent="Decor" instance=ExtResource("rocks_large")]
+transform = Transform3D(1.299, 0, -0.75, 0, 1.5, 0, 0.75, 0, 1.299, 3, 0.1, 3)
+
+[node name="PennantBank" parent="Decor" instance=ExtResource("pennant")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 3.4, 0.1, -1.6)
+
+[node name="TowerGateNW" parent="Decor" instance=ExtResource("tower")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13, 0.1, -4)
+
+[node name="WallGateN1" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 15, 0.1, -4)
+
+[node name="WallGateN2" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17, 0.1, -4)
+
+[node name="WallGateN3" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 19, 0.1, -4)
+
+[node name="WallGateN4" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 21, 0.1, -4)
+
+[node name="WallGateN5" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 23, 0.1, -4)
+
+[node name="BlockGateSouthOfEntry" parent="Decor" instance=ExtResource("block")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13, 0.1, 3.2)
+
+[node name="WallGateNorthOfEntry" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 13, 0.1, -2.4)
+
+[node name="BannerGate1" parent="Decor" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, 17, 0.3, -2.95)
+
+[node name="BannerGate2" parent="Decor" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, 21, 0.3, -2.95)
+
+[node name="CatapultYard" parent="Decor" instance=ExtResource("catapult")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 16.6, 0.1, 3.7)
+
+[node name="RocksYard" parent="Decor" instance=ExtResource("rocks_large")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 22.8, 0.1, 4.1)
+
+[node name="WallTerraceN1" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 27, 1.1, -3)
+
+[node name="WallTerraceN2" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 29, 1.1, -3)
+
+[node name="WallTerraceN3" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 31, 1.1, -3)
+
+[node name="WallTerraceN4" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 33, 1.1, -3)
+
+[node name="WatchTowerTerrace" parent="Decor" instance=ExtResource("watch_tower")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 35, 1.1, -3)
+
+[node name="BannerTerrace" parent="Decor" instance=ExtResource("banner")]
+transform = Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, 31, 1.3, -1.95)
+
+[node name="TowerExit" parent="Decor" instance=ExtResource("tower")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 47, 0.1, -2.5)
+
+[node name="WallExit" parent="Decor" instance=ExtResource("wall")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 49, 0.1, -2.5)
+
+[node name="PennantExit1" parent="Decor" instance=ExtResource("pennant")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 52.6, 0.1, -2.6)
+
+[node name="PennantExit2" parent="Decor" instance=ExtResource("pennant")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 52.6, 0.1, 2.6)
+
+[node name="FoundBank1" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, -2.7, -6.96, -2.7)
+
+[node name="FoundBank2" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 2.7, -6.96, 2.7)
+
+[node name="FoundBank3" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, -2.7, -6.96, 2.7)
+
+[node name="FoundYard1" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 13.3, -6.96, -3.7)
+
+[node name="FoundYard2" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 22.7, -6.96, 3.7)
+
+[node name="FoundYard3" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 13.3, -6.96, 3.7)
+
+[node name="FoundYard4" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 22.7, -6.96, -3.7)
+
+[node name="FoundTerrace1" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 27.3, -6.96, -2.7)
+
+[node name="FoundTerrace2" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 34.7, -6.96, 2.7)
+
+[node name="FoundTerrace3" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 27.3, -6.96, 2.7)
+
+[node name="FoundTerrace4" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 34.7, -6.96, -2.7)
+
+[node name="FoundExit1" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 47.3, -6.96, -2.2)
+
+[node name="FoundExit2" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 51.7, -6.96, 2.2)
+
+[node name="FoundExit3" parent="Decor/Cliffs" instance=ExtResource("foundation")]
+transform = Transform3D(2.6, 0, 0, 0, 6, 0, 0, 0, 2.6, 47.3, -6.96, 2.2)
+
+[node name="GuardWestStart" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.1, -1)
+
+[node name="GuardEastStart" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0.1, 1.5)
+
+[node name="BallistaStart" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0.1, -1.5)
+
+[node name="ChargerStart" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, 1.1, 1.5)
+
+[node name="Coin1" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.2, -2.5)
+
+[node name="Coin2" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.2, 0)
+
+[node name="Coin3" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 1.2, 1.8)
+
+[node name="Coin4" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.2, -1.5)
+
+[node name="Coin5" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1.2, 2.5)
+
+[node name="Coin6" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1.7, 0)
+
+[node name="Coin7" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 2.2, 2.5)
+
+[node name="Coin8" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 2.2, -1)
+
+[node name="Coin9" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 2.2, 1)
+
+[node name="Coin10" parent="Coins" instance=ExtResource("coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 1.2, 2)
+
+[node name="SwordPickup" parent="." instance=ExtResource("sword")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.8, -1.5)
+
+[node name="PotionPickup" parent="." instance=ExtResource("potion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.45, -1)
+
+[node name="Exit" parent="." instance=ExtResource("exit")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 51, 0.1, 0.5)
+
+[node name="AmbientDust" parent="." instance=ExtResource("ambient_dust")]
+
+[node name="Lighting" parent="." instance=ExtResource("lighting_castle")]
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 2)
+
+[node name="CastleMoat" parent="." instance=ExtResource("moat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, 0)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
+
+[node name="TouchControls" parent="." instance=ExtResource("touch")]
+
+[node name="CameraPivot" parent="." instance=ExtResource("camera")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, 0, 0, 0)
+
+[node name="PauseMenu" parent="." instance=ExtResource("pause")]
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_level")
+script = ExtResource("level_nav")

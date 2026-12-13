@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dusk"]
+sky_top_color = Color(0.2, 0.17, 0.38, 1)
+sky_horizon_color = Color(0.92, 0.55, 0.38, 1)
+ground_bottom_color = Color(0.04, 0.04, 0.09, 1)
+ground_horizon_color = Color(0.35, 0.25, 0.32, 1)
+ground_curve = 0.08
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Sky_dusk"]
+sky_material = SubResource("ProceduralSkyMaterial_dusk")
+
+[sub_resource type="Environment" id="Environment_castle"]
+background_mode = 2
+sky = SubResource("Sky_dusk")
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.6, 0.8, 1)
+ambient_light_energy = 0.75
+reflected_light_source = 1
+glow_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.08, 0.06, 0.15, 1)
+fog_sun_scatter = 0.0
+fog_density = 1.0
+fog_height = -0.6
+fog_height_density = 1.4
+fog_depth_curve = 1.6
+fog_depth_begin = 18.0
+fog_depth_end = 40.0
+
+[node name="Lighting" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_castle")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.642788, 0, 0.766044, 0.405942, 0.848048, 0.340626, -0.649643, 0.529919, -0.545115, 0, 0, 0)
+light_color = Color(1, 0.78, 0.6, 1)
+light_energy = 1.2
+shadow_enabled = true
