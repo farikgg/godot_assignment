@@ -4,9 +4,23 @@
 [ext_resource type="PackedScene" uid="uid://10vjxdluiayx" path="res://assets/Map/weapon-sword.glb" id="2_model"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/sword.tscn" id="3_weapon"]
 [ext_resource type="AudioStream" path="res://assets/Audio/randomizers/pickup.tres" id="snd_pickup_sound"]
+[ext_resource type="Script" path="res://scripts/props/pickup_shadow.gd" id="4_pshadow"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_pickup"]
 radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pshadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.03, 0.03, 0.06, 0.48)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pshadow"]
+material = SubResource("StandardMaterial3D_pshadow")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.01
+radial_segments = 24
+rings = 1
 
 [sub_resource type="Animation" id="Animation_spin_bob"]
 resource_name = "spin_bob"
@@ -59,3 +73,8 @@ transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, -0.25, 0)
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_pickup")
 autoplay = &"spin_bob"
+
+[node name="PickupShadow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pshadow")
+script = ExtResource("4_pshadow")

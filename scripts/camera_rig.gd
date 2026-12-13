@@ -12,9 +12,6 @@ const STEP_DEGREES: float = 90.0
 ## The pivot stays put while the player is closer than this (metres, ground plane).
 @export var dead_zone: float = 1.5
 
-# accumulated during a turn (wrapping mid-tween would spin the long way round),
-# folded back into 0–360 once the turn is over
-var _target_yaw: float = 0.0
 var _tween: Tween
 # set the moment a turn command is accepted and cleared only when its tween finishes,
 # so any number of presses arriving in one frame or during the turn count as one
@@ -40,7 +37,7 @@ func _ready() -> void:
 	_noise = FastNoiseLite.new()
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	SaveGame.effects_enabled_changed.connect(_on_effects_enabled_changed)
-	_target_yaw = rotation_degrees.y
+	rotation.y = wrapf(rotation.y, -PI, PI)
 	_target = get_tree().get_first_node_in_group("player") as Node3D
 	if _target == null:
 		push_error("CameraRig: no Node3D in group \"player\"")
@@ -130,15 +127,15 @@ func is_turning() -> bool:
 	return _turning
 
 func _turn_by(delta_degrees: float) -> void:
-	_target_yaw += delta_degrees
+	var start_y: float = rotation.y
+	var target_y: float = start_y + deg_to_rad(delta_degrees)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()
-	_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_property(self, "rotation_degrees:y", _target_yaw, turn_duration)
+	_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "rotation:y", target_y, turn_duration)
 	_tween.finished.connect(_on_turn_finished)
 
 func _on_turn_finished() -> void:
-	_target_yaw = fposmod(_target_yaw, 360.0)
-	rotation_degrees.y = _target_yaw
+	rotation.y = wrapf(rotation.y, -PI, PI)
 	_turning = false
