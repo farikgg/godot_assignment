@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://scenes/ui/settings/settings_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/settings/layout_editor.gd" id="2_script"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="3_safe_area"]
+
+[node name="LayoutEditor" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627451, 0.0666667, 0.105882, 0.95)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_safe_area")
+
+[node name="Area" type="Control" parent="SafeArea"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Frame" type="ReferenceRect" parent="SafeArea/Area"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.556863, 0.576471, 0.811765, 0.9)
+border_width = 4.0
+editor_only = false
+
+[node name="Toolbar" type="PanelContainer" parent="SafeArea/Area"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 550.0
+offset_top = 140.0
+offset_right = 1370.0
+offset_bottom = 940.0
+theme_type_variation = &"SettingsSidebar"
+
+[node name="Layout" type="VBoxContainer" parent="SafeArea/Area/Toolbar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="SafeArea/Area/Toolbar/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.772549, 0.270588, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SizeRow" type="HBoxContainer" parent="SafeArea/Area/Toolbar/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SizeLabel" type="Label" parent="SafeArea/Area/Toolbar/Layout/SizeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LAYOUT_SIZE"
+
+[node name="SizeValue" type="Label" parent="SafeArea/Area/Toolbar/Layout/SizeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+horizontal_alignment = 2
+
+[node name="SizeSlider" type="HSlider" parent="SafeArea/Area/Toolbar/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+min_value = 0.6
+max_value = 1.6
+step = 0.05
+value = 1.0
+editable = false
+
+[node name="OpacityRow" type="HBoxContainer" parent="SafeArea/Area/Toolbar/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="OpacityLabel" type="Label" parent="SafeArea/Area/Toolbar/Layout/OpacityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LAYOUT_OPACITY"
+
+[node name="OpacityValue" type="Label" parent="SafeArea/Area/Toolbar/Layout/OpacityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+auto_translate_mode = 2
+horizontal_alignment = 2
+
+[node name="OpacitySlider" type="HSlider" parent="SafeArea/Area/Toolbar/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+min_value = 0.3
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="Buttons" type="GridContainer" parent="SafeArea/Area/Toolbar/Layout"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="LeftHandedButton" type="Button" parent="SafeArea/Area/Toolbar/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SettingsTab"
+toggle_mode = true
+text = "LAYOUT_LEFT_HANDED"
+autowrap_mode = 3
+
+[node name="ResetSelectedButton" type="Button" parent="SafeArea/Area/Toolbar/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "LAYOUT_RESET_SELECTED"
+autowrap_mode = 3
+
+[node name="ResetAllButton" type="Button" parent="SafeArea/Area/Toolbar/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LAYOUT_RESET_ALL"
+autowrap_mode = 3
+
+[node name="CancelButton" type="Button" parent="SafeArea/Area/Toolbar/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "COMMON_CANCEL"
+autowrap_mode = 3
+
+[node name="DoneButton" type="Button" parent="SafeArea/Area/Toolbar/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+text = "LAYOUT_DONE"
+
+[node name="Previews" type="Control" parent="SafeArea/Area"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Outlines" type="Control" parent="SafeArea/Area"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

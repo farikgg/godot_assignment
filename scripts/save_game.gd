@@ -10,14 +10,21 @@ signal changed
 signal effects_enabled_changed(enabled: bool)
 ## The language changed (set_language or a load); the locale is already switched.
 signal language_changed(code: String)
+## The key bindings changed (set_key_bindings or a load); InputBindings applies them.
+signal key_bindings_changed(data: Dictionary)
+## The touch layout changed (set_touch_layout or a load).
+signal touch_layout_changed(data: Dictionary)
 
 const SAVE_PATH: String = "user://save.json"
 const TMP_SUFFIX: String = ".tmp"
 ## 2 added effects_enabled; a version-1 save has no such field and reads it as the default.
 ## 3 added language; an older save has none and gets the system language (v2 -> v3 migration).
-const VERSION: int = 3
+## 4 added key_bindings and touch_layout; an older save has none and gets the defaults.
+const VERSION: int = 4
 const EFFECTS_SINCE_VERSION: int = 2
 const LANGUAGE_SINCE_VERSION: int = 3
+const KEY_BINDINGS_SINCE_VERSION: int = 4
+const TOUCH_LAYOUT_SINCE_VERSION: int = 4
 const DEFAULT_EFFECTS_ENABLED: bool = true
 const DEFAULT_NAME: String = "Player"
 ## Same limit as the name field in the main menu.
@@ -49,10 +56,12 @@ const KEY_MUSIC_VOLUME: String = "music_volume"
 const KEY_SFX_VOLUME: String = "sfx_volume"
 const KEY_EFFECTS_ENABLED: String = "effects_enabled"
 const KEY_LANGUAGE: String = "language"
+const KEY_KEY_BINDINGS: String = "key_bindings"
+const KEY_TOUCH_LAYOUT: String = "touch_layout"
 const KNOWN_KEYS: Array[String] = [
 	KEY_VERSION, KEY_PLAYER_NAME, KEY_SELECTED_HERO, KEY_UNLOCKED_HEROES, KEY_UNLOCKED_LEVELS,
 	KEY_BEST_SCORE, KEY_BEST_TIME, KEY_BEST_TOTAL, KEY_TOTAL_COINS, KEY_MUSIC_VOLUME, KEY_SFX_VOLUME,
-	KEY_EFFECTS_ENABLED, KEY_LANGUAGE,
+	KEY_EFFECTS_ENABLED, KEY_LANGUAGE, KEY_KEY_BINDINGS, KEY_TOUCH_LAYOUT,
 ]
 
 ## Tests point this at a scratch file so the real save is untouched.
@@ -76,6 +85,10 @@ var sfx_volume: float = DEFAULT_VOLUME
 var effects_enabled: bool = DEFAULT_EFFECTS_ENABLED
 ## One of Localization.LANGUAGES; a new player (or an old save) starts with the system language.
 var language: String = Localization.FALLBACK
+## Keyboard / mouse bindings as BindingModel.to_dict() (always valid: set through the model).
+var key_bindings: Dictionary = {}
+## On-screen control layout as TouchLayoutModel.to_dict() (always valid: set through the model).
+var touch_layout: Dictionary = {}
 
 var _save_timer: Timer
 ## Bus levels from default_bus_layout.tres: the sliders scale on top of this mix.
@@ -125,6 +138,8 @@ func load_game() -> Error:
 	changed.emit()
 	effects_enabled_changed.emit(effects_enabled)
 	language_changed.emit(language)
+	key_bindings_changed.emit(key_bindings.duplicate(true))
+	touch_layout_changed.emit(touch_layout.duplicate(true))
 	return result
 
 # null when the file is missing, unreadable or not JSON (with a warning except for a missing file)
@@ -159,6 +174,8 @@ func _set_defaults() -> void:
 	sfx_volume = DEFAULT_VOLUME
 	effects_enabled = DEFAULT_EFFECTS_ENABLED
 	language = Localization.system_language()
+	key_bindings = BindingDefaults.new_model().to_dict()
+	touch_layout = TouchLayoutModel.new().to_dict()
 
 func _set_progress_defaults() -> void:
 	unlocked_heroes = _default_heroes()
@@ -227,6 +244,22 @@ func _apply_data(data: Dictionary) -> void:
 	effects_enabled = _read_bool(data, KEY_EFFECTS_ENABLED, DEFAULT_EFFECTS_ENABLED,
 		version < EFFECTS_SINCE_VERSION)
 	language = _read_language(data, version < LANGUAGE_SINCE_VERSION)
+	key_bindings = _read_model(data, KEY_KEY_BINDINGS, BindingDefaults.new_model(),
+		version < KEY_BINDINGS_SINCE_VERSION)
+	touch_layout = _read_model(data, KEY_TOUCH_LAYOUT, TouchLayoutModel.new(),
+		version < TOUCH_LAYOUT_SINCE_VERSION)
+
+# a nested field checked entry by entry by its model (BindingModel / TouchLayoutModel): every bad
+# entry falls back to its default with a warning; an older save without the field gets the defaults
+func _read_model(data: Dictionary, key: String, model: RefCounted, older_save: bool) -> Dictionary:
+	if not data.has(key):
+		if not older_save:
+			push_warning("SaveGame: field '%s' missing, using the default" % key)
+		return model.call("to_dict")
+	var report: Array[String] = model.call("from_dict", data[key])
+	for line in report:
+		push_warning("SaveGame: %s: %s" % [key, line])
+	return model.call("to_dict")
 
 # a saved language the game no longer has falls back to the system language
 func _read_language(data: Dictionary, older_save: bool) -> String:
@@ -400,6 +433,8 @@ func to_dict() -> Dictionary:
 		KEY_SFX_VOLUME: sfx_volume,
 		KEY_EFFECTS_ENABLED: effects_enabled,
 		KEY_LANGUAGE: language,
+		KEY_KEY_BINDINGS: key_bindings.duplicate(true),
+		KEY_TOUCH_LAYOUT: touch_layout.duplicate(true),
 	}
 
 ## Writes the save now (a pending queued save is folded into this one).
@@ -437,7 +472,8 @@ func queue_save() -> void:
 func has_pending_save() -> bool:
 	return _save_timer != null and not _save_timer.is_stopped()
 
-## Clears progress (levels, records, coins, heroes) and saves; name, volumes, effects and language stay.
+## Clears progress (levels, records, coins, heroes) and saves; name, volumes, effects, language,
+## key bindings and touch layout stay.
 func reset() -> void:
 	_set_progress_defaults()
 	save_game()
@@ -525,6 +561,43 @@ func set_language(code: String) -> bool:
 	changed.emit()
 	language_changed.emit(language)
 	return true
+
+## Stores new key bindings (a BindingModel.to_dict()); false (and nothing changes) when `data` does
+## not pass the model's checks as it is.
+func set_key_bindings(data: Dictionary) -> bool:
+	var clean: Variant = _validated(KEY_KEY_BINDINGS, data, BindingDefaults.new_model())
+	if clean == null:
+		return false
+	if clean == key_bindings:
+		return true
+	key_bindings = clean
+	queue_save()
+	changed.emit()
+	key_bindings_changed.emit(key_bindings.duplicate(true))
+	return true
+
+## Stores a new touch layout (a TouchLayoutModel.to_dict()); false (and nothing changes) when
+## `data` does not pass the model's checks as it is.
+func set_touch_layout(data: Dictionary) -> bool:
+	var clean: Variant = _validated(KEY_TOUCH_LAYOUT, data, TouchLayoutModel.new())
+	if clean == null:
+		return false
+	if clean == touch_layout:
+		return true
+	touch_layout = clean
+	queue_save()
+	changed.emit()
+	touch_layout_changed.emit(touch_layout.duplicate(true))
+	return true
+
+# the model's clean copy of `data`, or null (with warnings) when the model had to fix anything
+func _validated(key: String, data: Dictionary, model: RefCounted) -> Variant:
+	var report: Array[String] = model.call("from_dict", data)
+	if not report.is_empty():
+		for line in report:
+			push_warning("SaveGame: %s refused: %s" % [key, line])
+		return null
+	return model.call("to_dict")
 
 func _apply_audio() -> void:
 	_apply_bus(MUSIC_BUS, music_volume)
