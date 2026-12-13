@@ -9,16 +9,40 @@ const CHAPTER_ASSETS: Dictionary = {
 		"frame_small": "res://assets/ui_gen/forest_frame_small.png",
 		"frame_large": "res://assets/ui_gen/forest_frame_large.png",
 		"accent": Color(0.55, 0.92, 0.56, 1.0),
+		"tex_margin_large": 74.0,
+		"tex_margin_small": 37.0,
 	},
 	3: {
 		"button": "res://assets/ui_gen/castle_button.png",
 		"frame_small": "res://assets/ui_gen/castle_frame_small.png",
 		"frame_large": "res://assets/ui_gen/castle_frame_large.png",
 		"accent": Color(0.95, 0.78, 0.30, 1.0),
+		"tex_margin_large": 76.0,
+		"tex_margin_small": 38.0,
 	},
 }
 
+const BG_PATHS: Dictionary = {
+	1: "res://assets/ui_gen/bg_menu.jpg",
+	2: "res://assets/ui_gen/bg_forest.jpg",
+	3: "res://assets/ui_gen/bg_castle.jpg",
+}
+
 static var _cache: Dictionary = {}
+static var _bg_cache: Dictionary = {}
+
+## Returns the background artwork texture for `chapter` (1 = Dungeon, 2 = Forest, 3 = Castle).
+static func bg_texture(chapter: int) -> Texture2D:
+	var key: int = chapter if BG_PATHS.has(chapter) else 1
+	if _bg_cache.has(key):
+		return _bg_cache[key] as Texture2D
+	var path: String = BG_PATHS[key]
+	if not ResourceLoader.exists(path):
+		return null
+	var tex: Texture2D = load(path) as Texture2D
+	if tex != null:
+		_bg_cache[key] = tex
+	return tex
 
 ## Returns a Theme for `chapter` (2 = Forest, 3 = Castle), or null for Chapter 1 (Dungeon).
 static func get_theme(chapter: int) -> Theme:
@@ -34,10 +58,12 @@ static func get_theme(chapter: int) -> Theme:
 		return null
 
 	var theme := Theme.new()
-	var panel_large := _make_frame_style(tex_large, 84.0, 84.0, 68.0)
+	var t_large: float = spec.get("tex_margin_large", 68.0)
+	var t_small: float = spec.get("tex_margin_small", 34.0)
+	var panel_large := _make_frame_style(tex_large, 84.0, 84.0, t_large)
 	theme.set_stylebox(&"panel", &"PanelContainer", panel_large)
 
-	var panel_small := _make_frame_style(tex_small, 42.0, 38.0, 34.0)
+	var panel_small := _make_frame_style(tex_small, 42.0, 38.0, t_small)
 	theme.set_type_variation(&"HudPanel", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"HudPanel", panel_small)
 

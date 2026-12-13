@@ -19,7 +19,10 @@ func _ready() -> void:
 	if _title != null:
 		_title.add_theme_color_override(&"font_color", ChapterTheme.title_color(ch))
 	if _background != null:
-		_background.self_modulate = ChapterTheme.win_bg_tint(ch)
+		var ch_bg: Texture2D = ChapterTheme.bg_texture(ch)
+		if ch_bg != null:
+			_background.texture = ch_bg
+		_background.self_modulate = Color.WHITE
 	_show_gold()
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_menu_button.grab_focus()

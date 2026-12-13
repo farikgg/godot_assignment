@@ -33,6 +33,8 @@ const LEVELS_TITLE_KEY: String = "LEVELS_TITLE"
 
 ## Chapter shown (LevelData.chapter).
 var chapter: int = 1
+var _default_bg: Texture2D
+var _bg_saved: bool = false
 
 func _ready() -> void:
 	_back_button.pressed.connect(close)
@@ -46,8 +48,12 @@ func _notification(what: int) -> void:
 
 func open() -> void:
 	chapter = _last_open_chapter()
-	_rebuild()
+	var bg: TextureRect = _find_menu_bg()
+	if bg != null and not _bg_saved:
+		_default_bg = bg.texture
+		_bg_saved = true
 	visible = true
+	_rebuild()
 	_fit_height.call_deferred()
 
 func _enter_tree() -> void:
@@ -79,7 +85,21 @@ func _fit_height() -> void:
 
 func close() -> void:
 	visible = false
+	_restore_menu_bg()
 	closed.emit()
+
+func _exit_tree() -> void:
+	_restore_menu_bg()
+
+func _find_menu_bg() -> TextureRect:
+	var scene: Node = get_tree().current_scene if is_inside_tree() else null
+	return scene.get_node_or_null("Background") as TextureRect if scene != null else null
+
+func _restore_menu_bg() -> void:
+	if _bg_saved:
+		var bg: TextureRect = _find_menu_bg()
+		if bg != null:
+			bg.texture = _default_bg
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
@@ -113,6 +133,12 @@ func _update_chapter_row() -> void:
 	_title_label.text = title if count > 1 and not title.is_empty() else LEVELS_TITLE_KEY
 	theme = ChapterTheme.get_theme(chapter)
 	_title_label.add_theme_color_override(&"font_color", ChapterTheme.title_color(chapter))
+	if visible:
+		var bg: TextureRect = _find_menu_bg()
+		if bg != null:
+			var ch_bg: Texture2D = ChapterTheme.bg_texture(chapter)
+			if ch_bg != null:
+				bg.texture = ch_bg
 	_prev_chapter_button.visible = count > 1
 	_next_chapter_button.visible = count > 1
 	_prev_chapter_button.disabled = chapter <= 1
