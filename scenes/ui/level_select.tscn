@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/ui/reward_button.gd" id="2_reward"]
+[ext_resource type="Texture2D" path="res://assets/ui_gen/arrow_left.png" id="3_left"]
+[ext_resource type="Texture2D" path="res://assets/ui_gen/arrow_right.png" id="4_right"]
 
 [node name="LevelSelect" type="PanelContainer"]
 custom_minimum_size = Vector2(1100, 0)
@@ -30,10 +32,33 @@ theme_override_font_sizes/font_size = 44
 text = "LEVELS_TITLE"
 horizontal_alignment = 1
 
-[node name="LevelList" type="VBoxContainer" parent="Content"]
+[node name="ChapterRow" type="HBoxContainer" parent="Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 18
+alignment = 1
+
+[node name="PrevChapterButton" type="Button" parent="Content/ChapterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_vertical = 4
+icon = ExtResource("3_left")
+icon_alignment = 1
+
+[node name="LevelList" type="VBoxContainer" parent="Content/ChapterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="NextChapterButton" type="Button" parent="Content/ChapterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_vertical = 4
+icon = ExtResource("4_right")
+icon_alignment = 1
 
 [node name="BottomRow" type="HBoxContainer" parent="Content"]
 layout_mode = 2

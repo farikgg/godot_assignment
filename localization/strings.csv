@@ -57,3 +57,9 @@ WIN_MENU,Main menu,В главное меню,Басты мәзірге
 ADS_REWARD_BUTTON,Watch ad: +1 heart next level,Реклама: +1 сердце на следующий уровень,Жарнама: келесі деңгейге +1 жүрек
 ADS_REWARD_READY,+1 heart waits on the next level,+1 сердце ждёт на следующем уровне,Келесі деңгейде +1 жүрек күтіп тұр
 SETTINGS_PRIVACY,Privacy options,Конфиденциальность,Құпиялылық
+CHAPTER_1_TITLE,Chapter 1 — The Dungeon,Глава 1 — Подземелье,1-тарау — Зындан
+CHAPTER_2_TITLE,Chapter 2 — The Forest,Глава 2 — Лес,2-тарау — Орман
+LEVEL_4_TITLE,Level 4 — Forest Edge,Уровень 4 — Лесная опушка,4-деңгей — Орман шеті
+LEVEL_5_TITLE,Level 5 — Archers' Camp,Уровень 5 — Лагерь лучников,5-деңгей — Садақшылар лагері
+LEVEL_6_TITLE,Level 6 — Chieftain's Glade,Уровень 6 — Поляна вожака,6-деңгей — Көсемнің алаңқайы
+BOSS_FOREST_NAME,Forest Chieftain,Лесной вожак,Орман көсемі

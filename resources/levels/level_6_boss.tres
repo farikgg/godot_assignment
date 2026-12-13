@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/enemy_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/forest_boss.tscn" id="r1"]
+[ext_resource type="Resource" path="res://resources/enemies/forest_boss.tres" id="r2"]
+
+[sub_resource type="Resource" id="boss"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r2")
+marker = &"BossSpawn"
+
+[resource]
+script = ExtResource("1_script")
+id = &"level_6_boss"
+title = "LEVEL_6_TITLE"
+scene_path = "res://scenes/levels/level_6_boss.tscn"
+unlocked_by_default = false
+next_level_id = &""
+chapter = 2
+par_time_sec = 120.0
+goal = 1
+enemy_spawns = Array[ExtResource("2_spawn")]([SubResource("boss")])

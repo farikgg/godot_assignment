@@ -62,10 +62,10 @@ func current_level_id() -> StringName:
 	var level: LevelData = current_level()
 	return level.id if level != null else &""
 
-## True when completing the current level ends the run.
+## True when completing the current level ends the run (the last level of its chapter).
 func is_last_level() -> bool:
 	var level: LevelData = current_level()
-	return level != null and level.next_level_id == &""
+	return level != null and catalog.ends_run(level)
 
 ## Starts the campaign at its first level.
 func start_game() -> Error:
@@ -89,11 +89,11 @@ func start_level(index: int) -> Error:
 	run_from_start = level.unlocked_by_default
 	return _change_scene(level.scene_path)
 
-## Banks `coins` from the finished level and loads its next_level_id, or the win screen.
-## The result itself (records, unlock) is recorded by the level through SaveGame.
+## Banks `coins` from the finished level and loads its next_level_id, or the win screen at the end
+## of a chapter. The result itself (records, unlock) is recorded by the level through SaveGame.
 func next_level(coins: int = 0) -> Error:
 	var level: LevelData = current_level()
-	if level == null or level.next_level_id == &"":
+	if level == null or catalog.ends_run(level):
 		return go_to_win(coins)
 	var next_index: int = catalog.index_of_id(level.next_level_id)
 	if next_index == -1:

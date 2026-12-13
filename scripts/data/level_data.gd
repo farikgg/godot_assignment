@@ -19,7 +19,11 @@ enum Goal {
 ## Open from the first start (the campaign's first level).
 @export var unlocked_by_default: bool = false
 ## Completing this level unlocks it and "next" goes there; empty = the run ends on the win screen.
+## A next level in another chapter is only unlocked: the run still ends on the win screen.
 @export var next_level_id: StringName
+## Chapter of the campaign, from 1; the level select shows one chapter at a time
+## (LevelCatalog.chapter_titles names them).
+@export var chapter: int = 1
 ## Target time shown next to the best time; 0 = no target.
 @export var par_time_sec: float = 0.0
 

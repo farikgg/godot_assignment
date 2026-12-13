@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/kill_zone.tscn" id="1_kill"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chasm"]
+shading_mode = 0
+albedo_color = Color(0.04, 0.08, 0.06, 1)
+
+[node name="ForestChasm" instance=ExtResource("1_kill")]
+
+[node name="Abyss" parent="." index="1"]
+material_override = SubResource("StandardMaterial3D_chasm")
