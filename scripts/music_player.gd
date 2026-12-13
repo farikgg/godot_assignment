@@ -10,8 +10,10 @@ extends Node
 ## Amplify (default_bus_layout.tres, disabled); they are enabled and tweened only while paused and
 ## disabled again on resume, scene change, menu and quit.
 
-const MENU_TRACK: String = "res://assets/Audio/8-bit_sound.ogg"
+const MENU_TRACK: String = "res://assets/Audio/menu_music.wav"
 const LEVEL_TRACK: String = "res://assets/Audio/levels_music.wav"
+const FOREST_TRACK: String = "res://assets/Audio/forest_music.wav"
+const CASTLE_TRACK: String = "res://assets/Audio/castle_music.wav"
 const BOSS_TRACK: String = "res://assets/Audio/final_round_music.wav"
 const BUS: StringName = &"Music"
 ## Below this linear gain a player counts as silent and is released.
@@ -57,9 +59,17 @@ func _ready() -> void:
 func play_menu() -> void:
 	play_track(MENU_TRACK)
 
-## Level music; `boss` picks the arena track when it exists.
-func play_level(boss: bool = false) -> void:
-	play_track(BOSS_TRACK if boss and ResourceLoader.exists(BOSS_TRACK) else LEVEL_TRACK)
+## Level music; `boss` picks the arena track when it exists, otherwise the chapter track.
+func play_level(boss: bool = false, chapter: int = 1) -> void:
+	if boss and ResourceLoader.exists(BOSS_TRACK):
+		play_track(BOSS_TRACK)
+		return
+	if chapter == 2 and ResourceLoader.exists(FOREST_TRACK):
+		play_track(FOREST_TRACK)
+	elif chapter == 3 and ResourceLoader.exists(CASTLE_TRACK):
+		play_track(CASTLE_TRACK)
+	else:
+		play_track(LEVEL_TRACK)
 
 ## Crossfades to `path` (looped). The track already asked for is a no-op; a missing file fades to
 ## silence (with one warning from Sfx.load_stream).

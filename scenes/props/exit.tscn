@@ -2,9 +2,25 @@
 
 [ext_resource type="Script" path="res://scripts/exit.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/props/pulse_zone.tscn" id="2_pulse"]
+[ext_resource type="Shader" path="res://shaders/portal_beam.gdshader" id="3_beam_shader"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
 size = Vector3(1.8, 1.5, 1.8)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_beam"]
+render_priority = 0
+shader = ExtResource("3_beam_shader")
+shader_parameter/beam_color = Color(1, 0.72, 0.25, 0.36)
+shader_parameter/pulse_speed = 2.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+top_radius = 0.8
+bottom_radius = 0.95
+height = 3.0
+radial_segments = 24
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [node name="Exit" type="Area3D" groups=["exit"]]
 collision_layer = 0
@@ -16,6 +32,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_exit")
 
 [node name="PulseZone" parent="." instance=ExtResource("2_pulse")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+
+[node name="PortalBeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+cast_shadow = 0
+material_override = SubResource("ShaderMaterial_beam")
+mesh = SubResource("CylinderMesh_beam")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

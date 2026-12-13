@@ -5,6 +5,9 @@ extends CanvasLayer
 @onready var _restart_button: Button = %RestartButton
 @onready var _menu_button: Button = %MenuButton
 @onready var _panel: Control = $SafeArea/Content/Panel
+@onready var _safe_area: Control = $SafeArea
+@onready var _dim: ColorRect = $Dim
+@onready var _title: Label = $SafeArea/Content/Panel/Content/Title
 ## Opened over the paused level; AdService stays on PAUSE (no banner, no interstitial).
 @onready var _settings: Control = $SettingsMenu
 
@@ -12,6 +15,8 @@ func _ready() -> void:
 	# keeps receiving input while everything else is paused
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	var cur: LevelData = GameFlow.current_level()
+	apply_chapter_theme(cur.chapter if cur != null else 1)
 	_resume_button.pressed.connect(set_paused.bind(false))
 	_settings_button.pressed.connect(_open_settings)
 	_settings.connect("closed", _on_settings_closed)
@@ -41,6 +46,15 @@ func set_paused(value: bool) -> void:
 func _open_settings() -> void:
 	_panel.visible = false
 	_settings.call("open", SettingsMenu.Context.PAUSE)
+
+## Applies chapter styling to the Pause card and backdrop without affecting SettingsMenu.
+func apply_chapter_theme(chapter: int) -> void:
+	if _safe_area != null:
+		_safe_area.theme = ChapterTheme.get_theme(chapter)
+	if _dim != null:
+		_dim.color = ChapterTheme.dim_color(chapter)
+	if _title != null:
+		_title.add_theme_color_override(&"font_color", ChapterTheme.title_color(chapter))
 
 func _on_settings_closed() -> void:
 	_panel.visible = true

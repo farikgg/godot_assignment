@@ -116,3 +116,91 @@ show_percentage = false
 
 [node name="Toast" parent="SafeArea/Content" instance=ExtResource("4_toast")]
 unique_name_in_owner = true
+
+[node name="CameraButton" type="Button" parent="SafeArea/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(275, 88)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -555.0
+offset_top = 56.0
+offset_right = -280.0
+offset_bottom = 144.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+text = "HUD_CAM_FPS"
+
+[node name="Crosshair" type="Control" parent="SafeArea/Content"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HBar" type="ColorRect" parent="SafeArea/Content/Crosshair"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 10.5
+offset_right = 22.0
+offset_bottom = 13.5
+mouse_filter = 2
+color = Color(1, 1, 1, 0.85)
+
+[node name="VBar" type="ColorRect" parent="SafeArea/Content/Crosshair"]
+layout_mode = 0
+offset_left = 10.5
+offset_top = 2.0
+offset_right = 13.5
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.85)
+
+[node name="StoryBanner" type="PanelContainer" parent="SafeArea/Content"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -450.0
+offset_top = -170.0
+offset_right = 450.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="StoryBox" type="VBoxContainer" parent="SafeArea/Content/StoryBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="StoryTitle" type="Label" parent="SafeArea/Content/StoryBanner/StoryBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="StoryBody" type="Label" parent="SafeArea/Content/StoryBanner/StoryBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3

@@ -10,6 +10,8 @@ extends Node
 const VIGNETTE_SCENE: String = "res://scenes/fx/vignette.tscn"
 const VIGNETTE_STRENGTH: StringName = &"strength"
 const VIGNETTE_INNER: StringName = &"inner_radius"
+const VIGNETTE_FLASH_COLOR: StringName = &"flash_color"
+const VIGNETTE_FLASH_STRENGTH: StringName = &"flash_strength"
 
 ## Where the WorldEnvironment is searched (the level); set by FxDirector before adding this node.
 var search_root: Node
@@ -20,6 +22,7 @@ var _original: Environment
 var _juiced: Environment
 var _vignette: CanvasLayer
 var _vignette_rect: ColorRect
+var _flash_tween: Tween
 
 func _ready() -> void:
 	_data = JuiceData.get_data()
@@ -52,6 +55,29 @@ func _apply(enabled: bool) -> void:
 		_world.environment = _juiced if on else _original
 	if _vignette != null:
 		_vignette.visible = on and _data.vignette_strength > 0.0
+	if not on:
+		if _flash_tween != null and _flash_tween.is_valid():
+			_flash_tween.kill()
+		var mat: ShaderMaterial = _vignette_rect.material as ShaderMaterial if _vignette_rect != null else null
+		if mat != null:
+			mat.set_shader_parameter(VIGNETTE_FLASH_STRENGTH, 0.0)
+
+## Brief coloured edge flash around the vignette (hero hurt, key/sword pickup); skipped when Effects OFF.
+func pulse_vignette(color: Color, peak: float, duration: float) -> void:
+	if not SaveGame.effects_enabled or _vignette == null or _vignette_rect == null:
+		return
+	var mat: ShaderMaterial = _vignette_rect.material as ShaderMaterial
+	if mat == null:
+		return
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	mat.set_shader_parameter(VIGNETTE_FLASH_COLOR, Vector3(color.r, color.g, color.b))
+	mat.set_shader_parameter(VIGNETTE_FLASH_STRENGTH, peak)
+	_flash_tween = create_tween()
+	_flash_tween.tween_method(
+		func(v: float) -> void: mat.set_shader_parameter(VIGNETTE_FLASH_STRENGTH, v),
+		peak, 0.0, duration
+	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _apply_juice(environment: Environment) -> void:
 	if not _data.post_ok():
@@ -83,8 +109,11 @@ func _build_vignette() -> void:
 		return
 	# never in the way of a touch, whatever the scene file says
 	_vignette_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	material = material.duplicate() as ShaderMaterial
+	_vignette_rect.material = material
 	material.set_shader_parameter(VIGNETTE_STRENGTH, _data.vignette_strength)
 	material.set_shader_parameter(VIGNETTE_INNER, _data.vignette_inner_radius)
+	material.set_shader_parameter(VIGNETTE_FLASH_STRENGTH, 0.0)
 	_vignette.visible = false
 	add_child(_vignette)
 

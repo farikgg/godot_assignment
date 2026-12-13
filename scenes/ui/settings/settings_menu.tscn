@@ -106,11 +106,14 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="SoundPage" type="VBoxContainer" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 18
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+alignment = 1
 
 [node name="MusicLabel" type="Label" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/SoundPage"]
 layout_mode = 2
@@ -140,20 +143,23 @@ value = 1.0
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 18
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+alignment = 1
 
 [node name="EffectsToggle" type="CheckButton" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/GamePage"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(480, 120)
+custom_minimum_size = Vector2(640, 120)
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 4
 text = "SETTINGS_EFFECTS_ON"
+alignment = 1
 
 [node name="ButtonReset" type="Button" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/GamePage"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(480, 120)
+custom_minimum_size = Vector2(640, 120)
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 4
 text = "SETTINGS_RESET"
 
 [node name="ControlsPage" type="VBoxContainer" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages"]
@@ -219,11 +225,14 @@ text = "CONTROLS_EDIT_LAYOUT"
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 18
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+alignment = 1
 
 [node name="LanguageLabel" type="Label" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/LanguagePage"]
 layout_mode = 2
 text = "SETTINGS_LANGUAGE"
+horizontal_alignment = 1
 
 [node name="LanguageRow" type="HBoxContainer" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/LanguagePage"]
 unique_name_in_owner = true
@@ -233,6 +242,7 @@ theme_override_constants/separation = 18
 [node name="LangEn" type="Button" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/LanguagePage/LanguageRow"]
 custom_minimum_size = Vector2(300, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
 toggle_mode = true
@@ -241,6 +251,7 @@ text = "LANG_EN"
 [node name="LangRu" type="Button" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/LanguagePage/LanguageRow"]
 custom_minimum_size = Vector2(300, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
 toggle_mode = true
@@ -249,6 +260,7 @@ text = "LANG_RU"
 [node name="LangKk" type="Button" parent="SafeArea/Content/Panel/Layout/Body/PageScroll/Pages/LanguagePage/LanguageRow"]
 custom_minimum_size = Vector2(300, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_pressed_color = Color(1, 0.772549, 0.270588, 1)
 theme_override_colors/font_hover_pressed_color = Color(1, 0.772549, 0.270588, 1)
 toggle_mode = true

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://kya2x2ycmcrp"]
 
-[ext_resource type="Texture2D" path="res://assets/ui_gen/bg_menu.jpg" id="4_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui_gen/bg_main_triptych.jpg" id="4_bg"]
 [ext_resource type="Texture2D" path="res://assets/ui_gen/sign.png" id="5_sign"]
 [ext_resource type="Script" path="res://scripts/title_label.gd" id="6_title"]
 [ext_resource type="PackedScene" path="res://scenes/ui/character_select.tscn" id="7_select"]
@@ -79,9 +79,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -369.0
-offset_top = -412.0
+offset_top = -482.0
 offset_right = 369.0
-offset_bottom = -40.0
+offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"ClearPanel"
@@ -105,21 +105,25 @@ columns = 2
 [node name="ButtonStart" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=1718474551]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_START"
 
 [node name="ButtonHeroes" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=1771300080]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_HEROES"
 
 [node name="ButtonSetting" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=223931339]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_SETTINGS"
 
 [node name="ButtonQuit" type="Button" parent="SafeArea/Content/MainPanel/Buttons/Grid" unique_id=540039282]
 custom_minimum_size = Vector2(360, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_QUIT"
 
 [node name="CharacterSelect" parent="SafeArea/Content" unique_id=1771300081 instance=ExtResource("7_select")]

@@ -14,6 +14,6 @@ func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		(node as BaseButton).pressed.connect(_play_click.bind(node))
 
-func _play_click(button: Node) -> void:
-	# the pause menu's buttons work during the pause, so the click must too
-	Sfx.play(click_sound, button, true)
+func _play_click(_button: Node) -> void:
+	# use `self` (autoload always in tree): navigation or list rebuilds may free `_button` mid-click
+	Sfx.play(click_sound, self, true)

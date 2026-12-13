@@ -1,14 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/props/floor_slab.gd" id="1_script"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
-albedo_color = Color(0.78, 0.79, 0.86, 1)
-roughness = 0.95
+[ext_resource type="Material" path="res://resources/materials/dungeon_floor.tres" id="2_mat"]
 
 [node name="FloorSlab" type="StaticBody3D"]
 script = ExtResource("1_script")
-material = SubResource("StandardMaterial3D_stone")
+material = ExtResource("2_mat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 

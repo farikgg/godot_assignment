@@ -10,6 +10,7 @@ const LEVEL_DONE_KEY: StringName = &"MSG_LEVEL_DONE"
 const WIN_KEY: StringName = &"WIN_TITLE"
 const GATE_OPEN_KEY: StringName = &"MSG_GATE_OPEN"
 const GATE_CLOSED_KEY: StringName = &"MSG_GATE_CLOSED"
+const EXIT_OPEN_KEY: StringName = &"MSG_EXIT_OPEN"
 const GAME_OVER_KEY: StringName = &"MSG_GAME_OVER"
 ## The sword hint names the controls the player actually has (see uses_touch_controls()).
 const SWORD_TOUCH_KEY: StringName = &"MSG_SWORD_TOUCH"
@@ -24,6 +25,18 @@ const BOSS_AWAKE_KEY: StringName = &"MSG_BOSS_AWAKE"
 const BOSS_ENRAGED_KEY: StringName = &"MSG_BOSS_ENRAGED"
 const BOSS_DEFEATED_KEY: StringName = &"MSG_BOSS_DEFEATED"
 const NEED_GOLD_KEY: StringName = &"MSG_NEED_GOLD"
+const CAM_FPS_KEY: StringName = &"MSG_CAM_FPS"
+const CAM_DEFAULT_KEY: StringName = &"MSG_CAM_DEFAULT"
+const STORY_DELAY: float = 0.35
+const STORY_DURATION: float = 6.8
+const STORY_BEATS: Dictionary[StringName, Array] = {
+	&"level_1": [&"STORY_CH1_TITLE", &"STORY_CH1"],
+	&"level_3_boss": [&"STORY_CH1_BOSS_TITLE", &"STORY_CH1_BOSS"],
+	&"level_4": [&"STORY_CH2_TITLE", &"STORY_CH2"],
+	&"level_6_boss": [&"STORY_CH2_BOSS_TITLE", &"STORY_CH2_BOSS"],
+	&"level_7": [&"STORY_CH3_TITLE", &"STORY_CH3"],
+	&"level_9_boss": [&"STORY_CH3_BOSS_TITLE", &"STORY_CH3_BOSS"],
+}
 const SPAWNER_SCENE: PackedScene = preload("res://scenes/systems/spawner.tscn")
 ## Spawned enemies go under this node when the scene has it (level 1 bakes navigation from it).
 const ENEMIES_NODE: NodePath = ^"Enemies"
@@ -41,6 +54,7 @@ var coins_total: int = 0
 var has_key: bool = false
 var _has_won: bool = false
 var _game_over: bool = false
+var _exit_was_ready: bool = false
 ## Seconds played in this attempt; stops at the win and while the game is paused.
 var elapsed_sec: float = 0.0
 ## This level's LevelData; null for a scene that is not in the catalog (nothing is spawned).
@@ -56,9 +70,18 @@ func _ready() -> void:
 		_spawn_content()
 	_add_fx_director()
 	_add_node_pool()
-	MusicPlayer.play_level(data != null and data.goal == LevelData.Goal.BOSS)
+	var chapter: int = data.chapter if data != null else 1
+	MusicPlayer.play_level(data != null and data.goal == LevelData.Goal.BOSS, chapter)
 	AdService.set_screen(AdPolicy.Screen.LEVEL)
+	hud.apply_chapter_theme(chapter)
+	_apply_pause_theme(chapter)
 	hud.set_player_name(Profile.player_name)
+	var rig: CameraRig = find_child("CameraPivot", true, false) as CameraRig
+	if rig != null:
+		rig.set_chapter_mode(chapter, data != null and data.goal == LevelData.Goal.BOSS)
+		hud.set_first_person(rig.is_first_person())
+		hud.camera_mode_pressed.connect(rig.toggle_first_person)
+		rig.mode_changed.connect(_on_camera_mode_changed)
 
 	# the score is gold, not coins: each coin is worth its PickupData.value
 	for coin in get_tree().get_nodes_in_group("coins"):
@@ -96,9 +119,13 @@ func _ready() -> void:
 
 	hud.set_coins(coins_collected, coins_total)
 	hud.set_key(has_key)
+	_refresh_exit_state(false)
 	# the title lives in the level's LevelData (resources/levels/)
 	if data != null and not data.title.is_empty():
 		hud.show_message(tr(data.title), TITLE_DURATION)
+	if data != null and STORY_BEATS.has(data.id):
+		var beat: Array = STORY_BEATS[data.id]
+		_schedule_story_banner(beat[0] as StringName, beat[1] as StringName)
 
 # --- spawning from LevelData ----------------------------------------------------------------
 
@@ -178,12 +205,41 @@ func _process(delta: float) -> void:
 func _on_coin_collected(value: int) -> void:
 	coins_collected += value
 	hud.set_coins(coins_collected, coins_total)
+	_refresh_exit_state(true)
 
 func _on_key_collected() -> void:
 	has_key = true
 	hud.set_key(true)
 	get_tree().call_group("locked_gate", "open")
 	_show_timed(tr(GATE_OPEN_KEY))
+	_refresh_exit_state(true)
+
+func _apply_pause_theme(chapter: int) -> void:
+	var pause_menu: Node = find_child("PauseMenu", true, false)
+	if pause_menu != null and pause_menu.has_method("apply_chapter_theme"):
+		pause_menu.call("apply_chapter_theme", chapter)
+
+func _on_camera_mode_changed(mode: CameraRig.Mode) -> void:
+	var is_fps: bool = mode == CameraRig.Mode.FIRST_PERSON
+	hud.set_first_person(is_fps)
+	_show_timed(tr(CAM_FPS_KEY if is_fps else CAM_DEFAULT_KEY))
+
+func _is_exit_ready() -> bool:
+	var required: int = data.coins_required if data != null else 0
+	var gold_ok: bool = coins_collected >= required
+	var gate_ok: bool = has_key or get_tree().get_nodes_in_group("locked_gate").is_empty()
+	return gold_ok and gate_ok
+
+func _refresh_exit_state(announce_open: bool) -> void:
+	var required: int = data.coins_required if data != null else 0
+	hud.set_gold_ready(coins_collected >= required)
+	var ready: bool = _is_exit_ready()
+	for exit_node in get_tree().get_nodes_in_group("exit"):
+		if exit_node.has_method("set_unlocked"):
+			exit_node.call("set_unlocked", ready)
+	if announce_open and ready and not _exit_was_ready:
+		_show_timed(tr(EXIT_OPEN_KEY))
+	_exit_was_ready = ready
 
 func _on_gate_hint_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player") and not has_key and not _has_won:
@@ -232,6 +288,7 @@ func _connect_boss(boss: Boss) -> void:
 	boss.health.changed.connect(hud.set_boss_hp)
 	boss.awakened.connect(_show_timed_key.bind(BOSS_AWAKE_KEY))
 	boss.enraged.connect(_show_timed_key.bind(BOSS_ENRAGED_KEY))
+	boss.enraged.connect(hud.pulse_boss_enraged)
 	boss.died.connect(_on_boss_died)
 	boss.defeated.connect(_on_boss_defeated)
 
@@ -240,6 +297,7 @@ func _on_boss_died() -> void:
 		return
 	# the hero can no longer lose: nothing restarts the level from here
 	_has_won = true
+	hud.hide_story()
 	GameEventBus.get_bus().level_won.emit(_hero_position())
 	Sfx.play(win_sound, self)
 	hud.show_message(tr(BOSS_DEFEATED_KEY))
@@ -254,6 +312,7 @@ func _on_player_died() -> void:
 	if _game_over or _has_won:
 		return
 	_game_over = true
+	hud.hide_story()
 	GameEventBus.get_bus().level_lost.emit(_hero_position())
 	Sfx.play(lose_sound, self)
 	hud.show_message(tr(GAME_OVER_KEY))
@@ -270,6 +329,7 @@ func _on_exit_reached() -> void:
 		_show_timed(tr(NEED_GOLD_KEY) % [coins_collected, required])
 		return
 	_has_won = true
+	hud.hide_story()
 	GameEventBus.get_bus().level_won.emit(_hero_position())
 	Sfx.play(win_sound, self)
 	hud.show_message(tr(WIN_KEY if GameFlow.is_last_level() else LEVEL_DONE_KEY))
@@ -300,3 +360,13 @@ func _show_timed_key(key: StringName) -> void:
 func _show_timed(text: String) -> void:
 	if not _has_won and not _game_over:
 		hud.show_message(text, MESSAGE_DURATION)
+
+func _schedule_story_banner(title_key: StringName, body_key: StringName) -> void:
+	var timer: SceneTreeTimer = get_tree().create_timer(STORY_DELAY, false)
+	timer.timeout.connect(func() -> void:
+		if not is_inside_tree() or _has_won or _game_over:
+			return
+		var title: String = tr(title_key)
+		var body: String = tr(body_key).format({"name": Profile.player_name})
+		hud.show_story(title, body, STORY_DURATION)
+	)
