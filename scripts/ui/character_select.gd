@@ -3,10 +3,24 @@ extends PanelContainer
 
 signal closed
 
-## The select button's state; the title and Back are keys in the scene. Hero names are not translated.
+## The select button's state and hero names; the title and Back are keys in the scene.
 const SELECT_KEY: StringName = &"HEROES_SELECT"
 const SELECTED_KEY: StringName = &"HEROES_SELECTED"
 const LOCKED_KEY: StringName = &"HEROES_LOCKED"
+const HERO_NAME_KEYS: Dictionary[StringName, StringName] = {
+	&"male_a": &"HERO_MALE_A",
+	&"male_b": &"HERO_MALE_B",
+	&"male_c": &"HERO_MALE_C",
+	&"male_d": &"HERO_MALE_D",
+	&"male_e": &"HERO_MALE_E",
+	&"male_f": &"HERO_MALE_F",
+	&"female_a": &"HERO_FEMALE_A",
+	&"female_b": &"HERO_FEMALE_B",
+	&"female_c": &"HERO_FEMALE_C",
+	&"female_d": &"HERO_FEMALE_D",
+	&"female_e": &"HERO_FEMALE_E",
+	&"female_f": &"HERO_FEMALE_F",
+}
 
 ## Turntable speed in the preview, degrees per second.
 @export var spin_speed: float = 30.0
@@ -30,6 +44,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_hero_name()
 		_refresh_select_button()
 
 func _process(delta: float) -> void:
@@ -62,7 +77,7 @@ func _show_current() -> void:
 	if data == null:
 		push_error("CharacterSelect: roster is empty")
 		return
-	_name_label.text = data.display_name
+	_refresh_hero_name()
 	_refresh_select_button()
 	if _preview != null:
 		_preview.queue_free()
@@ -78,6 +93,15 @@ func _show_current() -> void:
 			anim.get_animation(data.anim_idle).loop_mode = Animation.LOOP_LINEAR
 			anim.play(data.anim_idle)
 		break
+
+func _refresh_hero_name() -> void:
+	var data: CharacterData = current()
+	if data == null:
+		return
+	if HERO_NAME_KEYS.has(data.id):
+		_name_label.text = tr(HERO_NAME_KEYS[data.id])
+	else:
+		_name_label.text = data.display_name
 
 func _refresh_select_button() -> void:
 	var data: CharacterData = current()

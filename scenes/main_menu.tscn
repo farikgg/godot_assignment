@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://kya2x2ycmcrp"]
 
-[ext_resource type="Texture2D" path="res://assets/ui_gen/bg_menu.jpg" id="4_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui_gen/bg_main_triptych.jpg" id="4_bg"]
 [ext_resource type="Texture2D" path="res://assets/ui_gen/sign.png" id="5_sign"]
 [ext_resource type="Script" path="res://scripts/title_label.gd" id="6_title"]
 [ext_resource type="PackedScene" path="res://scenes/ui/character_select.tscn" id="7_select"]

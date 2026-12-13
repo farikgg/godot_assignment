@@ -1,6 +1,7 @@
 extends Control
 ## Shown after the last level: title, gold gathered over the run, back to the main menu.
 
+const HERO_LINE_KEY: StringName = &"WIN_HERO_LINE"
 const GOLD_KEY: StringName = &"WIN_GOLD"
 const RECORD_KEY: StringName = &"WIN_RECORD"
 
@@ -32,7 +33,8 @@ func _notification(what: int) -> void:
 		_show_gold()
 
 func _show_gold() -> void:
-	_gold.text = "%s\n%s" % [tr(GOLD_KEY) % GameFlow.total_coins, tr(RECORD_KEY) % SaveGame.best_total]
+	var hero_line: String = tr(HERO_LINE_KEY).format({"name": Profile.player_name})
+	_gold.text = "%s\n%s\n%s" % [hero_line, tr(GOLD_KEY) % GameFlow.total_coins, tr(RECORD_KEY) % SaveGame.best_total]
 
 func _on_menu_pressed() -> void:
 	GameFlow.go_to_menu()

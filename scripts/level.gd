@@ -27,6 +27,13 @@ const BOSS_DEFEATED_KEY: StringName = &"MSG_BOSS_DEFEATED"
 const NEED_GOLD_KEY: StringName = &"MSG_NEED_GOLD"
 const CAM_FPS_KEY: StringName = &"MSG_CAM_FPS"
 const CAM_DEFAULT_KEY: StringName = &"MSG_CAM_DEFAULT"
+const STORY_DELAY: float = 2.7
+const STORY_DURATION: float = 3.6
+const STORY_KEYS: Dictionary[StringName, StringName] = {
+	&"level_1": &"STORY_CH1",
+	&"level_4": &"STORY_CH2",
+	&"level_7": &"STORY_CH3",
+}
 const SPAWNER_SCENE: PackedScene = preload("res://scenes/systems/spawner.tscn")
 ## Spawned enemies go under this node when the scene has it (level 1 bakes navigation from it).
 const ENEMIES_NODE: NodePath = ^"Enemies"
@@ -113,6 +120,8 @@ func _ready() -> void:
 	# the title lives in the level's LevelData (resources/levels/)
 	if data != null and not data.title.is_empty():
 		hud.show_message(tr(data.title), TITLE_DURATION)
+	if data != null and STORY_KEYS.has(data.id):
+		_schedule_story_toast(STORY_KEYS[data.id])
 
 # --- spawning from LevelData ----------------------------------------------------------------
 
@@ -275,6 +284,7 @@ func _connect_boss(boss: Boss) -> void:
 	boss.health.changed.connect(hud.set_boss_hp)
 	boss.awakened.connect(_show_timed_key.bind(BOSS_AWAKE_KEY))
 	boss.enraged.connect(_show_timed_key.bind(BOSS_ENRAGED_KEY))
+	boss.enraged.connect(hud.pulse_boss_enraged)
 	boss.died.connect(_on_boss_died)
 	boss.defeated.connect(_on_boss_defeated)
 
@@ -343,3 +353,11 @@ func _show_timed_key(key: StringName) -> void:
 func _show_timed(text: String) -> void:
 	if not _has_won and not _game_over:
 		hud.show_message(text, MESSAGE_DURATION)
+
+func _schedule_story_toast(key: StringName) -> void:
+	var timer: SceneTreeTimer = get_tree().create_timer(STORY_DELAY, false)
+	timer.timeout.connect(func() -> void:
+		if not is_inside_tree() or _has_won or _game_over:
+			return
+		hud.show_message(tr(key).format({"name": Profile.player_name}), STORY_DURATION)
+	)

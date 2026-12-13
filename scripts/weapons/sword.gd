@@ -46,6 +46,9 @@ var _stats: PlayerData
 var _tween: Tween
 var _fps_mode: bool = false
 var _fps_camera: Camera3D = null
+var _bob_time: float = 0.0
+var _swinging_fps: bool = false
+var _combo_step: int = 0
 
 func _ready() -> void:
 	assert(_player != null, "Sword must be a child of the player CharacterBody3D")
@@ -79,6 +82,7 @@ func _attach_to_hand() -> void:
 func set_first_person(enabled: bool, cam: Camera3D = null) -> void:
 	_fps_mode = enabled
 	_fps_camera = cam if enabled else null
+	_swinging_fps = false
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	if not is_instance_valid(_pivot):
@@ -90,6 +94,25 @@ func set_first_person(enabled: bool, cam: Camera3D = null) -> void:
 		_model.transform = Transform3D(Basis().scaled(Vector3.ONE * FPS_MODEL_SCALE), Vector3.ZERO)
 	elif is_instance_valid(_player):
 		_attach_to_hand()
+
+func _process(delta: float) -> void:
+	if not _fps_mode or _swinging_fps or not is_instance_valid(_pivot) or not is_instance_valid(_player):
+		return
+	var horiz_speed: float = Vector2(_player.velocity.x, _player.velocity.z).length()
+	var walking: bool = horiz_speed > 0.4 and _player.is_on_floor()
+	var target_pos: Vector3 = FPS_POS
+	var target_rot: Vector3 = FPS_ROT_DEG
+	if walking:
+		_bob_time += delta * clampf(horiz_speed * 2.1, 7.0, 12.5)
+		target_pos += Vector3(cos(_bob_time * 0.5) * 0.022, absf(sin(_bob_time * 0.5)) * 0.024 - 0.012, 0.0)
+		target_rot += Vector3(sin(_bob_time) * 1.8, 0.0, cos(_bob_time * 0.5) * 2.4)
+	else:
+		_bob_time += delta * 2.2
+		target_pos += Vector3(0.0, sin(_bob_time) * 0.008, 0.0)
+		target_rot += Vector3(cos(_bob_time) * 0.9, 0.0, 0.0)
+	var blend: float = 1.0 - exp(-12.0 * delta)
+	_pivot.position = _pivot.position.lerp(target_pos, blend)
+	_pivot.rotation_degrees = _pivot.rotation_degrees.lerp(target_rot, blend)
 
 func _exit_tree() -> void:
 	if is_queued_for_deletion() and is_instance_valid(_pivot) and _fps_camera != null \
@@ -129,17 +152,24 @@ func try_attack() -> bool:
 func _play_fps_swing_tween() -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	_pivot.position = FPS_POS
-	_pivot.rotation_degrees = FPS_ROT_DEG
+	_swinging_fps = true
+	var backhand: bool = _combo_step == 1
+	_combo_step = 1 - _combo_step
+	var wind_pos: Vector3 = FPS_POS + (Vector3(-0.28, -0.06, -0.04) if backhand else Vector3(0.08, 0.06, 0.04))
+	var wind_rot: Vector3 = Vector3(-42.0, 50.0, 62.0) if backhand else Vector3(-10.0, -34.0, -8.0)
+	var end_pos: Vector3 = FPS_POS + (Vector3(0.12, 0.05, -0.22) if backhand else Vector3(-0.34, -0.10, -0.20))
+	var end_rot: Vector3 = Vector3(-64.0, -48.0, -46.0) if backhand else Vector3(-68.0, 56.0, 74.0)
 	_tween = create_tween()
 	_tween.set_parallel(true)
-	_tween.tween_property(_pivot, "rotation_degrees", Vector3(-55.0, 42.0, 52.0), swing_time) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_pivot, "position", FPS_POS + Vector3(-0.12, -0.04, -0.16), swing_time) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_pivot, "position", wind_pos, 0.035).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_pivot, "rotation_degrees", wind_rot, 0.035).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.chain().set_parallel(true)
-	_tween.tween_property(_pivot, "rotation_degrees", FPS_ROT_DEG, swing_time * RETURN_SWING_SCALE)
-	_tween.tween_property(_pivot, "position", FPS_POS, swing_time * RETURN_SWING_SCALE)
+	_tween.tween_property(_pivot, "position", end_pos, 0.11).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_pivot, "rotation_degrees", end_rot, 0.11).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	_tween.chain().set_parallel(true)
+	_tween.tween_property(_pivot, "position", FPS_POS, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_pivot, "rotation_degrees", FPS_ROT_DEG, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.chain().tween_callback(func() -> void: _swinging_fps = false)
 
 # fallback when the hero has no attack clip
 func _play_swing_tween() -> void:

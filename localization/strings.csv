@@ -122,3 +122,19 @@ HUD_CAM_FPS,1st Person,1-е лицо,1-жақ
 HUD_CAM_BACK,3rd Person,Со стороны,Сырттан
 MSG_CAM_FPS,First-Person View (V to exit),Вид от 1-го лица (V — выход),1-жақтан көрініс (V — шығу)
 MSG_CAM_DEFAULT,Chapter camera restored,Камера главы включена,Тарау камерасы қосылды
+STORY_CH1,"{name}, the Dungeon awaits. Gather gold and face the Guardian.","{name}, подземелье ждёт. Собери золото и найди Стража.","{name}, зындан күтіп тұр. Алтын жина да Сақшыны жең."
+STORY_CH2,"{name}, welcome to the Whispering Forest. Watch for archers.","{name}, ты вышел в Шепчущий лес. Берегись лучников.","{name}, Сыбырлаған орманға келдің. Садақшылардан сақтан."
+STORY_CH3,"{name}, the Midnight Castle rises ahead. End the Lord's reign.","{name}, впереди Полуночный замок. Победи Владыку.","{name}, алда Түнгі қамал тұр. Әміршіні жең."
+WIN_HERO_LINE,Hero: {name},Герой: {name},Батыр: {name}
+HERO_MALE_A,Alrik,Алрик,Алрик
+HERO_MALE_B,Borin,Борин,Борин
+HERO_MALE_C,Viggo,Вигго,Вигго
+HERO_MALE_D,Garrett,Гаррет,Гаррет
+HERO_MALE_E,Dorn,Дорн,Дорн
+HERO_MALE_F,Einar,Эйнар,Эйнар
+HERO_FEMALE_A,Aira,Айра,Айра
+HERO_FEMALE_B,Brisa,Бриса,Бриса
+HERO_FEMALE_C,Velma,Вельма,Вельма
+HERO_FEMALE_D,Gwen,Гвен,Гвен
+HERO_FEMALE_E,Dara,Дара,Дара
+HERO_FEMALE_F,Elsa,Эльза,Эльза

@@ -153,8 +153,25 @@ func show_boss_bar(title: String, current: int, max_hp: int) -> void:
 	_boss_name.text = title
 	_boss_hp.max_value = max_hp
 	_boss_hp.value = current
+	_boss_bar.scale = Vector2.ONE
 	_boss_bar.visible = true
 	_toast.top_margin = _boss_bar.position.y + _boss_bar.get_combined_minimum_size().y + BOSS_BAR_GAP
+
+## Brief scale pop and bright bar shift when a boss enters its enraged phase.
+func pulse_boss_enraged() -> void:
+	if _boss_bar == null or not _boss_bar.visible:
+		return
+	_boss_bar.pivot_offset = _boss_bar.size * 0.5
+	var tw: Tween = create_tween()
+	tw.tween_property(_boss_bar, "scale", Vector2.ONE * 1.07, 0.14) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_boss_bar, "scale", Vector2.ONE, 0.22)
+	if _boss_hp != null:
+		var fill: StyleBox = _boss_hp.get_theme_stylebox(&"fill")
+		if fill is StyleBoxFlat:
+			var enraged_fill: StyleBoxFlat = (fill as StyleBoxFlat).duplicate() as StyleBoxFlat
+			enraged_fill.bg_color = enraged_fill.bg_color.lightened(0.22)
+			_boss_hp.add_theme_stylebox_override(&"fill", enraged_fill)
 
 ## Drains the bar smoothly to `current`.
 func set_boss_hp(current: int, max_hp: int) -> void:

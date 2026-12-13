@@ -122,7 +122,7 @@ transform = Transform3D(1.8126, 0, -0.8452, 0, 2, 0, 0.8452, 0, 1.8126, 11.2, 0.
 transform = Transform3D(1, 0, -1.7321, 0, 2, 0, 1.7321, 0, 1, 21.3, 0.1, 1.6)
 
 [node name="LadderKeyDeck" parent="Decor" instance=ExtResource("ladder")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 20, 0.1, 2.6)
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 20, 0.1, 2.6)
 
 [node name="PatchCamp" parent="Decor" instance=ExtResource("patch_dirt")]
 transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 3, 16, 0.1, 0.5)

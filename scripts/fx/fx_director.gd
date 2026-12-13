@@ -144,6 +144,8 @@ func _on_hero_hurt(position: Vector3, _amount: int) -> void:
 	_fire(_hurt, position)
 	HitStop.request(_data.hit_stop_hero_hurt_sec)
 	_shake(_data.shake_trauma_hero_hurt)
+	if _post != null:
+		_post.pulse_vignette(Color(0.92, 0.10, 0.10), 0.52, 0.36)
 
 func _on_hero_landed(position: Vector3, impact_speed: float) -> void:
 	if is_enabled() and impact_speed >= _data.landing_min_impact_speed:
@@ -157,6 +159,8 @@ func _on_pickup_collected(position: Vector3, kind: StringName) -> void:
 	if material != null:
 		material.color = _data.pickup_color(kind)
 	_fire(_pickup, position)
+	if _post != null and (kind == &"key" or kind == &"sword"):
+		_post.pulse_vignette(Color(0.98, 0.80, 0.25), 0.30, 0.34)
 
 func _on_level_won(position: Vector3) -> void:
 	if is_enabled():

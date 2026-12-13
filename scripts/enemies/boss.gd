@@ -30,11 +30,18 @@ const CHIEFTAIN_SNIPER_COUNT: int = 3
 const CHIEFTAIN_SNIPER_SPREAD_DEG: float = 22.0
 const VAMPIRE_RING_COUNT: int = 8
 const VAMPIRE_ENRAGED_RING_COUNT: int = 12
+const SNIPER_SHOT_GAP: float = 0.15
+const SNIPER_SHOTS: int = 3
+const SNIPER_ENRAGED_SHOTS: int = 5
+const SNIPER_SPEED_MULT: float = 1.48
+const MAX_SUMMONS: int = 2
 
 @export_group("Archetype")
-## 0 = Dungeon Guardian (Fan + Rain), 1 = Forest Chieftain (Arrow Bursts + Leap), 2 = Castle Vampire (Ring Nova + Enraged Blink).
+## 0 = Dungeon Guardian (Fan + Fire Rain), 1 = Forest Chieftain (Arrow Bursts + Sniper Barrage + Leap), 2 = Castle Vampire (Ring Nova + Skeleton Summon + Enraged Blink).
 @export_enum("Guardian", "Chieftain", "Vampire") var boss_archetype: int = 0
 @export var reposition_radius: float = 4.6
+@export var summon_scene: PackedScene
+@export var summon_data: EnemyData
 
 @export_group("")
 @export var fireball_scene: PackedScene
@@ -75,6 +82,8 @@ var _cycles_done: int = 0
 var _ring_material: StandardMaterial3D
 var _aura_tween: Tween
 var _move_tween: Tween
+var _sniper_laser: MeshInstance3D
+var _summons: Array[Node] = []
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -84,9 +93,11 @@ func _ready() -> void:
 	add_to_group("boss")
 	_spawn_center = global_position
 	_rng.randomize()
-	if fireball_scene == null or rain_drop_scene == null:
+	if fireball_scene == null or (boss_archetype == 0 and rain_drop_scene == null):
 		push_error("Boss: fireball_scene or rain_drop_scene is not set")
 	_tint_model()
+	if boss_archetype == 1:
+		_build_sniper_laser()
 	_ring_material = (_aura_ring.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
 	_aura_ring.material_override = _ring_material
 	_telegraph_sfx.stream = roar_sound
@@ -135,15 +146,19 @@ func _think(delta: float) -> void:
 	desired_velocity = Vector3.ZERO
 	var hero: Node3D = get_live_hero()
 	if hero == null:
+		_update_sniper_laser(null)
 		return
 	if not _awake and hero.global_position.distance_to(_hero_start) > stats.wake_distance:
 		awaken()
 	if state == State.IDLE or state == State.TELEGRAPH:
 		face_towards(hero.global_position, delta)
+	_update_sniper_laser(hero)
 
 func _change_state(next: State) -> void:
 	state = next
 	_state_timer.stop()
+	if _sniper_laser != null and next != State.TELEGRAPH:
+		_sniper_laser.visible = false
 	match next:
 		State.IDLE:
 			play_anim(anim_idle)
@@ -211,8 +226,17 @@ func _start_attack() -> float:
 			_:
 				_fire_volleys()
 				return stats.volley_gap * stats.fan_volleys + FAN_ATTACK_TAIL
-	_call_rain()
-	return stats.rain_attack_time
+	match boss_archetype:
+		1:
+			var shots: int = SNIPER_ENRAGED_SHOTS if _enraged else SNIPER_SHOTS
+			_fire_sniper_barrage(shots)
+			return float(shots) * SNIPER_SHOT_GAP + 0.45
+		2:
+			_summon_minions()
+			return 0.95
+		_:
+			_call_rain()
+			return stats.rain_attack_time
 
 func _fire_volleys() -> void:
 	for volley in stats.fan_volleys:
@@ -238,6 +262,122 @@ func _fire_chieftain_bursts(volleys: int) -> void:
 			await get_tree().create_timer(gap, false).timeout
 			if not is_inside_tree():
 				return
+
+func _fire_sniper_barrage(shots: int) -> void:
+	if fireball_scene == null:
+		return
+	for i in shots:
+		if state != State.ATTACK or _hero_dead or _dead:
+			return
+		var hero: Node3D = get_live_hero()
+		if hero != null:
+			face_instantly(hero.global_position)
+		var aim: Vector3 = (hero.global_position - global_position) if hero != null else get_facing()
+		aim.y = 0.0
+		aim = aim.normalized() if aim.length_squared() > 0.0001 else get_facing()
+		Sfx.play_3d(fireball_sound, self)
+		_spawn_projectile(aim, stats.fireball_speed * SNIPER_SPEED_MULT)
+		if i < shots - 1:
+			await get_tree().create_timer(SNIPER_SHOT_GAP, false).timeout
+			if not is_inside_tree():
+				return
+	if state == State.ATTACK and not _hero_dead and not _dead:
+		_reposition_in_arena(false)
+
+func _build_sniper_laser() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.disable_fog = true
+	mat.albedo_color = Color(1.0, 0.18, 0.12, 0.88)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.08, 0.08, 1.0)
+	mesh.material = mat
+	_sniper_laser = MeshInstance3D.new()
+	_sniper_laser.name = "SniperLaser"
+	_sniper_laser.mesh = mesh
+	_sniper_laser.top_level = true
+	_sniper_laser.visible = false
+	_sniper_laser.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_sniper_laser)
+
+func _update_sniper_laser(hero: Node3D) -> void:
+	if _sniper_laser == null:
+		return
+	var show_laser: bool = hero != null and not _dead and not _hero_dead \
+		and state == State.TELEGRAPH and _next_attack == Attack.RAIN
+	_sniper_laser.visible = show_laser
+	if not show_laser:
+		return
+	var start: Vector3 = _muzzle.global_position
+	var end: Vector3 = hero.global_position + Vector3.UP * 0.7
+	var delta_vec: Vector3 = end - start
+	var dist: float = delta_vec.length()
+	if dist < 0.05:
+		_sniper_laser.visible = false
+		return
+	var dir: Vector3 = delta_vec / dist
+	var up: Vector3 = Vector3.FORWARD if absf(dir.dot(Vector3.UP)) > 0.98 else Vector3.UP
+	_sniper_laser.global_position = (start + end) * 0.5
+	_sniper_laser.look_at(end, up)
+	_sniper_laser.scale = Vector3(1.0, 1.0, dist)
+
+func _prune_summons() -> void:
+	var alive: Array[Node] = []
+	for node in _summons:
+		if is_instance_valid(node) and node is Enemy and not (node as Enemy).is_dead():
+			alive.append(node)
+	_summons = alive
+
+func _summon_minions() -> void:
+	_prune_summons()
+	var hero: Node3D = get_live_hero()
+	var slots: int = MAX_SUMMONS - _summons.size()
+	if hero == null or slots <= 0 or summon_scene == null:
+		_fire_fan_params(3, 30.0, stats.fireball_speed * 1.15)
+		return
+	var want: int = mini(2 if _enraged else 1, slots)
+	var spawned: int = 0
+	var avoid: Array[Vector3] = []
+	var parent: Node = _projectile_parent()
+	for _i in want:
+		var spot: Vector3 = _find_reposition_spot(hero, avoid)
+		if spot == global_position:
+			continue
+		var node: Node = summon_scene.instantiate()
+		var minion: Enemy = node as Enemy
+		if minion == null:
+			node.queue_free()
+			continue
+		if summon_data != null:
+			minion.data = summon_data
+		if minion is Minion:
+			(minion as Minion).patrol_offset = Vector3.ZERO
+		minion.position = spot
+		parent.add_child(minion, true)
+		minion.global_position = spot
+		minion.face_instantly(hero.global_position)
+		var target_scale: Vector3 = minion.visual.scale
+		minion.visual.scale = target_scale * 0.12
+		var pop := minion.create_tween()
+		pop.tween_property(minion.visual, "scale", target_scale, 0.25) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_summons.append(minion)
+		avoid.append(spot)
+		spawned += 1
+	if spawned > 0:
+		Sfx.play_3d(roar_sound, self)
+		_set_aura(4.5)
+	else:
+		_fire_fan_params(3, 30.0, stats.fireball_speed * 1.15)
+
+func _kill_summons() -> void:
+	for node in _summons:
+		if is_instance_valid(node) and node is Enemy:
+			var enemy: Enemy = node as Enemy
+			if not enemy.is_dead() and enemy.health != null:
+				enemy.health.kill()
+	_summons.clear()
 
 func _fire_ring_nova_volleys() -> void:
 	var count: int = VAMPIRE_ENRAGED_RING_COUNT if _enraged else VAMPIRE_RING_COUNT
@@ -315,7 +455,7 @@ func _reposition_in_arena(instant_blink: bool) -> void:
 		arc.tween_property(visual, "position:y", REPOSITION_ARC_HEIGHT, REPOSITION_TIME * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		arc.tween_property(visual, "position:y", 0.0, REPOSITION_TIME * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
-func _find_reposition_spot(hero: Node3D) -> Vector3:
+func _find_reposition_spot(hero: Node3D, avoid: Array[Vector3] = []) -> Vector3:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var sphere := SphereShape3D.new()
 	sphere.radius = REPOSITION_CLEARANCE_RADIUS
@@ -330,6 +470,13 @@ func _find_reposition_spot(hero: Node3D) -> Vector3:
 		if candidate.distance_to(hero.global_position) < REPOSITION_MIN_HERO_DIST:
 			continue
 		if candidate.distance_to(global_position) < REPOSITION_MIN_STEP_DIST:
+			continue
+		var too_close: bool = false
+		for pt in avoid:
+			if candidate.distance_to(pt) < 1.6:
+				too_close = true
+				break
+		if too_close:
 			continue
 		var ground: Dictionary = _ground_below(candidate, hero)
 		if ground.is_empty():
@@ -381,6 +528,9 @@ func _on_damaged() -> void:
 		enraged.emit()
 
 func _on_died() -> void:
+	if _sniper_laser != null:
+		_sniper_laser.visible = false
+	_kill_summons()
 	_change_state(State.DEAD)
 
 func _on_hero_died() -> void:

@@ -59,6 +59,7 @@ func _ready() -> void:
 	visible = false
 	_build_tabs()
 	_build_language_buttons()
+	_hide_effects_switch_icon()
 	_music_slider.value_changed.connect(SaveGame.set_music_volume)
 	_sfx_slider.value_changed.connect(SaveGame.set_sfx_volume)
 	_effects_toggle.toggled.connect(SaveGame.set_effects_enabled)
@@ -259,6 +260,13 @@ func _show_settings_values() -> void:
 func _show_effects_state(enabled: bool) -> void:
 	_effects_toggle.set_pressed_no_signal(enabled)
 	_effects_toggle.text = tr(EFFECTS_ON_KEY if enabled else EFFECTS_OFF_KEY)
+
+# The state is already stated in the button text; hiding the tiny CheckButton pill keeps it clean.
+func _hide_effects_switch_icon() -> void:
+	var blank := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	for icon_name: StringName in [&"checked", &"unchecked", &"checked_disabled", &"unchecked_disabled"]:
+		_effects_toggle.add_theme_icon_override(icon_name, blank)
+	_effects_toggle.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 # set_pressed_no_signal does not release the group's other buttons: set each one
 func _show_language(code: String) -> void:

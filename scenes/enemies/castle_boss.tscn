@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" path="res://assets/Audio/boss_sound/angry.wav" id="snd_enraged_sound"]
 [ext_resource type="Resource" path="res://resources/enemies/castle_boss.tres" id="d_boss"]
 [ext_resource type="AudioStream" path="res://assets/Audio/randomizers/enemy_death.tres" id="snd_death_sound"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minion.tscn" id="6_minion"]
+[ext_resource type="Resource" path="res://resources/enemies/skeleton.tres" id="7_skeleton"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.75
@@ -32,6 +34,8 @@ collision_layer = 4
 collision_mask = 19
 script = ExtResource("1_script")
 boss_archetype = 2
+summon_scene = ExtResource("6_minion")
+summon_data = ExtResource("7_skeleton")
 death_sound = ExtResource("snd_death_sound")
 data = ExtResource("d_boss")
 roar_sound = ExtResource("snd_roar_sound")
