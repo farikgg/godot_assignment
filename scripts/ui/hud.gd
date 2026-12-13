@@ -31,8 +31,12 @@ const NORMAL_TEXT_COLOR: Color = Color(0.909804, 0.913725, 0.960784, 1.0)
 @onready var _boss_hp: ProgressBar = %BossHp
 @onready var _camera_button: Button = %CameraButton
 @onready var _crosshair: Control = %Crosshair
+@onready var _story_banner: PanelContainer = %StoryBanner
+@onready var _story_title: Label = %StoryTitle
+@onready var _story_body: Label = %StoryBody
 
 var _boss_tween: Tween
+var _story_tween: Tween
 var _coins: Vector2i = Vector2i.ZERO
 var _has_key: bool = false
 var _chapter: int = 1
@@ -72,6 +76,8 @@ func apply_chapter_theme(chapter: int) -> void:
 		_safe_area.theme = ChapterTheme.get_theme(chapter)
 	if _boss_name != null:
 		_boss_name.add_theme_color_override(&"font_color", ChapterTheme.title_color(chapter))
+	if _story_title != null:
+		_story_title.add_theme_color_override(&"font_color", ChapterTheme.title_color(chapter))
 	if _boss_hp != null:
 		var track: StyleBox = _boss_hp.get_theme_stylebox(&"background")
 		if track is StyleBoxFlat:
@@ -146,6 +152,28 @@ func show_message(text: String, duration: float = 0.0) -> void:
 
 func clear_message() -> void:
 	_toast.hide_toast()
+
+## Shows an atmospheric story subtitle banner at the bottom-center (never overwritten by gameplay toasts).
+func show_story(title: String, body: String, duration: float = 6.8) -> void:
+	if _story_banner == null or _story_title == null or _story_body == null:
+		return
+	if _story_tween != null and _story_tween.is_valid():
+		_story_tween.kill()
+	_story_title.text = title
+	_story_body.text = body
+	_story_banner.modulate.a = 0.0
+	_story_banner.visible = true
+	_story_tween = create_tween()
+	_story_tween.tween_property(_story_banner, "modulate:a", 1.0, 0.35)
+	_story_tween.tween_interval(duration)
+	_story_tween.tween_property(_story_banner, "modulate:a", 0.0, 0.45)
+	_story_tween.tween_callback(func() -> void: _story_banner.visible = false)
+
+func hide_story() -> void:
+	if _story_tween != null and _story_tween.is_valid():
+		_story_tween.kill()
+	if _story_banner != null:
+		_story_banner.visible = false
 
 ## Boss health bar at the top centre; toasts move below it while it is shown.
 ## `title` is a translation key (Boss.display_name_key): the label translates it.

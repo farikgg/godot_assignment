@@ -165,3 +165,42 @@ offset_right = 13.5
 offset_bottom = 22.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.85)
+
+[node name="StoryBanner" type="PanelContainer" parent="SafeArea/Content"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -450.0
+offset_top = -170.0
+offset_right = 450.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="StoryBox" type="VBoxContainer" parent="SafeArea/Content/StoryBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="StoryTitle" type="Label" parent="SafeArea/Content/StoryBanner/StoryBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="StoryBody" type="Label" parent="SafeArea/Content/StoryBanner/StoryBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3

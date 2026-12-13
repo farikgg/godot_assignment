@@ -122,9 +122,21 @@ HUD_CAM_FPS,1st Person,1-е лицо,1-жақ
 HUD_CAM_BACK,3rd Person,Со стороны,Сырттан
 MSG_CAM_FPS,First-Person View (V to exit),Вид от 1-го лица (V — выход),1-жақтан көрініс (V — шығу)
 MSG_CAM_DEFAULT,Chapter camera restored,Камера главы включена,Тарау камерасы қосылды
-STORY_CH1,"{name}, the Dungeon awaits. Gather gold and face the Guardian.","{name}, подземелье ждёт. Собери золото и найди Стража.","{name}, зындан күтіп тұр. Алтын жина да Сақшыны жең."
-STORY_CH2,"{name}, welcome to the Whispering Forest. Watch for archers.","{name}, ты вышел в Шепчущий лес. Берегись лучников.","{name}, Сыбырлаған орманға келдің. Садақшылардан сақтан."
-STORY_CH3,"{name}, the Midnight Castle rises ahead. End the Lord's reign.","{name}, впереди Полуночный замок. Победи Владыку.","{name}, алда Түнгі қамал тұр. Әміршіні жең."
+STORY_CH1_TITLE,Chapter I · The Dungeon,Глава I · Темница,I тарау · Зындан
+STORY_CH1,"The Vampire Lord locked {name} in the Ancient Dungeon and stole the royal gold. Break out past the Guardian!","Владыка-вампир заточил {name} в темнице и разграбил казну. Собери золото и пробейся через Стража!","Вампир-әмірші {name} батырды зынданға қамап, қазынаны тонады. Алтын жинап, Сақшыдан өт!"
+STORY_CH1_BOSS_TITLE,The Dungeon Guardian,Страж подземелья,Зындан сақшысы
+STORY_CH1_BOSS,"The ancient Guardian blocks the escape gate. Defeat it to reach the surface!","Древний Страж преграждает путь на поверхность. Победи его и вырвись из темницы!","Ежелгі Сақшы шығар жолды бөгеп тұр. Оны жеңіп, зынданнан босап шық!"
+STORY_CH2_TITLE,Chapter II · Whispering Forest,Глава II · Шепчущий лес,II тарау · Сыбырлаған орман
+STORY_CH2,"{name} escaped the dungeon! Now cross the Whispering Forest and slip past the Chieftain's archers.","{name} вырвался на свободу! Впереди Шепчущий лес — обойди засады лучников на пути к замку.","{name} бостандыққа шықты! Алда Сыбырлаған орман — қамалға апарар жолда садақшылардан өт."
+STORY_CH2_BOSS_TITLE,The Forest Chieftain,Лесной вожак,Орман басшысы
+STORY_CH2_BOSS,"The Chieftain guards the bridge to the castle. Dodge his sniper arrows and push through!","Лесной вожак держит дорогу к замку. Уклоняйся от снайперских стрел и сломи его!","Орман басшысы қамалға апарар көпірді күзетеді. Мерген жебелерінен жалтарып, оны жең!"
+STORY_CH3_TITLE,Chapter III · Midnight Castle,Глава III · Полуночный замок,III тарау · Түнгі қамал
+STORY_CH3,"{name} reached Midnight Castle. Storm the battlements and reach the Vampire Lord's tower!","{name} у стен Полуночного замка. Прорвись сквозь баллисты и нежить к трону Вампира!","{name} Түнгі қамалға жетті. Баллиста мен қаңқаларды бұзып өтіп, Вампирдің мұнарасына жет!"
+STORY_CH3_BOSS_TITLE,Finale · The Vampire Lord,Финал · Владыка замка,Финал · Қамал әміршісі
+STORY_CH3_BOSS,"The Vampire Lord himself steps forward! Defeat him to reclaim the gold and lift the curse!","Сам Владыка-вампир вышел на бой! Свергни его, верни золото и сними проклятие с королевства!","Вампир-әміршінің өзі шайқасқа шықты! Оны жеңіп, қазынаны қайтар да қарғысты жой!"
+WIN_STORY_CH1,The Dungeon lies behind — the Whispering Forest awaits!,Темница позади — впереди Шепчущий лес!,Зындан артта қалды — алда Сыбырлаған орман!
+WIN_STORY_CH2,The Forest is cleared — Midnight Castle looms ahead!,Лес пройден — на горизонте Полуночный замок!,Орманнан өттің — алда Түнгі қамал көрінеді!
+WIN_STORY_CH3,"The Vampire Lord has fallen! {name} freed the kingdom!","Владыка-вампир повержен! {name} освободил королевство!","Вампир-әмірші жеңілді! {name} патшалықты азат етті!"
 WIN_HERO_LINE,Hero: {name},Герой: {name},Батыр: {name}
 HERO_MALE_A,Alrik,Алрик,Алрик
 HERO_MALE_B,Borin,Борин,Борин

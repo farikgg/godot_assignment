@@ -84,8 +84,7 @@ buttons next to others.
 | Level hint | MSG_CAM_FPS | 1-жақтан көрініс (V — шығу) | first-person view toast | |
 | Level hint | MSG_CAM_DEFAULT | Тарау камерасы қосылды | default chapter camera toast | |
 | Store short | short_description.txt | Зындан, Орман мен Қамалдағы 9 деңгейден өтіп, алтын жина да 3 басшыны жең! | 3-chapter store short blurb | «басшы» vs «босс» |
-| Level story | STORY_CH1 | {name}, зындан күтіп тұр. Алтын жина да Сақшыны жең. | Chapter 1 intro story toast | «да» vs «және» after imperative |
-| Level story | STORY_CH2 | {name}, Сыбырлаған орманға келдің. Садақшылардан сақтан. | Chapter 2 intro story toast | «Сыбырлаған орман» for Whispering Forest |
-| Level story | STORY_CH3 | {name}, алда Түнгі қамал тұр. Әміршіні жең. | Chapter 3 intro story toast | «Әмірші» matches BOSS_CASTLE_NAME |
+| Level story | STORY_CH1_TITLE..CH3_BOSS | I–III тарау, зындан/орман/қамал оқиғасы | Full 3-act chapter & boss intro story banners | Narrative arc about Vampire Lord & stolen royal gold |
+| Win screen | WIN_STORY_CH1..3 | Зындан артта қалды… / Вампир-әмірші жеңілді! {name} патшалықты азат етті! | Chapter victory epilogue lines | |
 | Win screen | WIN_HERO_LINE | Батыр: {name} | Hero name line on WinScreen | |
 | Hero select | HERO_MALE_A..F, HERO_FEMALE_A..F | Алрик, Борин, Вигго, Гаррет, Дорн, Эйнар, Айра, Бриса, Вельма, Гвен, Дара, Эльза | Transliterated fantasy hero names | |

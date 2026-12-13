@@ -11,17 +11,28 @@ extends MeshInstance3D
 @export var segments: int = 24
 ## The ring starts a little smaller and opens to full size.
 @export var start_scale: float = 0.75
+## Set by Sword for the 3rd-hit combo finisher: larger bright golden arc.
+var finisher: bool = false
 
 func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if finisher:
+		outer_radius *= 1.24
+		duration = maxf(duration, 0.20)
+		var mat: ShaderMaterial = material_override as ShaderMaterial
+		if mat != null:
+			var copy: ShaderMaterial = mat.duplicate() as ShaderMaterial
+			copy.set_shader_parameter(&"core_color", Color(1.0, 0.98, 0.85, 1.0))
+			copy.set_shader_parameter(&"edge_color", Color(1.0, 0.76, 0.12, 1.0))
+			material_override = copy
 	mesh = _build_mesh()
 	set_instance_shader_parameter(&"progress", 0.0)
-	var tween: Tween = create_tween().set_parallel(true)
+	var tween: Tween = create_tween()
 	tween.tween_method(_set_progress, 0.0, 1.0, duration)
 	# explicit from: the owner sets the transform after add_child, which would reset a scale set here
-	tween.tween_property(self, "scale", Vector3.ONE, duration * 0.6).from(Vector3.ONE * start_scale) \
+	tween.parallel().tween_property(self, "scale", Vector3.ONE, duration * 0.6).from(Vector3.ONE * start_scale) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_callback(queue_free)
+	tween.tween_callback(queue_free)
 
 func _set_progress(value: float) -> void:
 	set_instance_shader_parameter(&"progress", value)

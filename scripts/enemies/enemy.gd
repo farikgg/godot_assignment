@@ -75,7 +75,7 @@ enum Sight { NO_HERO, TOO_FAR, OUT_OF_FOV, BLOCKED, CLEAR }
 
 ## Horizontal velocity the subclass wants this frame.
 const HP_BAR_MATERIAL_PATH: String = "res://resources/materials/enemy_hp_bar.tres"
-const HP_BAR_HEIGHT: float = 1.65
+const HP_BAR_HEIGHT: float = 1.75
 
 var desired_velocity: Vector3 = Vector3.ZERO
 ## The base turns the model towards its motion; a subclass that walks backwards switches it off.
@@ -382,7 +382,7 @@ func _setup_hp_bar() -> void:
 	if mat == null:
 		return
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.95, 0.13)
+	quad.size = Vector2(1.0, 0.15)
 	_hp_bar = MeshInstance3D.new()
 	_hp_bar.name = "HpBar"
 	_hp_bar.mesh = quad

@@ -4,6 +4,11 @@ extends Control
 const HERO_LINE_KEY: StringName = &"WIN_HERO_LINE"
 const GOLD_KEY: StringName = &"WIN_GOLD"
 const RECORD_KEY: StringName = &"WIN_RECORD"
+const STORY_EPILOGUE_KEYS: Dictionary[int, StringName] = {
+	1: &"WIN_STORY_CH1",
+	2: &"WIN_STORY_CH2",
+	3: &"WIN_STORY_CH3",
+}
 
 @onready var _gold: Label = %GoldLabel
 @onready var _title: Label = %TitleLabel
@@ -33,8 +38,10 @@ func _notification(what: int) -> void:
 		_show_gold()
 
 func _show_gold() -> void:
+	var epilogue_key: StringName = STORY_EPILOGUE_KEYS.get(GameFlow.last_chapter, &"WIN_STORY_CH1")
+	var epilogue: String = tr(epilogue_key).format({"name": Profile.player_name})
 	var hero_line: String = tr(HERO_LINE_KEY).format({"name": Profile.player_name})
-	_gold.text = "%s\n%s\n%s" % [hero_line, tr(GOLD_KEY) % GameFlow.total_coins, tr(RECORD_KEY) % SaveGame.best_total]
+	_gold.text = "%s\n%s · %s\n%s" % [epilogue, hero_line, tr(GOLD_KEY) % GameFlow.total_coins, tr(RECORD_KEY) % SaveGame.best_total]
 
 func _on_menu_pressed() -> void:
 	GameFlow.go_to_menu()
