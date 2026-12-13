@@ -1,7 +1,10 @@
 extends PanelContainer
-## "Choose a level" panel: one button per LevelData in the catalog, locked ones disabled,
+## "Choose a level" panel: one button per LevelData of one chapter, locked ones disabled,
 ## with the best coins and time from SaveGame. Opened by "Descend" (MENU_START) in the main menu.
-## Level titles in LevelData are translation keys.
+## Level titles in LevelData and chapter names in the catalog are translation keys. With more than
+## one chapter the heading is the chapter's name and two arrows beside the level list switch
+## chapters (beside it, not above it: the panel keeps its height and still fits above the ad
+## banner); with one chapter the heading is LEVELS_TITLE and the arrows are hidden.
 
 signal closed
 
@@ -20,12 +23,21 @@ const LEVEL_BUTTON_SIZE: Vector2 = Vector2(760, 150)
 const LEVEL_BUTTON_MIN_HEIGHT: float = 120.0
 ## Smaller than the 40 px of a button title, still above the 36 px readability floor.
 const STATS_FONT_SIZE: int = 36
+const LEVELS_TITLE_KEY: String = "LEVELS_TITLE"
 
 @onready var _list: VBoxContainer = %LevelList
 @onready var _back_button: Button = %BackButton
+@onready var _title_label: Label = %TitleLabel
+@onready var _prev_chapter_button: Button = %PrevChapterButton
+@onready var _next_chapter_button: Button = %NextChapterButton
+
+## Chapter shown (LevelData.chapter).
+var chapter: int = 1
 
 func _ready() -> void:
 	_back_button.pressed.connect(close)
+	_prev_chapter_button.pressed.connect(_step_chapter.bind(-1))
+	_next_chapter_button.pressed.connect(_step_chapter.bind(1))
 	visible = false
 
 func _notification(what: int) -> void:
@@ -33,6 +45,7 @@ func _notification(what: int) -> void:
 		_rebuild()
 
 func open() -> void:
+	chapter = _last_open_chapter()
 	_rebuild()
 	visible = true
 	_fit_height.call_deferred()
@@ -73,17 +86,46 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		close()
 
+# the chapter of the last open level in catalog order: where the player stopped
+func _last_open_chapter() -> int:
+	var found: int = 1
+	for level in GameFlow.levels():
+		if level != null and SaveGame.is_level_unlocked(level.id):
+			found = level.chapter
+	return found
+
+func _step_chapter(step: int) -> void:
+	var next: int = clampi(chapter + step, 1, GameFlow.catalog.chapter_count())
+	if next == chapter:
+		return
+	chapter = next
+	_rebuild()
+	# keep the focus on the arrow, so a gamepad can step through the chapters
+	var arrow: Button = _prev_chapter_button if step < 0 else _next_chapter_button
+	if not arrow.disabled:
+		arrow.grab_focus()
+	_fit_height.call_deferred()
+
+func _update_chapter_row() -> void:
+	var count: int = GameFlow.catalog.chapter_count()
+	var title: String = GameFlow.catalog.chapter_title(chapter)
+	# a key: the label translates it itself
+	_title_label.text = title if count > 1 and not title.is_empty() else LEVELS_TITLE_KEY
+	_prev_chapter_button.visible = count > 1
+	_next_chapter_button.visible = count > 1
+	_prev_chapter_button.disabled = chapter <= 1
+	_next_chapter_button.disabled = chapter >= count
+
 # rebuilt on every open so a reset or a new record shows at once
 func _rebuild() -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	_update_chapter_row()
 	var focus: Button = null
 	var levels: Array[LevelData] = GameFlow.levels()
-	for i in levels.size():
+	for i in GameFlow.catalog.indices_in_chapter(chapter):
 		var level: LevelData = levels[i]
-		if level == null:
-			continue
 		var button: Button = _make_button(level)
 		button.pressed.connect(_on_level_pressed.bind(i))
 		_list.add_child(button)

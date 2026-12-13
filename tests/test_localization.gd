@@ -12,6 +12,7 @@ const CSV_PATH: String = "res://localization/strings.csv"
 const HEADER: PackedStringArray = ["keys", "en", "ru", "kk"]
 const SCAN_DIRS: Array[String] = ["res://scripts", "res://scenes"]
 const LEVEL_DIR: String = "res://resources/levels"
+const CATALOG_PATH: String = "res://resources/level_catalog.tres"
 ## Developer-only text, never seen by players.
 const CYRILLIC_ALLOWED: Array[String] = ["res://scripts/debug/fps_overlay.gd"]
 const TEST_SAVE: String = "user://test_localization.json"
@@ -91,6 +92,8 @@ func _test_keys_used() -> void:
 	var key_name := RegEx.create_from_string("^[A-Z][A-Z0-9]*_[A-Z0-9_]+$")
 	var script_key := RegEx.create_from_string("&\"([A-Z][A-Z0-9]*_[A-Z0-9_]+)\"")
 	var scene_key := RegEx.create_from_string("^(?:text|placeholder_text|caption|tooltip_text|title) = \"([^\"]*)\"")
+	# a boss scene names its HUD bar key (Boss.display_name_key)
+	var scene_name_key := RegEx.create_from_string("^display_name_key = &\"([A-Z][A-Z0-9]*_[A-Z0-9_]+)\"")
 	for path in _files(SCAN_DIRS, ["gd", "tscn"]) + _files([LEVEL_DIR], ["tres"]):
 		var text: String = FileAccess.get_file_as_string(path)
 		if path.ends_with(".gd"):
@@ -101,6 +104,12 @@ func _test_keys_used() -> void:
 				var found: RegExMatch = scene_key.search(line)
 				if found != null and key_name.search(found.get_string(1)) != null:
 					used[found.get_string(1)] = path
+				var name_found: RegExMatch = scene_name_key.search(line)
+				if name_found != null:
+					used[name_found.get_string(1)] = path
+	var catalog: LevelCatalog = load(CATALOG_PATH) as LevelCatalog
+	for title in catalog.chapter_titles:
+		used[title] = CATALOG_PATH
 	var missing: Array[String] = []
 	for key in used:
 		if not _table.has(key):

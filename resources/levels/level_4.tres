@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/enemy_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minion.tscn" id="r1"]
+[ext_resource type="Resource" path="res://resources/enemies/forest_orc.tres" id="r2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/forest_archer.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/charger.tscn" id="r4"]
+[ext_resource type="Resource" path="res://resources/enemies/charger.tres" id="r5"]
+[ext_resource type="Resource" path="res://resources/enemies/forest_archer.tres" id="r6"]
+
+[sub_resource type="Resource" id="orc"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r2")
+marker = &"OrcStart"
+patrol_offset = Vector3(3, 0, 0)
+start_yaw_degrees = 90.0
+
+[sub_resource type="Resource" id="archer"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r3")
+data = ExtResource("r6")
+marker = &"ArcherStart"
+start_yaw_degrees = 270.0
+
+[sub_resource type="Resource" id="charger"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r4")
+data = ExtResource("r5")
+marker = &"ChargerStart"
+start_yaw_degrees = 270.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"level_4"
+title = "LEVEL_4_TITLE"
+scene_path = "res://scenes/levels/level_4.tscn"
+unlocked_by_default = false
+next_level_id = &"level_5"
+chapter = 2
+par_time_sec = 120.0
+goal = 0
+coins_required = 6
+enemy_spawns = Array[ExtResource("2_spawn")]([SubResource("orc"), SubResource("archer"), SubResource("charger")])

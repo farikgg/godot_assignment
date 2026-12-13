@@ -13,7 +13,7 @@ signal defeated
 enum State { IDLE, TELEGRAPH, ATTACK, REST, DEAD }
 enum Attack { FAN, RAIN }
 
-## Translation key of the name on the HUD boss bar.
+## Default translation key of the name on the HUD boss bar (the dungeon guardian).
 const DISPLAY_NAME: StringName = &"BOSS_NAME"
 ## ATTACK lasts this long after the last fan volley, so the last balls leave the muzzle first.
 const FAN_ATTACK_TAIL: float = 0.3  # s
@@ -27,6 +27,8 @@ const RAIN_ANGLE_JITTER: float = 0.3  # rad
 @export var defeat_delay: float = 2.0
 
 @export_group("Look")
+## Translation key of the name on the HUD boss bar (each chapter's boss has its own).
+@export var display_name_key: StringName = DISPLAY_NAME
 @export var tint: Color = Color(0.55, 0.12, 0.1, 1.0)
 @export var aura_color: Color = Color(1.0, 0.2, 0.08, 1.0)
 @export var anim_telegraph: StringName = &"crouch"

@@ -83,7 +83,7 @@ func clear_message() -> void:
 	_toast.hide_toast()
 
 ## Boss health bar at the top centre; toasts move below it while it is shown.
-## `title` is a translation key (Boss.DISPLAY_NAME): the label translates it.
+## `title` is a translation key (Boss.display_name_key): the label translates it.
 func show_boss_bar(title: String, current: int, max_hp: int) -> void:
 	_boss_name.text = title
 	_boss_hp.max_value = max_hp

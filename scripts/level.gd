@@ -228,7 +228,7 @@ func _find_player_health() -> Health:
 func _connect_boss(boss: Boss) -> void:
 	if boss == null:
 		return
-	hud.show_boss_bar(Boss.DISPLAY_NAME, boss.health.current, boss.health.max_hp)
+	hud.show_boss_bar(boss.display_name_key, boss.health.current, boss.health.max_hp)
 	boss.health.changed.connect(hud.set_boss_hp)
 	boss.awakened.connect(_show_timed_key.bind(BOSS_AWAKE_KEY))
 	boss.enraged.connect(_show_timed_key.bind(BOSS_ENRAGED_KEY))

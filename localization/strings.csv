@@ -106,3 +106,9 @@ LAYOUT_SAVE_FAILED,"The layout could not be saved, try again","Раскладк�
 CONTROLS_SECTION_KEYS,Keyboard and mouse,Клавиатура и мышь,Пернетақта мен тышқан
 CONTROLS_SECTION_TOUCH,Touch layout,Сенсорные кнопки,Сенсорлық батырмалар
 CONTROLS_EDIT_LAYOUT,Edit touch layout,Настроить расположение кнопок,Батырмалар орнын баптау
+CHAPTER_1_TITLE,Chapter 1 — The Dungeon,Глава 1 — Подземелье,1-тарау — Зындан
+CHAPTER_2_TITLE,Chapter 2 — The Forest,Глава 2 — Лес,2-тарау — Орман
+LEVEL_4_TITLE,Level 4 — Forest Edge,Уровень 4 — Лесная опушка,4-деңгей — Орман шеті
+LEVEL_5_TITLE,Level 5 — Archers' Camp,Уровень 5 — Лагерь лучников,5-деңгей — Садақшылар лагері
+LEVEL_6_TITLE,Level 6 — Chieftain's Glade,Уровень 6 — Поляна вожака,6-деңгей — Көсемнің алаңқайы
+BOSS_FOREST_NAME,Forest Chieftain,Лесной вожак,Орман көсемі
