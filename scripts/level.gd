@@ -13,7 +13,9 @@ const GATE_CLOSED_KEY: StringName = &"MSG_GATE_CLOSED"
 const GAME_OVER_KEY: StringName = &"MSG_GAME_OVER"
 ## The sword hint names the controls the player actually has (see uses_touch_controls()).
 const SWORD_TOUCH_KEY: StringName = &"MSG_SWORD_TOUCH"
+## A template: {keys} becomes the attack bindings the player has now ("J or Left click").
 const SWORD_KEYS_KEY: StringName = &"MSG_SWORD_KEYS"
+const ATTACK_ACTION: StringName = &"attack"
 const SWORD_HINT_DURATION: float = 3.0
 const RESTART_DELAY: float = 1.5
 ## Pause between reaching the exit and loading the next level, so the toast can be read.
@@ -189,11 +191,23 @@ func _on_gate_hint_body_entered(body: Node3D) -> void:
 
 func _on_weapon_picked_up() -> void:
 	if not _has_won and not _game_over:
-		hud.show_message(tr(sword_hint_key()), SWORD_HINT_DURATION)
+		hud.show_message(sword_hint_text(), SWORD_HINT_DURATION)
 
 ## Touch text on phones and real touch screens, keyboard / mouse text elsewhere.
 static func sword_hint_key() -> StringName:
 	return SWORD_TOUCH_KEY if uses_touch_controls() else SWORD_KEYS_KEY
+
+## The hint as shown: the touch text, or the keys text naming the current attack bindings.
+static func sword_hint_text() -> String:
+	if sword_hint_key() == SWORD_TOUCH_KEY:
+		return TranslationServer.translate(SWORD_TOUCH_KEY)
+	return sword_keys_text()
+
+## The keyboard / mouse hint with the attack bindings InputBindings holds now (keys and mouse
+## buttons only; gamepad buttons are not stored there).
+static func sword_keys_text() -> String:
+	return TranslationServer.translate(SWORD_KEYS_KEY).format(
+		{"keys": BindingLabels.join(InputBindings.get_slots(ATTACK_ACTION))})
 
 # the project emulates touch from the mouse, and then a desktop reports a touch screen too
 static func uses_touch_controls() -> bool:

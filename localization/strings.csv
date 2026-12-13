@@ -39,7 +39,7 @@ MSG_LEVEL_DONE,Level complete!,Уровень пройден!,Деңгей өт�
 MSG_GATE_OPEN,The gate is up. The way is clear,Решётка поднялась. Путь свободен,Қақпа көтерілді. Жол ашық
 MSG_GATE_CLOSED,The gate is down. Find the key,Решётка опущена. Найди ключ,Қақпа жабық. Кілтті тап
 MSG_GAME_OVER,The darkness swallowed you…,Тьма поглотила тебя…,Қараңғылық сені жұтып қойды…
-MSG_SWORD_KEYS,"Sword found. J, X or left click to strike","Меч найден. J, X или ЛКМ — удар","Қылыш табылды. Соққы: J, X немесе тышқанның сол жақ батырмасы"
+MSG_SWORD_KEYS,Sword found. {keys} to strike,Меч найден. Удар: {keys},Қылыш табылды. Соққы: {keys}
 MSG_SWORD_TOUCH,Sword found. Tap Attack to strike,"Меч найден. Жми «Удар», чтобы ударить",Қылыш табылды. Соғу үшін «Соққы» батырмасын бас
 MSG_BOSS_AWAKE,The Dungeon Guardian has awoken,Страж подземелья пробудился,Зындан сақшысы оянды
 MSG_BOSS_ENRAGED,The Guardian is enraged!,Страж в ярости!,Сақшы қаһарланды!
@@ -57,3 +57,52 @@ WIN_MENU,Main menu,В главное меню,Басты мәзірге
 ADS_REWARD_BUTTON,Watch ad: +1 heart next level,Реклама: +1 сердце на следующий уровень,Жарнама: келесі деңгейге +1 жүрек
 ADS_REWARD_READY,+1 heart waits on the next level,+1 сердце ждёт на следующем уровне,Келесі деңгейде +1 жүрек күтіп тұр
 SETTINGS_PRIVACY,Privacy options,Конфиденциальность,Құпиялылық
+SETTINGS_TAB_SOUND,Sound,Звук,Дыбыс
+SETTINGS_TAB_GAME,Game,Игра,Ойын
+SETTINGS_TAB_LANGUAGE,Language,Язык,Тіл
+CONTROLS_NOT_SET,Not set,Не задано,Берілмеген
+CONTROLS_OR,or,или,немесе
+CONTROLS_KEY_CODE,Key {code},Клавиша {code},Перне {code}
+CONTROLS_MOUSE_LEFT,Left click,ЛКМ,Тышқан сол
+CONTROLS_MOUSE_RIGHT,Right click,ПКМ,Тышқан оң
+CONTROLS_MOUSE_MIDDLE,Middle click,СКМ,Тышқан орта
+CONTROLS_MOUSE_BACK,Mouse back,Мышь назад,Тышқан артқа
+CONTROLS_MOUSE_FORWARD,Mouse forward,Мышь вперёд,Тышқан алға
+SETTINGS_TAB_CONTROLS,Controls,Управление,Басқару
+CONTROLS_ACTION_MOVE_FORWARD,Move forward,Вперёд,Алға
+CONTROLS_ACTION_MOVE_BACK,Move back,Назад,Артқа
+CONTROLS_ACTION_MOVE_LEFT,Move left,Влево,Солға
+CONTROLS_ACTION_MOVE_RIGHT,Move right,Вправо,Оңға
+CONTROLS_ACTION_JUMP,Jump,Прыжок,Секіру
+CONTROLS_ACTION_ATTACK,Attack,Удар,Соққы
+CONTROLS_ACTION_CAMERA_LEFT,Turn camera left,Камера влево,Камераны солға бұру
+CONTROLS_ACTION_CAMERA_RIGHT,Turn camera right,Камера вправо,Камераны оңға бұру
+CONTROLS_RESET_ACTION,Reset,Сброс,Әдепкі
+CONTROLS_RESTORE_ALL,Restore default controls,Вернуть управление по умолчанию,Әдепкі басқаруды қайтару
+CONTROLS_RESTORE_QUESTION,Restore default controls? Every key you changed goes back to its default.,Вернуть управление по умолчанию? Все изменённые клавиши вернутся к исходным.,Әдепкі басқаруды қайтару керек пе? Өзгерткен барлық пернелер бастапқы күйіне оралады.
+CONTROLS_PRESS_KEY,Press a key…,Нажмите клавишу…,Пернені басыңыз…
+CONTROLS_CAPTURE_HINT,"Press a key or mouse button. Esc cancels, Backspace clears the slot.","Нажмите клавишу или кнопку мыши. Esc — отмена, Backspace — очистить.","Пернені не тышқан батырмасын басыңыз. Esc — бас тарту, Backspace — тазалау."
+CONTROLS_MSG_BOUND,{action}: {key},«{action}»: {key},«{action}»: {key}
+CONTROLS_MSG_SWAPPED,Keys swapped: {action} and {other},Клавиши поменялись: «{action}» и «{other}»,Пернелер алмасты: «{action}» және «{other}»
+CONTROLS_MSG_RESERVED,That key is reserved,Эта клавиша зарезервирована,Бұл перне ойынға бекітілген
+CONTROLS_MSG_INVALID,That button can't be used,Эту кнопку нельзя назначить,Бұл батырманы тағайындауға болмайды
+CONTROLS_MSG_LAST_BINDING,Every action needs at least one key,У каждого действия должна быть хотя бы одна клавиша,Әр әрекетке кемінде бір перне керек
+CONTROLS_MSG_CLEARED,{action}: key removed,«{action}»: клавиша убрана,«{action}»: перне алынды
+CONTROLS_MSG_RESET_ACTION,{action}: default keys restored,«{action}»: клавиши по умолчанию,«{action}»: әдепкі пернелер қайтарылды
+CONTROLS_MSG_TAKEN_BACK,"{action}: default keys restored, taken back from {others}","«{action}»: клавиши по умолчанию, забраны у: {others}","«{action}»: әдепкі пернелер қайтарылды, мына әрекеттерден алынды: {others}"
+CONTROLS_MSG_RESTORED,Default controls restored,Управление по умолчанию восстановлено,Әдепкі басқару қайтарылды
+CONTROLS_MSG_SAVE_FAILED,"Controls changed, but could not be saved","Управление изменено, но не сохранено","Басқару өзгерді, бірақ сақталмады"
+LAYOUT_HINT,Drag a control to move it. Press it to select and resize it.,"Перетащите кнопку, чтобы передвинуть. Нажмите, чтобы выбрать и изменить размер.","Жылжыту үшін батырманы сүйреңіз. Таңдап, өлшемін өзгерту үшін басыңыз."
+LAYOUT_SIZE,Size,Размер,Өлшемі
+LAYOUT_OPACITY,Opacity,Непрозрачность,Мөлдір еместігі
+LAYOUT_LEFT_HANDED,Left-handed,Для левши,Солақайға
+LAYOUT_RESET_SELECTED,Reset selected,Сбросить кнопку,Таңдалғанды қайтару
+LAYOUT_RESET_ALL,Reset all,Сбросить всё,Барлығын қайтару
+LAYOUT_DONE,Done,Готово,Дайын
+LAYOUT_NO_OVERLAP,Buttons can't overlap,Кнопки не могут перекрываться,Батырмалар бір-бірін жаппауы керек
+LAYOUT_OVERLAPS_HERE,"Some buttons overlap on this screen, so the game uses the default layout","На этом экране кнопки перекрываются, поэтому в игре будет стандартная раскладка","Бұл экранда батырмалар бір-бірін жабады, сондықтан ойын әдепкі орналасуды қолданады"
+LAYOUT_DISCARD_QUESTION,Discard your changes to the touch layout?,Отменить изменения раскладки кнопок?,Батырмалар орналасуындағы өзгерістерден бас тарту керек пе?
+LAYOUT_SAVE_FAILED,"The layout could not be saved, try again","Раскладку не удалось сохранить, попробуйте ещё раз","Орналасу сақталмады, қайталап көріңіз"
+CONTROLS_SECTION_KEYS,Keyboard and mouse,Клавиатура и мышь,Пернетақта мен тышқан
+CONTROLS_SECTION_TOUCH,Touch layout,Сенсорные кнопки,Сенсорлық батырмалар
+CONTROLS_EDIT_LAYOUT,Edit touch layout,Настроить расположение кнопок,Батырмалар орнын баптау
