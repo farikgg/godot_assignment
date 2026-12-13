@@ -118,3 +118,7 @@ LEVEL_8_TITLE,Level 8 — Besieged Courtyard,Уровень 8 — Двор по�
 LEVEL_9_TITLE,Level 9 — Throne Court,Уровень 9 — Тронный двор,9-деңгей — Тақ ауласы
 BOSS_CASTLE_NAME,Castle Lord,Владыка замка,Қамал әміршісі
 MSG_EXIT_OPEN,The exit portal is open!,Портал выхода открыт!,Шығу порталы ашылды!
+HUD_CAM_FPS,1st Person,1-е лицо,1-жақ
+HUD_CAM_BACK,3rd Person,Со стороны,Сырттан
+MSG_CAM_FPS,First-Person View (V to exit),Вид от 1-го лица (V — выход),1-жақтан көрініс (V — шығу)
+MSG_CAM_DEFAULT,Chapter camera restored,Камера главы включена,Тарау камерасы қосылды

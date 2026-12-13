@@ -19,7 +19,24 @@ const DISPLAY_NAME: StringName = &"BOSS_NAME"
 const FAN_ATTACK_TAIL: float = 0.3  # s
 ## Random turn of each rain spot around the ring, so the pattern never repeats exactly.
 const RAIN_ANGLE_JITTER: float = 0.3  # rad
+const REPOSITION_TIME: float = 0.35
+const REPOSITION_ARC_HEIGHT: float = 1.1
+const REPOSITION_MIN_HERO_DIST: float = 2.6
+const REPOSITION_MIN_STEP_DIST: float = 2.0
+const REPOSITION_MIN_RADIUS: float = 2.4
+const REPOSITION_ATTEMPTS: int = 12
+const REPOSITION_CLEARANCE_RADIUS: float = 0.95
+const CHIEFTAIN_SNIPER_COUNT: int = 3
+const CHIEFTAIN_SNIPER_SPREAD_DEG: float = 22.0
+const VAMPIRE_RING_COUNT: int = 8
+const VAMPIRE_ENRAGED_RING_COUNT: int = 12
 
+@export_group("Archetype")
+## 0 = Dungeon Guardian (Fan + Rain), 1 = Forest Chieftain (Arrow Bursts + Leap), 2 = Castle Vampire (Ring Nova + Enraged Blink).
+@export_enum("Guardian", "Chieftain", "Vampire") var boss_archetype: int = 0
+@export var reposition_radius: float = 4.6
+
+@export_group("")
 @export var fireball_scene: PackedScene
 @export var rain_drop_scene: PackedScene
 
@@ -53,8 +70,11 @@ var _enraged: bool = false
 var _hero_dead: bool = false
 var _next_attack: Attack = Attack.FAN
 var _hero_start: Vector3 = Vector3.ZERO
+var _spawn_center: Vector3 = Vector3.ZERO
+var _cycles_done: int = 0
 var _ring_material: StandardMaterial3D
 var _aura_tween: Tween
+var _move_tween: Tween
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -62,6 +82,7 @@ func _ready() -> void:
 	if not is_configured():
 		return
 	add_to_group("boss")
+	_spawn_center = global_position
 	_rng.randomize()
 	if fireball_scene == null or rain_drop_scene == null:
 		push_error("Boss: fireball_scene or rain_drop_scene is not set")
@@ -127,12 +148,16 @@ func _change_state(next: State) -> void:
 		State.IDLE:
 			play_anim(anim_idle)
 			_set_aura(1.0)
+			if boss_archetype == 1 and _awake and _cycles_done > 0 and not _hero_dead:
+				_reposition_in_arena(false)
 			# with the hero dead the boss stays idle: no timer, no more attacks
 			if not _hero_dead:
 				_state_timer.start(stats.idle_time)
 		State.TELEGRAPH:
 			restart_anim(anim_telegraph)
 			_set_aura(4.0)
+			if boss_archetype == 2 and _enraged and not _hero_dead:
+				_reposition_in_arena(true)
 			_telegraph_sfx.play()
 			_state_timer.start(stats.telegraph_time * _time_scale())
 		State.ATTACK:
@@ -145,6 +170,10 @@ func _change_state(next: State) -> void:
 			_set_aura(0.2)
 			_state_timer.start(stats.rest_time * _time_scale())
 		State.DEAD:
+			if _move_tween != null and _move_tween.is_valid():
+				_move_tween.kill()
+			visual.position.y = 0.0
+			visual.scale = Vector3.ONE
 			_set_aura(0.0)
 			_state_timer.start(defeat_delay)
 
@@ -158,6 +187,7 @@ func _on_state_timeout() -> void:
 		State.ATTACK:
 			_change_state(State.REST)
 		State.REST:
+			_cycles_done += 1
 			_change_state(State.IDLE)
 		State.DEAD:
 			defeated.emit()
@@ -170,8 +200,17 @@ func _start_attack() -> float:
 	var attack: Attack = _next_attack
 	_next_attack = Attack.RAIN if attack == Attack.FAN else Attack.FAN
 	if attack == Attack.FAN:
-		_fire_volleys()
-		return stats.volley_gap * stats.fan_volleys + FAN_ATTACK_TAIL
+		match boss_archetype:
+			1:
+				var volleys: int = stats.fan_volleys + (1 if _enraged else 0)
+				_fire_chieftain_bursts(volleys)
+				return stats.volley_gap * 0.72 * volleys + FAN_ATTACK_TAIL
+			2:
+				_fire_ring_nova_volleys()
+				return stats.volley_gap * 2.0 + FAN_ATTACK_TAIL
+			_:
+				_fire_volleys()
+				return stats.volley_gap * stats.fan_volleys + FAN_ATTACK_TAIL
 	_call_rain()
 	return stats.rain_attack_time
 
@@ -185,8 +224,45 @@ func _fire_volleys() -> void:
 			if not is_inside_tree():
 				return
 
+func _fire_chieftain_bursts(volleys: int) -> void:
+	var gap: float = stats.volley_gap * 0.72
+	for volley in volleys:
+		if state != State.ATTACK or _hero_dead:
+			return
+		if volley % 2 == 0:
+			var spread: float = stats.enraged_fan_spread_degrees if _enraged else stats.fan_spread_degrees
+			_fire_fan_params(current_fan_count(), spread, stats.fireball_speed * 1.15)
+		else:
+			_fire_fan_params(CHIEFTAIN_SNIPER_COUNT, CHIEFTAIN_SNIPER_SPREAD_DEG, stats.fireball_speed * 1.25)
+		if volley < volleys - 1:
+			await get_tree().create_timer(gap, false).timeout
+			if not is_inside_tree():
+				return
+
+func _fire_ring_nova_volleys() -> void:
+	var count: int = VAMPIRE_ENRAGED_RING_COUNT if _enraged else VAMPIRE_RING_COUNT
+	_fire_ring_nova(0.0)
+	await get_tree().create_timer(stats.volley_gap, false).timeout
+	if not is_inside_tree() or state != State.ATTACK or _hero_dead:
+		return
+	_fire_ring_nova(PI / float(count))
+
+func _fire_ring_nova(angle_offset: float) -> void:
+	if fireball_scene == null:
+		return
+	Sfx.play_3d(fireball_sound, self)
+	var count: int = VAMPIRE_ENRAGED_RING_COUNT if _enraged else VAMPIRE_RING_COUNT
+	for i in count:
+		var angle: float = angle_offset + TAU * float(i) / float(count)
+		var dir := Vector3(cos(angle), 0.0, sin(angle))
+		_spawn_projectile(dir, stats.fireball_speed * 0.9)
+
 ## One volley: current_fan_count() fireballs spread evenly, aimed at the hero.
 func fire_fan() -> void:
+	var spread: float = stats.enraged_fan_spread_degrees if _enraged else stats.fan_spread_degrees
+	_fire_fan_params(current_fan_count(), spread, stats.fireball_speed)
+
+func _fire_fan_params(count: int, spread: float, proj_speed: float) -> void:
 	if fireball_scene == null:
 		return
 	var hero: Node3D = get_live_hero()
@@ -194,20 +270,77 @@ func fire_fan() -> void:
 	aim.y = 0.0
 	aim = aim.normalized() if aim.length_squared() > 0.0001 else get_facing()
 	Sfx.play_3d(fireball_sound, self)
-	var count: int = current_fan_count()
-	var spread: float = stats.enraged_fan_spread_degrees if _enraged else stats.fan_spread_degrees
 	for i in count:
 		var t: float = float(i) / float(count - 1) if count > 1 else 0.5
 		var angle: float = deg_to_rad(lerpf(-spread * 0.5, spread * 0.5, t))
-		var node: Node = NodePool.take(self, fireball_scene, _projectile_parent())
-		var ball: Projectile = node as Projectile
-		if ball == null:
-			push_error("Boss: fireball_scene root is not a Projectile")
-			node.queue_free()
-			return
-		ball.speed = stats.fireball_speed
-		ball.damage = stats.fireball_damage
-		ball.launch(_muzzle.global_position, aim.rotated(Vector3.UP, angle))
+		_spawn_projectile(aim.rotated(Vector3.UP, angle), proj_speed)
+
+func _spawn_projectile(dir: Vector3, proj_speed: float) -> void:
+	var node: Node = NodePool.take(self, fireball_scene, _projectile_parent())
+	var ball: Projectile = node as Projectile
+	if ball == null:
+		push_error("Boss: fireball_scene root is not a Projectile")
+		node.queue_free()
+		return
+	ball.speed = proj_speed
+	ball.damage = stats.fireball_damage
+	ball.launch(_muzzle.global_position, dir)
+
+func _reposition_in_arena(instant_blink: bool) -> void:
+	var hero: Node3D = get_live_hero()
+	if hero == null or not is_inside_tree():
+		return
+	var target_pos: Vector3 = _find_reposition_spot(hero)
+	if target_pos == global_position:
+		return
+	if _move_tween != null and _move_tween.is_valid():
+		_move_tween.kill()
+	visual.position.y = 0.0
+	visual.scale = Vector3.ONE
+	if instant_blink:
+		Sfx.play_3d(fireball_sound, self)
+		_move_tween = create_tween()
+		_move_tween.tween_property(visual, "scale", Vector3.ONE * 0.15, 0.10)
+		_move_tween.tween_callback(func() -> void:
+			global_position = target_pos
+			if is_instance_valid(hero):
+				face_instantly(hero.global_position)
+		)
+		_move_tween.tween_property(visual, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		play_anim(anim_run)
+		_move_tween = create_tween().set_parallel(true)
+		_move_tween.tween_property(self, "global_position", target_pos, REPOSITION_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		var arc := create_tween()
+		arc.tween_property(visual, "position:y", REPOSITION_ARC_HEIGHT, REPOSITION_TIME * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		arc.tween_property(visual, "position:y", 0.0, REPOSITION_TIME * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func _find_reposition_spot(hero: Node3D) -> Vector3:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var sphere := SphereShape3D.new()
+	sphere.radius = REPOSITION_CLEARANCE_RADIUS
+	var shape_query := PhysicsShapeQueryParameters3D.new()
+	shape_query.shape = sphere
+	shape_query.collision_mask = world_mask
+	shape_query.exclude = [get_rid()]
+	for _i in REPOSITION_ATTEMPTS:
+		var angle: float = _rng.randf() * TAU
+		var radius: float = _rng.randf_range(REPOSITION_MIN_RADIUS, reposition_radius)
+		var candidate := Vector3(_spawn_center.x + cos(angle) * radius, _spawn_center.y, _spawn_center.z + sin(angle) * radius)
+		if candidate.distance_to(hero.global_position) < REPOSITION_MIN_HERO_DIST:
+			continue
+		if candidate.distance_to(global_position) < REPOSITION_MIN_STEP_DIST:
+			continue
+		var ground: Dictionary = _ground_below(candidate, hero)
+		if ground.is_empty():
+			continue
+		var ground_pos: Vector3 = ground["position"]
+		if absf(ground_pos.y - _spawn_center.y) >= 0.5:
+			continue
+		shape_query.transform = Transform3D(Basis(), ground_pos + Vector3.UP * 1.25)
+		if space.intersect_shape(shape_query, 1).is_empty():
+			return Vector3(ground_pos.x, _spawn_center.y, ground_pos.z)
+	return global_position
 
 ## current_rain_count() drops: one right under the hero, the rest in a ring around them.
 func _call_rain() -> void:

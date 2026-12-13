@@ -2,10 +2,14 @@ class_name Hud
 extends CanvasLayer
 ## Heads-up display. level.gd talks to it only through these methods.
 
+signal camera_mode_pressed
+
 ## The name caption and boss name are keys in the scene; gold and key are built here with tr().
 const GOLD_KEY: StringName = &"HUD_GOLD"
 const HAS_KEY_KEY: StringName = &"HUD_KEY_YES"
 const NO_KEY_KEY: StringName = &"HUD_KEY_NO"
+const CAM_FPS_KEY: StringName = &"HUD_CAM_FPS"
+const CAM_BACK_KEY: StringName = &"HUD_CAM_BACK"
 const HEART_FULL: Texture2D = preload("res://assets/ui_gen/heart_full.png")
 const HEART_EMPTY: Texture2D = preload("res://assets/ui_gen/heart_empty.png")
 ## Size of one heart icon in the HUD.
@@ -25,6 +29,8 @@ const NORMAL_TEXT_COLOR: Color = Color(0.909804, 0.913725, 0.960784, 1.0)
 @onready var _boss_bar: PanelContainer = %BossBar
 @onready var _boss_name: Label = %BossName
 @onready var _boss_hp: ProgressBar = %BossHp
+@onready var _camera_button: Button = %CameraButton
+@onready var _crosshair: Control = %Crosshair
 
 var _boss_tween: Tween
 var _coins: Vector2i = Vector2i.ZERO
@@ -36,6 +42,15 @@ var _low_hp: bool = false
 func _ready() -> void:
 	_show_coins()
 	_show_key()
+	if _camera_button != null:
+		_camera_button.pressed.connect(func() -> void: camera_mode_pressed.emit())
+
+## Toggles the HUD crosshair and camera switch label for First-Person mode.
+func set_first_person(enabled: bool) -> void:
+	if _crosshair != null:
+		_crosshair.visible = enabled
+	if _camera_button != null:
+		_camera_button.text = CAM_BACK_KEY if enabled else CAM_FPS_KEY
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():

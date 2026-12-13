@@ -79,4 +79,8 @@ buttons next to others.
 | Touch layout editor | LAYOUT_DISCARD_QUESTION | Батырмалар орналасуындағы өзгерістерден бас тарту керек пе? | confirm discarding changes | |
 | Touch layout editor | LAYOUT_SAVE_FAILED | Орналасу сақталмады, қайталап көріңіз | save refused | |
 | Level hint | MSG_EXIT_OPEN | Шығу порталы ашылды! | exit portal unlocked toast | |
+| HUD camera | HUD_CAM_FPS | 1-жақ | 1st-person toggle button caption | short form for compact button |
+| HUD camera | HUD_CAM_BACK | Сырттан | 3rd-person / exit FPS button caption | |
+| Level hint | MSG_CAM_FPS | 1-жақтан көрініс (V — шығу) | first-person view toast | |
+| Level hint | MSG_CAM_DEFAULT | Тарау камерасы қосылды | default chapter camera toast | |
 | Store short | short_description.txt | Зындан, Орман мен Қамалдағы 9 деңгейден өтіп, алтын жина да 3 басшыны жең! | 3-chapter store short blurb | «басшы» vs «босс» |

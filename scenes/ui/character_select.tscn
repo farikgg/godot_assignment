@@ -98,12 +98,14 @@ theme_override_constants/separation = 18
 
 [node name="SelectButton" type="Button" parent="Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 120)
+custom_minimum_size = Vector2(310, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "HEROES_SELECT"
 
 [node name="BackButton" type="Button" parent="Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 120)
+custom_minimum_size = Vector2(310, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "COMMON_BACK"

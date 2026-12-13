@@ -69,12 +69,14 @@ alignment = 1
 
 [node name="YesButton" type="Button" parent="SafeArea/Content/Panel/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 120)
+custom_minimum_size = Vector2(340, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "COMMON_YES"
 
 [node name="CancelButton" type="Button" parent="SafeArea/Content/Panel/Content/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 120)
+custom_minimum_size = Vector2(340, 120)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "COMMON_CANCEL"

@@ -25,6 +25,8 @@ const BOSS_AWAKE_KEY: StringName = &"MSG_BOSS_AWAKE"
 const BOSS_ENRAGED_KEY: StringName = &"MSG_BOSS_ENRAGED"
 const BOSS_DEFEATED_KEY: StringName = &"MSG_BOSS_DEFEATED"
 const NEED_GOLD_KEY: StringName = &"MSG_NEED_GOLD"
+const CAM_FPS_KEY: StringName = &"MSG_CAM_FPS"
+const CAM_DEFAULT_KEY: StringName = &"MSG_CAM_DEFAULT"
 const SPAWNER_SCENE: PackedScene = preload("res://scenes/systems/spawner.tscn")
 ## Spawned enemies go under this node when the scene has it (level 1 bakes navigation from it).
 const ENEMIES_NODE: NodePath = ^"Enemies"
@@ -64,6 +66,12 @@ func _ready() -> void:
 	hud.apply_chapter_theme(chapter)
 	_apply_pause_theme(chapter)
 	hud.set_player_name(Profile.player_name)
+	var rig: CameraRig = find_child("CameraPivot", true, false) as CameraRig
+	if rig != null:
+		rig.set_chapter_mode(chapter, data != null and data.goal == LevelData.Goal.BOSS)
+		hud.set_first_person(rig.is_first_person())
+		hud.camera_mode_pressed.connect(rig.toggle_first_person)
+		rig.mode_changed.connect(_on_camera_mode_changed)
 
 	# the score is gold, not coins: each coin is worth its PickupData.value
 	for coin in get_tree().get_nodes_in_group("coins"):
@@ -197,6 +205,11 @@ func _apply_pause_theme(chapter: int) -> void:
 	var pause_menu: Node = find_child("PauseMenu", true, false)
 	if pause_menu != null and pause_menu.has_method("apply_chapter_theme"):
 		pause_menu.call("apply_chapter_theme", chapter)
+
+func _on_camera_mode_changed(mode: CameraRig.Mode) -> void:
+	var is_fps: bool = mode == CameraRig.Mode.FIRST_PERSON
+	hud.set_first_person(is_fps)
+	_show_timed(tr(CAM_FPS_KEY if is_fps else CAM_DEFAULT_KEY))
 
 func _is_exit_ready() -> bool:
 	var required: int = data.coins_required if data != null else 0

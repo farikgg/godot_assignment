@@ -43,6 +43,8 @@ var _step_left: float = 0.0
 var _move_yaw: float = 0.0
 var _has_move_yaw: bool = false
 var _last_input_dir: Vector2 = Vector2.ZERO
+var _first_person: bool = false
+var _fps_camera: Camera3D = null
 
 func _ready() -> void:
 	assert(health != null, "Player needs a Health child")
@@ -89,6 +91,7 @@ func _build_model() -> void:
 		return
 	_model = _data.model.instantiate() as Node3D
 	visual.add_child(_model)
+	_model.visible = not _first_person
 	visual.scale = Vector3.ONE * _data.model_scale
 	for node in _model.find_children("*", "AnimationPlayer", true, false):
 		_anim = node as AnimationPlayer
@@ -126,7 +129,7 @@ func _physics_process(delta: float) -> void:
 			var rig: CameraRig = camera.get_parent() as CameraRig
 			var turning: bool = rig != null and rig.is_turning()
 			if not _has_move_yaw or not turning or input_dir.distance_to(_last_input_dir) > 0.35:
-				_move_yaw = camera.global_rotation.y
+				_move_yaw = _camera_yaw(camera)
 				_has_move_yaw = true
 			_last_input_dir = input_dir
 			direction = direction.rotated(Vector3.UP, _move_yaw)
@@ -148,7 +151,12 @@ func _physics_process(delta: float) -> void:
 		if fall_speed >= MIN_LAND_SFX_SPEED and land_sfx != null and land_sfx.stream != null:
 			land_sfx.play()
 
-	if direction.length_squared() > 0.01:
+	if _first_person and _fps_camera != null:
+		var cam_fwd: Vector3 = -_fps_camera.global_basis.z
+		cam_fwd.y = 0.0
+		if cam_fwd.length_squared() > 0.0001:
+			visual.rotation.y = atan2(cam_fwd.x, cam_fwd.z)
+	elif direction.length_squared() > 0.01:
 		# the model looks along +Z
 		var target_yaw: float = atan2(direction.x, direction.z)
 		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
@@ -183,6 +191,28 @@ func get_facing() -> Vector3:
 	var forward: Vector3 = visual.global_basis.z
 	forward.y = 0.0
 	return forward.normalized() if forward.length_squared() > 0.0001 else Vector3.BACK
+
+func _camera_yaw(camera: Camera3D) -> float:
+	if camera.get_parent() is CameraRig:
+		return (camera.get_parent() as Node3D).global_rotation.y
+	var fwd: Vector3 = -camera.global_basis.z
+	fwd.y = 0.0
+	return atan2(-fwd.x, -fwd.z) if fwd.length_squared() > 0.0001 else camera.global_rotation.y
+
+## Switches hero body & sword visibility/attachment for First-Person mode.
+func set_camera_mode(is_fps: bool, cam: Camera3D = null) -> void:
+	_first_person = is_fps
+	_fps_camera = cam if is_fps else null
+	if _model != null:
+		_model.visible = not is_fps
+	if has_weapon() and _weapon.has_method("set_first_person"):
+		_weapon.call("set_first_person", is_fps, cam)
+
+func is_first_person() -> bool:
+	return _first_person
+
+func get_fps_camera() -> Camera3D:
+	return _fps_camera
 
 func get_character_data() -> CharacterData:
 	return _data
@@ -290,6 +320,8 @@ func _on_health_changed(current: int, _max_hp: int) -> void:
 
 func _on_died() -> void:
 	_is_dead = true
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameEventBus.get_bus().hero_died.emit(global_position)
 	Sfx.play(death_sound, self)
 	if _data != null and not _play_action(_data.anim_die):

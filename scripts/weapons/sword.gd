@@ -37,10 +37,15 @@ const FALLBACK_ARM_LENGTH: float = 0.28
 const SLASH_HEIGHT: float = 0.5
 ## The return swing takes this many times the forward swing.
 const RETURN_SWING_SCALE: float = 1.5
+const FPS_POS := Vector3(0.32, -0.22, -0.58)
+const FPS_ROT_DEG := Vector3(-24.0, -22.0, 16.0)
+const FPS_MODEL_SCALE: float = 0.85
 
 var _last_attack_ms: int = -1_000_000
 var _stats: PlayerData
 var _tween: Tween
+var _fps_mode: bool = false
+var _fps_camera: Camera3D = null
 
 func _ready() -> void:
 	assert(_player != null, "Sword must be a child of the player CharacterBody3D")
@@ -55,6 +60,9 @@ func _ready() -> void:
 	_attach_to_hand.call_deferred()
 
 func _attach_to_hand() -> void:
+	if _player != null and _player.has_method("is_first_person") and _player.call("is_first_person"):
+		set_first_person(true, _player.call("get_fps_camera") as Camera3D)
+		return
 	var socket: Node3D = _player.call("get_hand_socket")
 	var data: CharacterData = _player.call("get_character_data")
 	var arm: float = data.arm_length if data != null else FALLBACK_ARM_LENGTH
@@ -66,6 +74,27 @@ func _attach_to_hand() -> void:
 	var hold: Basis = _hold_basis()
 	_model.transform = Transform3D(hold.scaled(Vector3.ONE * scale_factor),
 		hold * Vector3(0.0, -GRIP_Y * scale_factor, 0.0))
+
+## Reparents the sword to the FPS camera as an animated viewmodel or back to the hand socket.
+func set_first_person(enabled: bool, cam: Camera3D = null) -> void:
+	_fps_mode = enabled
+	_fps_camera = cam if enabled else null
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	if not is_instance_valid(_pivot):
+		return
+	if enabled and cam != null:
+		_pivot.reparent(cam, false)
+		var rot := Basis.from_euler(Vector3(deg_to_rad(FPS_ROT_DEG.x), deg_to_rad(FPS_ROT_DEG.y), deg_to_rad(FPS_ROT_DEG.z)))
+		_pivot.transform = Transform3D(rot, FPS_POS)
+		_model.transform = Transform3D(Basis().scaled(Vector3.ONE * FPS_MODEL_SCALE), Vector3.ZERO)
+	elif is_instance_valid(_player):
+		_attach_to_hand()
+
+func _exit_tree() -> void:
+	if is_queued_for_deletion() and is_instance_valid(_pivot) and _fps_camera != null \
+			and _pivot.get_parent() == _fps_camera:
+		_pivot.queue_free()
 
 # Blade (+Y of the sword model) pointing forward and up in model space while the arm is
 # in its idle pose, guard across the body; expressed in the arm bone's local space.
@@ -89,11 +118,28 @@ func try_attack() -> bool:
 	if now - _last_attack_ms < int(_stats.sword_cooldown * MSEC_PER_SEC):
 		return false
 	_last_attack_ms = now
-	if not _player.call("play_attack"):
+	if _fps_mode:
+		_play_fps_swing_tween()
+	elif not _player.call("play_attack"):
 		_play_swing_tween()
 	_spawn_slash()
 	_swing_sfx.play()
 	return true
+
+func _play_fps_swing_tween() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_pivot.position = FPS_POS
+	_pivot.rotation_degrees = FPS_ROT_DEG
+	_tween = create_tween()
+	_tween.set_parallel(true)
+	_tween.tween_property(_pivot, "rotation_degrees", Vector3(-55.0, 42.0, 52.0), swing_time) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_pivot, "position", FPS_POS + Vector3(-0.12, -0.04, -0.16), swing_time) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.chain().set_parallel(true)
+	_tween.tween_property(_pivot, "rotation_degrees", FPS_ROT_DEG, swing_time * RETURN_SWING_SCALE)
+	_tween.tween_property(_pivot, "position", FPS_POS, swing_time * RETURN_SWING_SCALE)
 
 # fallback when the hero has no attack clip
 func _play_swing_tween() -> void:
