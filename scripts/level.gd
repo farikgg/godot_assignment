@@ -10,6 +10,7 @@ const LEVEL_DONE_KEY: StringName = &"MSG_LEVEL_DONE"
 const WIN_KEY: StringName = &"WIN_TITLE"
 const GATE_OPEN_KEY: StringName = &"MSG_GATE_OPEN"
 const GATE_CLOSED_KEY: StringName = &"MSG_GATE_CLOSED"
+const EXIT_OPEN_KEY: StringName = &"MSG_EXIT_OPEN"
 const GAME_OVER_KEY: StringName = &"MSG_GAME_OVER"
 ## The sword hint names the controls the player actually has (see uses_touch_controls()).
 const SWORD_TOUCH_KEY: StringName = &"MSG_SWORD_TOUCH"
@@ -41,6 +42,7 @@ var coins_total: int = 0
 var has_key: bool = false
 var _has_won: bool = false
 var _game_over: bool = false
+var _exit_was_ready: bool = false
 ## Seconds played in this attempt; stops at the win and while the game is paused.
 var elapsed_sec: float = 0.0
 ## This level's LevelData; null for a scene that is not in the catalog (nothing is spawned).
@@ -56,8 +58,11 @@ func _ready() -> void:
 		_spawn_content()
 	_add_fx_director()
 	_add_node_pool()
-	MusicPlayer.play_level(data != null and data.goal == LevelData.Goal.BOSS)
+	var chapter: int = data.chapter if data != null else 1
+	MusicPlayer.play_level(data != null and data.goal == LevelData.Goal.BOSS, chapter)
 	AdService.set_screen(AdPolicy.Screen.LEVEL)
+	hud.apply_chapter_theme(chapter)
+	_apply_pause_theme(chapter)
 	hud.set_player_name(Profile.player_name)
 
 	# the score is gold, not coins: each coin is worth its PickupData.value
@@ -96,6 +101,7 @@ func _ready() -> void:
 
 	hud.set_coins(coins_collected, coins_total)
 	hud.set_key(has_key)
+	_refresh_exit_state(false)
 	# the title lives in the level's LevelData (resources/levels/)
 	if data != null and not data.title.is_empty():
 		hud.show_message(tr(data.title), TITLE_DURATION)
@@ -178,12 +184,36 @@ func _process(delta: float) -> void:
 func _on_coin_collected(value: int) -> void:
 	coins_collected += value
 	hud.set_coins(coins_collected, coins_total)
+	_refresh_exit_state(true)
 
 func _on_key_collected() -> void:
 	has_key = true
 	hud.set_key(true)
 	get_tree().call_group("locked_gate", "open")
 	_show_timed(tr(GATE_OPEN_KEY))
+	_refresh_exit_state(true)
+
+func _apply_pause_theme(chapter: int) -> void:
+	var pause_menu: Node = find_child("PauseMenu", true, false)
+	if pause_menu != null and pause_menu.has_method("apply_chapter_theme"):
+		pause_menu.call("apply_chapter_theme", chapter)
+
+func _is_exit_ready() -> bool:
+	var required: int = data.coins_required if data != null else 0
+	var gold_ok: bool = coins_collected >= required
+	var gate_ok: bool = has_key or get_tree().get_nodes_in_group("locked_gate").is_empty()
+	return gold_ok and gate_ok
+
+func _refresh_exit_state(announce_open: bool) -> void:
+	var required: int = data.coins_required if data != null else 0
+	hud.set_gold_ready(coins_collected >= required)
+	var ready: bool = _is_exit_ready()
+	for exit_node in get_tree().get_nodes_in_group("exit"):
+		if exit_node.has_method("set_unlocked"):
+			exit_node.call("set_unlocked", ready)
+	if announce_open and ready and not _exit_was_ready:
+		_show_timed(tr(EXIT_OPEN_KEY))
+	_exit_was_ready = ready
 
 func _on_gate_hint_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player") and not has_key and not _has_won:

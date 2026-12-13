@@ -78,3 +78,5 @@ buttons next to others.
 | Touch layout editor | LAYOUT_OVERLAPS_HERE | Бұл экранда батырмалар бір-бірін жабады, сондықтан ойын әдепкі орналасуды қолданады | layout overlaps on this screen shape | long; fits in two lines |
 | Touch layout editor | LAYOUT_DISCARD_QUESTION | Батырмалар орналасуындағы өзгерістерден бас тарту керек пе? | confirm discarding changes | |
 | Touch layout editor | LAYOUT_SAVE_FAILED | Орналасу сақталмады, қайталап көріңіз | save refused | |
+| Level hint | MSG_EXIT_OPEN | Шығу порталы ашылды! | exit portal unlocked toast | |
+| Store short | short_description.txt | Зындан, Орман мен Қамалдағы 9 деңгейден өтіп, алтын жина да 3 басшыны жең! | 3-chapter store short blurb | «басшы» vs «босс» |

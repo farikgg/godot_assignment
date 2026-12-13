@@ -1,5 +1,10 @@
 extends CharacterBody3D
 
+const COYOTE_TIME_SEC: float = 0.10
+const JUMP_BUFFER_SEC: float = 0.10
+const FOOTSTEP_INTERVAL_SEC: float = 0.30
+const MIN_LAND_SFX_SPEED: float = 2.5
+
 ## Speed, jump, health, knockback and sword numbers (resources/player.tres).
 @export var data: PlayerData
 ## How fast Visual turns towards the movement direction (higher = snappier).
@@ -9,12 +14,16 @@ extends CharacterBody3D
 @export var hurt_sound: AudioStream
 @export var jump_sound: AudioStream
 @export var death_sound: AudioStream
+@export var footstep_sound: AudioStream
+@export var land_sound: AudioStream
 
 @onready var visual: Node3D = $Visual
 @onready var health: Health = $Health
 @onready var hurtbox: Area3D = $Hurtbox
 @onready var hurt_sfx: AudioStreamPlayer = $HurtSfx
 @onready var jump_sfx: AudioStreamPlayer = $JumpSfx
+@onready var footstep_sfx: AudioStreamPlayer = get_node_or_null("FootstepSfx") as AudioStreamPlayer
+@onready var land_sfx: AudioStreamPlayer = get_node_or_null("LandSfx") as AudioStreamPlayer
 @onready var input_handler: PlayerInputHandler = $InputHandler
 
 var _data: CharacterData
@@ -28,6 +37,12 @@ var _last_hp: int = 0
 var _knockback_left: float = 0.0
 # attack / hit / die run to the end before idle or run may take over
 var _action_playing: bool = false
+var _coyote_left: float = 0.0
+var _jump_buffer_left: float = 0.0
+var _step_left: float = 0.0
+var _move_yaw: float = 0.0
+var _has_move_yaw: bool = false
+var _last_input_dir: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	assert(health != null, "Player needs a Health child")
@@ -44,6 +59,12 @@ func _ready() -> void:
 	hurt_sfx.volume_db = Sfx.volume_db_for(hurt_sound)
 	jump_sfx.stream = jump_sound
 	jump_sfx.volume_db = Sfx.volume_db_for(jump_sound)
+	if footstep_sfx != null:
+		footstep_sfx.stream = footstep_sound
+		footstep_sfx.volume_db = Sfx.volume_db_for(footstep_sound)
+	if land_sfx != null:
+		land_sfx.stream = land_sound
+		land_sfx.volume_db = Sfx.volume_db_for(land_sound)
 	health.died.connect(_on_died)
 	health.changed.connect(_on_health_changed)
 	_last_hp = health.current
@@ -90,6 +111,11 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	_knockback_left = maxf(_knockback_left - delta, 0.0)
+	if is_on_floor():
+		_coyote_left = COYOTE_TIME_SEC
+	else:
+		_coyote_left = maxf(_coyote_left - delta, 0.0)
+	_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
 
 	var direction := Vector3.ZERO
 	if _can_act():
@@ -97,31 +123,56 @@ func _physics_process(delta: float) -> void:
 		direction = Vector3(input_dir.x, 0.0, input_dir.y)
 		var camera: Camera3D = get_viewport().get_camera_3d()
 		if camera != null:
-			direction = direction.rotated(Vector3.UP, camera.global_rotation.y)
+			var rig: CameraRig = camera.get_parent() as CameraRig
+			var turning: bool = rig != null and rig.is_turning()
+			if not _has_move_yaw or not turning or input_dir.distance_to(_last_input_dir) > 0.35:
+				_move_yaw = camera.global_rotation.y
+				_has_move_yaw = true
+			_last_input_dir = input_dir
+			direction = direction.rotated(Vector3.UP, _move_yaw)
 
 	horizontal = horizontal.move_toward(direction * data.move_speed, data.acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
+	if _jump_buffer_left > 0.0 and _coyote_left > 0.0 and _can_act():
+		velocity.y = data.jump_velocity
+		_coyote_left = 0.0
+		_jump_buffer_left = 0.0
+		jump_sfx.play()
+
 	var was_on_floor: bool = is_on_floor()
 	var fall_speed: float = maxf(-velocity.y, 0.0)
 	move_and_slide()
 	if not was_on_floor and is_on_floor():
 		GameEventBus.get_bus().hero_landed.emit(global_position, fall_speed)
+		if fall_speed >= MIN_LAND_SFX_SPEED and land_sfx != null and land_sfx.stream != null:
+			land_sfx.play()
 
 	if direction.length_squared() > 0.01:
 		# the model looks along +Z
 		var target_yaw: float = atan2(direction.x, direction.z)
 		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
+	_tick_footsteps(delta)
 	if not _action_playing and not _is_dead:
 		_play_locomotion()
+
+func _tick_footsteps(step_delta: float) -> void:
+	var flat_speed: float = Vector2(velocity.x, velocity.z).length()
+	if _is_dead or not is_on_floor() or flat_speed <= run_threshold or _knockback_left > 0.0:
+		_step_left = 0.05
+		return
+	_step_left -= step_delta
+	if _step_left <= 0.0:
+		_step_left = FOOTSTEP_INTERVAL_SEC
+		if footstep_sfx != null and footstep_sfx.stream != null:
+			footstep_sfx.play()
 
 func _can_act() -> bool:
 	return not _is_dead and _knockback_left <= 0.0
 
 func _on_jump_pressed() -> void:
-	if _can_act() and is_on_floor():
-		velocity.y = data.jump_velocity
-		jump_sfx.play()
+	if _can_act():
+		_jump_buffer_left = JUMP_BUFFER_SEC
 
 func _on_attack_pressed() -> void:
 	if has_weapon() and _weapon.has_method("try_attack"):

@@ -18,7 +18,7 @@ script = ExtResource("1_script")
 death_sound = ExtResource("snd_death_sound")
 data = ExtResource("d_charger")
 windup_sound = ExtResource("4_windup")
-show_debug = true
+show_debug = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)

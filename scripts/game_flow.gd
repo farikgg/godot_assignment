@@ -16,6 +16,8 @@ var current_index: int = -1
 var total_coins: int = 0
 ## True while the run started at a first level, so its total counts for SaveGame.best_total.
 var run_from_start: bool = false
+## Chapter of the level that just ended on the win screen, for chapter-themed WinScreen styling.
+var last_chapter: int = 1
 var _quitting: bool = false
 
 # _init, not _ready: SaveGame (a later autoload) reads the level ids while it starts
@@ -112,6 +114,9 @@ func restart_level() -> Error:
 
 ## Opens the win screen; `coins` are the gold of the level just finished (the boss arena).
 func go_to_win(coins: int = 0) -> Error:
+	var finished: LevelData = current_level()
+	if finished != null:
+		last_chapter = finished.chapter
 	total_coins += maxi(coins, 0)
 	if run_from_start:
 		SaveGame.record_run_total(total_coins)

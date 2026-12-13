@@ -84,6 +84,9 @@ func _ready() -> void:
 func is_awake() -> bool:
 	return _awake
 
+func _shows_hp_bar() -> bool:
+	return false
+
 func is_enraged() -> bool:
 	return _enraged
 

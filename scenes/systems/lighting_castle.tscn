@@ -15,20 +15,20 @@ sky_material = SubResource("ProceduralSkyMaterial_dusk")
 background_mode = 2
 sky = SubResource("Sky_dusk")
 ambient_light_source = 2
-ambient_light_color = Color(0.66, 0.6, 0.8, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.68, 0.62, 0.82, 1)
+ambient_light_energy = 0.76
 reflected_light_source = 1
 glow_enabled = true
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.08, 0.06, 0.15, 1)
+fog_light_color = Color(0.1, 0.07, 0.18, 1)
 fog_sun_scatter = 0.0
 fog_density = 1.0
 fog_height = -0.6
-fog_height_density = 1.4
-fog_depth_curve = 1.6
-fog_depth_begin = 18.0
-fog_depth_end = 40.0
+fog_height_density = 1.2
+fog_depth_curve = 1.4
+fog_depth_begin = 34.0
+fog_depth_end = 72.0
 
 [node name="Lighting" type="Node3D"]
 
@@ -37,6 +37,12 @@ environment = SubResource("Environment_castle")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.642788, 0, 0.766044, 0.405942, 0.848048, 0.340626, -0.649643, 0.529919, -0.545115, 0, 0, 0)
-light_color = Color(1, 0.78, 0.6, 1)
-light_energy = 1.2
+light_color = Color(1, 0.8, 0.64, 1)
+light_energy = 1.22
 shadow_enabled = true
+
+[node name="RimLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, 0.321394, -0.55667, 0, 0.866025, 0.5, 0.642788, -0.383022, 0.663414, 0, 0, 0)
+light_color = Color(0.72, 0.62, 1, 1)
+light_energy = 0.3
+shadow_enabled = false

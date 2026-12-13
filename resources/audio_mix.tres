@@ -5,28 +5,32 @@
 [resource]
 script = ExtResource("1_mix")
 sfx_volume_db = Dictionary[String, float]({
-"res://assets/Audio/randomizers/hurt.tres": -4.5,
-"res://assets/Audio/death.wav": -3.0,
-"res://assets/Audio/randomizers/jump.tres": -2.0,
-"res://assets/Audio/randomizers/pickup.tres": 0.0,
-"res://assets/Audio/heal.wav": 5.0,
-"res://assets/Audio/gate_open.wav": 4.0,
-"res://assets/Audio/explosion.wav": 6.0,
-"res://assets/Audio/sword_swing.mp3": 10.0,
-"res://assets/Audio/randomizers/sword_hit.tres": -4.0,
-"res://assets/Audio/randomizers/boss_roar.tres": -2.0,
-"res://assets/Audio/boss_sound/angry.wav": -2.0,
-"res://assets/Audio/randomizers/enemy_windup.tres": 10.0,
-"res://assets/Audio/randomizers/enemy_death.tres": 3.0,
-"res://assets/Audio/generated/ui_click.wav": -8.0,
-"res://assets/Audio/generated/win.wav": -3.0,
-"res://assets/Audio/generated/lose.wav": -4.0
+"res://assets/Audio/randomizers/hurt.tres": -3.0,
+"res://assets/Audio/death.wav": -2.0,
+"res://assets/Audio/randomizers/jump.tres": -3.0,
+"res://assets/Audio/randomizers/pickup.tres": -2.0,
+"res://assets/Audio/heal.wav": -1.0,
+"res://assets/Audio/gate_open.wav": -1.0,
+"res://assets/Audio/explosion.wav": 0.0,
+"res://assets/Audio/randomizers/sword_swing.tres": -2.0,
+"res://assets/Audio/randomizers/sword_hit.tres": -1.5,
+"res://assets/Audio/randomizers/boss_roar.tres": 0.0,
+"res://assets/Audio/boss_sound/angry.wav": 1.0,
+"res://assets/Audio/randomizers/enemy_windup.tres": -1.0,
+"res://assets/Audio/randomizers/enemy_death.tres": -1.0,
+"res://assets/Audio/randomizers/footstep.tres": -11.0,
+"res://assets/Audio/generated/land.wav": -8.0,
+"res://assets/Audio/generated/ui_click.wav": -7.0,
+"res://assets/Audio/generated/win.wav": -2.0,
+"res://assets/Audio/generated/lose.wav": -3.0
 })
 random_pitch = 1.08
 music_fade_time = 1.0
 music_track_gain_db = Dictionary[String, float]({
-"res://assets/Audio/8-bit_sound.ogg": 0.0,
-"res://assets/Audio/levels_music.wav": -9.0,
+"res://assets/Audio/menu_music.wav": -4.0,
+"res://assets/Audio/levels_music.wav": -4.0,
+"res://assets/Audio/forest_music.wav": -4.0,
+"res://assets/Audio/castle_music.wav": -4.0,
 "res://assets/Audio/final_round_music.wav": -2.5
 })
 pause_lowpass_cutoff_hz = 800.0

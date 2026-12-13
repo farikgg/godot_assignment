@@ -111,6 +111,8 @@ func _update_chapter_row() -> void:
 	var title: String = GameFlow.catalog.chapter_title(chapter)
 	# a key: the label translates it itself
 	_title_label.text = title if count > 1 and not title.is_empty() else LEVELS_TITLE_KEY
+	theme = ChapterTheme.get_theme(chapter)
+	_title_label.add_theme_color_override(&"font_color", ChapterTheme.title_color(chapter))
 	_prev_chapter_button.visible = count > 1
 	_next_chapter_button.visible = count > 1
 	_prev_chapter_button.disabled = chapter <= 1

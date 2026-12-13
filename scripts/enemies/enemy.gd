@@ -74,6 +74,9 @@ enum Sight { NO_HERO, TOO_FAR, OUT_OF_FOV, BLOCKED, CLEAR }
 @onready var visual: Node3D = $Visual
 
 ## Horizontal velocity the subclass wants this frame.
+const HP_BAR_MATERIAL_PATH: String = "res://resources/materials/enemy_hp_bar.tres"
+const HP_BAR_HEIGHT: float = 1.65
+
 var desired_velocity: Vector3 = Vector3.ZERO
 ## The base turns the model towards its motion; a subclass that walks backwards switches it off.
 var turn_to_motion: bool = true
@@ -88,6 +91,7 @@ var _hero: Node3D
 var _hero_health: Health
 var _flash: ModelFlash
 var _state_label: Label3D
+var _hp_bar: MeshInstance3D
 var _configured: bool = false
 
 func _ready() -> void:
@@ -104,6 +108,7 @@ func _ready() -> void:
 	_find_animation_player()
 	_find_hero()
 	_setup_debug()
+	_setup_hp_bar()
 	_last_hp = health.current
 	health.changed.connect(_on_health_changed)
 	health.died.connect(_die)
@@ -367,15 +372,45 @@ func _setup_debug() -> void:
 	vision.line_thickness = debug_line_thickness
 	add_child(vision)
 
+func _shows_hp_bar() -> bool:
+	return true
+
+func _setup_hp_bar() -> void:
+	if not _shows_hp_bar() or not ResourceLoader.exists(HP_BAR_MATERIAL_PATH):
+		return
+	var mat: Material = load(HP_BAR_MATERIAL_PATH) as Material
+	if mat == null:
+		return
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.95, 0.13)
+	_hp_bar = MeshInstance3D.new()
+	_hp_bar.name = "HpBar"
+	_hp_bar.mesh = quad
+	_hp_bar.material_override = mat
+	_hp_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_hp_bar.position = Vector3(0.0, HP_BAR_HEIGHT, 0.0)
+	_hp_bar.visible = false
+	add_child(_hp_bar)
+
+func _update_hp_bar() -> void:
+	if _hp_bar == null:
+		return
+	var ratio: float = float(health.current) / float(maxi(health.max_hp, 1))
+	_hp_bar.set_instance_shader_parameter(&"fill", clampf(ratio, 0.0, 1.0))
+	_hp_bar.visible = not _dead and health.current > 0 and health.current < health.max_hp
+
 func _on_health_changed(current: int, _max_hp: int) -> void:
 	if current < _last_hp and current > 0:
 		_on_damaged()
 	_last_hp = current
+	_update_hp_bar()
 
 func _die() -> void:
 	if _dead:
 		return
 	_dead = true
+	if _hp_bar != null:
+		_hp_bar.visible = false
 	desired_velocity = Vector3.ZERO
 	_knockback_left = 0.0
 	stop_telegraph()

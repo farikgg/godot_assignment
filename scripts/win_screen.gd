@@ -5,11 +5,21 @@ const GOLD_KEY: StringName = &"WIN_GOLD"
 const RECORD_KEY: StringName = &"WIN_RECORD"
 
 @onready var _gold: Label = %GoldLabel
+@onready var _title: Label = %TitleLabel
 @onready var _menu_button: Button = %MenuButton
+@onready var _safe_area: Control = $SafeArea
+@onready var _background: TextureRect = $Background
 
 func _ready() -> void:
 	MusicPlayer.play_menu()
 	AdService.set_screen(AdPolicy.Screen.WIN_SCREEN)
+	var ch: int = GameFlow.last_chapter
+	if _safe_area != null:
+		_safe_area.theme = ChapterTheme.get_theme(ch)
+	if _title != null:
+		_title.add_theme_color_override(&"font_color", ChapterTheme.title_color(ch))
+	if _background != null:
+		_background.self_modulate = ChapterTheme.win_bg_tint(ch)
 	_show_gold()
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_menu_button.grab_focus()

@@ -14,7 +14,9 @@ const HEART_SIZE: Vector2 = Vector2(48, 48)
 const BOSS_BAR_DRAIN_TIME: float = 0.4
 ## Gap between the boss bar and a toast below it.
 const BOSS_BAR_GAP: float = 12.0
+const NORMAL_TEXT_COLOR: Color = Color(0.909804, 0.913725, 0.960784, 1.0)
 
+@onready var _safe_area: Control = $SafeArea
 @onready var _name_label: Label = %NameLabel
 @onready var _hearts_box: HBoxContainer = %HeartsBox
 @onready var _coin_label: Label = %CoinLabel
@@ -27,6 +29,9 @@ const BOSS_BAR_GAP: float = 12.0
 var _boss_tween: Tween
 var _coins: Vector2i = Vector2i.ZERO
 var _has_key: bool = false
+var _chapter: int = 1
+var _last_hp: int = -1
+var _low_hp: bool = false
 
 func _ready() -> void:
 	_show_coins()
@@ -36,6 +41,36 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_show_coins()
 		_show_key()
+
+func _process(_delta: float) -> void:
+	if _low_hp and _hearts_box.get_child_count() > 0:
+		var heart: Control = _hearts_box.get_child(0) as Control
+		if heart != null:
+			var pulse: float = 1.0 + 0.14 * maxf(sin(float(Time.get_ticks_usec()) / 1_000_000.0 * 6.0), 0.0)
+			heart.pivot_offset = heart.size * 0.5
+			heart.scale = Vector2.ONE * pulse
+
+## Applies chapter-specific stone/wood/castle styling to the HUD frames, toasts and boss bar.
+func apply_chapter_theme(chapter: int) -> void:
+	_chapter = chapter
+	if _safe_area != null:
+		_safe_area.theme = ChapterTheme.get_theme(chapter)
+	if _boss_name != null:
+		_boss_name.add_theme_color_override(&"font_color", ChapterTheme.title_color(chapter))
+	if _boss_hp != null:
+		var track: StyleBox = _boss_hp.get_theme_stylebox(&"background")
+		if track is StyleBoxFlat:
+			var t_copy: StyleBoxFlat = (track as StyleBoxFlat).duplicate() as StyleBoxFlat
+			t_copy.bg_color = ChapterTheme.boss_track_color(chapter)
+			t_copy.border_color = ChapterTheme.boss_border_color(chapter)
+			_boss_hp.add_theme_stylebox_override(&"background", t_copy)
+		var fill: StyleBox = _boss_hp.get_theme_stylebox(&"fill")
+		if fill is StyleBoxFlat:
+			var f_copy: StyleBoxFlat = (fill as StyleBoxFlat).duplicate() as StyleBoxFlat
+			f_copy.bg_color = ChapterTheme.boss_fill_color(chapter)
+			_boss_hp.add_theme_stylebox_override(&"fill", f_copy)
+	if _has_key:
+		set_key(true)
 
 func set_player_name(player_name: String) -> void:
 	_name_label.text = player_name
@@ -47,6 +82,17 @@ func set_hearts(current: int, max_hp: int) -> void:
 	for i in _hearts_box.get_child_count():
 		var icon: TextureRect = _hearts_box.get_child(i) as TextureRect
 		icon.texture = HEART_FULL if i < current else HEART_EMPTY
+		icon.scale = Vector2.ONE
+	_low_hp = current == 1
+	if _last_hp != -1 and current != _last_hp:
+		var idx: int = clampi(current if current < _last_hp else current - 1, 0, _hearts_box.get_child_count() - 1)
+		if idx >= 0 and idx < _hearts_box.get_child_count():
+			var icon: TextureRect = _hearts_box.get_child(idx) as TextureRect
+			icon.pivot_offset = icon.size * 0.5
+			var tw: Tween = create_tween()
+			tw.tween_property(icon, "scale", Vector2.ONE * 1.26, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(icon, "scale", Vector2.ONE, 0.16)
+	_last_hp = current
 
 func _build_hearts(count: int) -> void:
 	for child in _hearts_box.get_children():
@@ -65,9 +111,13 @@ func set_coins(collected: int, total: int) -> void:
 	_coins = Vector2i(collected, total)
 	_show_coins()
 
+func set_gold_ready(ready: bool) -> void:
+	_coin_label.add_theme_color_override(&"font_color", ChapterTheme.ready_color(_chapter) if ready else NORMAL_TEXT_COLOR)
+
 func set_key(has_key: bool) -> void:
 	_has_key = has_key
 	_show_key()
+	_key_label.add_theme_color_override(&"font_color", ChapterTheme.ready_color(_chapter) if has_key else NORMAL_TEXT_COLOR)
 
 func _show_coins() -> void:
 	_coin_label.text = tr(GOLD_KEY) % [_coins.x, _coins.y]
