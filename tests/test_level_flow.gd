@@ -24,8 +24,8 @@ func _run() -> void:
 
 	print("catalog")
 	_check(_flow.catalog.validate().is_empty(), "catalog has no problems")
-	_check(_flow.level_ids() == [&"level_1", &"level_2", &"level_3_boss", &"level_4", &"level_5", &"level_6_boss"],
-		"six level ids (two chapters)")
+	_check(_flow.level_ids() == [&"level_1", &"level_2", &"level_3_boss", &"level_4", &"level_5", &"level_6_boss",
+		&"level_7", &"level_8", &"level_9_boss"], "nine level ids (three chapters)")
 	_check(_flow.default_unlocked_level_ids() == [&"level_1"], "only level_1 open by default")
 	_check(_flow.catalog.index_of_scene("res://scenes/levels/level_2.tscn") == 1, "scene path -> index")
 	var uid: int = ResourceLoader.get_resource_uid("res://scenes/levels/level_2.tscn")

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/data/enemy_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/minion.tscn" id="r1"]
+[ext_resource type="Resource" path="res://resources/enemies/castle_guard.tres" id="r2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/castle_ballista.tscn" id="r3"]
+[ext_resource type="Resource" path="res://resources/enemies/castle_ballista.tres" id="r4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/charger.tscn" id="r5"]
+[ext_resource type="Resource" path="res://resources/enemies/charger.tres" id="r6"]
+
+[sub_resource type="Resource" id="guard_west"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r2")
+marker = &"GuardWestStart"
+patrol_offset = Vector3(0, 0, 3)
+start_yaw_degrees = 0.0
+
+[sub_resource type="Resource" id="guard_east"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r1")
+data = ExtResource("r2")
+marker = &"GuardEastStart"
+patrol_offset = Vector3(3, 0, 0)
+start_yaw_degrees = 270.0
+
+[sub_resource type="Resource" id="ballista"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r3")
+data = ExtResource("r4")
+marker = &"BallistaStart"
+start_yaw_degrees = 270.0
+
+[sub_resource type="Resource" id="charger"]
+script = ExtResource("2_spawn")
+scene = ExtResource("r5")
+data = ExtResource("r6")
+marker = &"ChargerStart"
+start_yaw_degrees = 270.0
+
+[resource]
+script = ExtResource("1_script")
+id = &"level_7"
+title = "LEVEL_7_TITLE"
+scene_path = "res://scenes/levels/level_7.tscn"
+unlocked_by_default = false
+next_level_id = &"level_8"
+chapter = 3
+par_time_sec = 130.0
+goal = 0
+coins_required = 7
+enemy_spawns = Array[ExtResource("2_spawn")]([SubResource("guard_west"), SubResource("guard_east"), SubResource("ballista"), SubResource("charger")])
